@@ -1,0 +1,6 @@
+# Global AutoBay — robots.txt
+# NOTE: replace the placeholder domain with the real domain after deploy.
+User-agent: *
+Allow: /
+
+Sitemap: https://www.globalautobay.com/sitemap.xml

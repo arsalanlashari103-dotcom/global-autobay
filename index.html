@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem</title>
+    <!-- SEO & Social metadata (added — metadata only, no design change). Replace the placeholder domain www.globalautobay.com with the real domain after deploy. -->
+    <meta name="description" content="Global AutoBay — buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide, with escrow-safe checkout.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.globalautobay.com/">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%232563eb'/%3E%3Cg stroke='white' stroke-width='5' fill='none'%3E%3Ccircle cx='50' cy='50' r='30'/%3E%3Cellipse cx='50' cy='50' rx='14' ry='30'/%3E%3Cpath d='M20 50h60M26 32h48M26 68h48'/%3E%3C/g%3E%3C/svg%3E">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Global AutoBay">
+    <meta property="og:title" content="Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem">
+    <meta property="og:description" content="Buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide — escrow-safe.">
+    <meta property="og:url" content="https://www.globalautobay.com/">
+    <meta property="og:image" content="https://www.globalautobay.com/og-image.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem">
+    <meta name="twitter:description" content="Buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide — escrow-safe.">
+    <meta name="theme-color" content="#020617">
+    <!-- PWA (added) -->
+    <link rel="manifest" href="manifest.json">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "name": "Global AutoBay",
+                "url": "https://www.globalautobay.com/",
+                "logo": "https://www.globalautobay.com/icon-512.png"
+            },
+            {
+                "@type": "WebSite",
+                "name": "Global AutoBay",
+                "url": "https://www.globalautobay.com/",
+                "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": "https://www.globalautobay.com/?q={search_term_string}",
+                    "query-input": "required name=search_term_string"
+                }
+            }
+        ]
+    }
+    </script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes spin-slow { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+        .animate-360 { animation: spin-slow 8s linear infinite; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Floating Compare Bar (Appears when vehicles selected for comparison) -->
+    <div id="compare-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 hidden items-center gap-4">
+        <div class="flex items-center gap-2 text-xs sm:text-sm">
+            <i class="fa-solid fa-scale-balanced text-blue-400"></i>
+            <span>Compare (<span id="compare-count" class="font-bold text-blue-400">0</span>/3)</span>
+        </div>
+        <button onclick="openCompareModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">Compare Now</button>
+        <button onclick="clearCompare()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Top Navigation & Ecosystem Portal Switcher -->
+    <header class="bg-slate-950 text-white sticky top-0 z-40 shadow-xl border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row justify-between items-center py-3 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between w-full lg:w-auto">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchRole('buyer')">
+                        <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-2.5 rounded-xl text-white shadow-lg">
+                            <i class="fa-solid fa-globe text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-extrabold tracking-tight flex items-center gap-1.5">
+                                Global<span class="text-blue-400">AutoBay</span>
+                                <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded font-bold">PRO</span>
+                            </h1>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wider">Enterprise Vehicle & Parts Ecosystem</p>
+                        </div>
+                    </div>
+                    <!-- Mobile Revenue Pill -->
+                    <div class="lg:hidden text-right">
+                        <span class="text-[10px] text-slate-400 block">Platform Profit</span>
+                        <span class="text-xs font-bold text-emerald-400" id="mobile-header-revenue">$0</span>
+                    </div>
+                </div>
+
+                <!-- 3-Portal Switcher -->
+                <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800 w-full lg:w-auto justify-center">
+                    <button onclick="switchRole('buyer')" id="btn-role-buyer" class="flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow">
+                        <i class="fa-solid fa-store mr-1.5"></i> 1. Buyer Market
+                    </button>
+                    <button onclick="switchRole('seller')" id="btn-role-seller" class="flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">
+                        <i class="fa-solid fa-warehouse mr-1.5"></i> 2. Seller / Shop
+                    </button>
+                    <button onclick="switchRole('admin')" id="btn-role-admin" class="flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">
+                        <i class="fa-solid fa-shield-halved mr-1.5"></i> 3. Super Admin
+                    </button>
+                </div>
+
+                <!-- Live Multi-Stream Platform Revenue -->
+                <div class="hidden lg:flex items-center gap-4 text-xs bg-slate-900 px-4 py-2 rounded-xl border border-slate-800">
+                    <div>
+                        <span class="text-slate-400 block">Sales Fee</span>
+                        <span class="font-bold text-blue-400" id="header-commission">2.5%</span>
+                    </div>
+                    <div class="h-6 w-px bg-slate-800"></div>
+                    <div>
+                        <span class="text-slate-400 block">Total Platform Earnings</span>
+                        <span class="font-bold text-emerald-400 text-sm" id="header-revenue">$0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN ECOSYSTEM CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ============================================================== -->
+        <!-- PORTAL 1: BUYER / CUSTOMER INTERFACE                           -->
+        <!-- ============================================================== -->
+        <section id="view-buyer" class="space-y-6">
+            <!-- Hero & Multi-Criteria Advanced Search -->
+            <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
+                <div class="relative z-10">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-shield-check mr-1.5"></i> Govt-Verified Showrooms • Escrow Safe • History Reports
+                        </span>
+                        <button onclick="openFinanceModal()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1 rounded-full transition shadow">
+                            <i class="fa-solid fa-building-columns mr-1"></i> Instant Auto Loan & Insurance Calculator
+                        </button>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold mb-2 leading-tight">World's Largest Vehicle, Machinery & Parts Marketplace</h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mb-5 max-w-2xl">Search new & used cars, heavy bikes, commercial trucks, excavators, spare parts, or book verified garage services.</p>
+
+                    <!-- Advanced Search Filters Grid -->
+                    <div class="bg-white p-3 rounded-2xl shadow-xl text-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                        <div class="lg:col-span-2 flex items-center px-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 mr-2"></i>
+                            <input type="text" id="search-input" onkeyup="filterVehicles()" placeholder="Make, Model, Keyword (e.g. Toyota, Volvo)..." class="w-full py-2.5 bg-transparent focus:outline-none text-xs sm:text-sm">
+                        </div>
+                        <select id="filter-condition" onchange="filterVehicles()" class="px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none">
+                            <option value="all">Condition: All</option>
+                            <option value="New">Brand New</option>
+                            <option value="Used">Second Hand (Used)</option>
+                            <option value="Classic">Classic / Vintage</option>
+                            <option value="Electric">Electric (EV)</option>
+                        </select>
+                        <select id="filter-fuel" onchange="filterVehicles()" class="px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none">
+                            <option value="all">Fuel / Power: All</option>
+                            <option value="Petrol">Petrol / Gasoline</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Electric">Electric</option>
+                            <option value="N/A">Parts / Service</option>
+                        </select>
+                        <select id="filter-price" onchange="filterVehicles()" class="px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none">
+                            <option value="all">Max Price: Any</option>
+                            <option value="5000">Under $5,000</option>
+                            <option value="25000">Under $25,000</option>
+                            <option value="50000">Under $50,000</option>
+                            <option value="100000">Under $100,000</option>
+                        </select>
+                        <button onclick="filterVehicles()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl transition text-xs sm:text-sm shadow">
+                            Search Vehicles
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 Core Platform Categories (As per Blueprint) -->
+            <div class="flex overflow-x-auto gap-2 pb-1 no-scrollbar" id="category-filters">
+                <button onclick="setCategory('all', this)" class="cat-btn bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shadow-sm transition">
+                    <i class="fa-solid fa-layer-group mr-1.5"></i> All Categories
+                </button>
+                <button onclick="setCategory('Cars', this)" class="cat-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+                    <i class="fa-solid fa-car mr-1.5 text-blue-600"></i> 1. Cars (New/Used/EV)
+                </button>
+                <button onclick="setCategory('Motorcycles & Scooters', this)" class="cat-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+                    <i class="fa-solid fa-motorcycle mr-1.5 text-orange-500"></i> 2. Bikes & Rickshaws
+                </button>
+                <button onclick="setCategory('Commercial Vehicles', this)" class="cat-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+                    <i class="fa-solid fa-truck mr-1.5 text-emerald-600"></i> 3. Trucks, Buses & Vans
+                </button>
+                <button onclick="setCategory('Heavy Machinery', this)" class="cat-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+                    <i class="fa-solid fa-tractor mr-1.5 text-amber-600"></i> 4. Tractors, Cranes & JCB
+                </button>
+                <button onclick="setCategory('Spare Parts & Accessories', this)" class="cat-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+                    <i class="fa-solid fa-gears mr-1.5 text-indigo-600"></i> 5. Spare Parts & Tyres
+                </button>
+                <button onclick="setCategory('Garage & Services', this)" class="cat-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+                    <i class="fa-solid fa-wrench mr-1.5 text-purple-600"></i> 6. Garages & Car Wash
+                </button>
+            </div>
+
+            <!-- Partner Sponsor Ad Banner (Revenue Stream #5: Platform Advertising) -->
+            <div class="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border border-amber-300/60 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="bg-amber-500 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Sponsored Partner</span>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800">
+                        <i class="fa-solid fa-oil-can text-amber-600 mr-1"></i> <strong>Shell Helix & Michelin Global:</strong> Get 20% OFF Synthetic Oils & All-Terrain Tyres on Verified Garages!
+                    </p>
+                </div>
+                <button onclick="openFinanceModal()" class="text-xs font-bold text-blue-700 hover:underline whitespace-nowrap">
+                    Check Auto Loan Rates →
+                </button>
+            </div>
+
+            <!-- Verified Showrooms & Garages Strip -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-slate-800 text-xs sm:text-sm uppercase tracking-wider">
+                        <i class="fa-solid fa-certificate text-blue-600 mr-1.5"></i> Govt-Verified Showrooms, Dealers & Workshops
+                    </h3>
+                    <button onclick="switchRole('seller')" class="text-xs font-bold text-blue-600 hover:underline">+ Register Your Shop/Garage</button>
+                </div>
+                <div id="shops-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Marketplace Listings Grid -->
+            <div>
+                <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+                    <h3 class="text-lg font-bold text-slate-900">
+                        Marketplace Listings (<span id="listing-count">0</span>)
+                    </h3>
+                    <div class="flex items-center gap-3 text-xs text-slate-500">
+                        <span><i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Featured Boosts Shown First</span>
+                        <span>•</span>
+                        <span><i class="fa-solid fa-lock text-emerald-600 mr-1"></i> Card / Bank / Crypto USDT Escrow</span>
+                    </div>
+                </div>
+                <div id="vehicles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- PORTAL 2: SELLER / VENDOR DASHBOARD (SHOPIFY / EBAY MODEL)     -->
+        <!-- ============================================================== -->
+        <section id="view-seller" class="hidden space-y-6">
+            <!-- Header & Actions -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-full">Vendor Central</span>
+                        <span id="current-plan-badge" class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">Plan: Free (Max 2 Listings)</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1.5">Showroom, Garage & Inventory Portal</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Open your online storefront, manage staff accounts, boost listings, and track analytics.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+                    <button onclick="toggleModal('plan-modal')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition shadow">
+                        <i class="fa-solid fa-crown mr-1.5"></i> Upgrade Plan
+                    </button>
+                    <button onclick="toggleModal('shop-modal')" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shadow">
+                        <i class="fa-solid fa-shop mr-1.5"></i> Register New Shop
+                    </button>
+                    <button onclick="openAddVehicleModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shadow">
+                        <i class="fa-solid fa-plus mr-1.5"></i> Post Vehicle / Service
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seller Analytics KPIs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-400 uppercase">Registered Storefronts</p>
+                    <h4 class="text-2xl font-extrabold text-slate-900 mt-1" id="seller-stat-shops">0</h4>
+                    <p class="text-xs text-emerald-600 mt-1"><i class="fa-solid fa-circle-check"></i> Verified & Active</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-400 uppercase">Total Listing Views</p>
+                    <h4 class="text-2xl font-extrabold text-blue-600 mt-1" id="seller-stat-views">14,820</h4>
+                    <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-eye"></i> +18% this week</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-400 uppercase">Buyer Inquiries / Chats</p>
+                    <h4 class="text-2xl font-extrabold text-purple-600 mt-1" id="seller-stat-inquiries">0</h4>
+                    <p class="text-xs text-slate-500 mt-1">Direct leads received</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-400 uppercase">Net Payout (After Fee)</p>
+                    <h4 class="text-2xl font-extrabold text-emerald-600 mt-1" id="seller-stat-earnings">$0</h4>
+                    <p class="text-xs text-slate-500 mt-1">Escrow cleared balance</p>
+                </div>
+            </div>
+
+            <!-- Staff Management & Storefront Customization Bar -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Inventory Management Table (2 Cols) -->
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                        <h3 class="font-bold text-slate-800 text-sm">Inventory & Featured Boost Manager</h3>
+                        <span class="text-xs text-slate-500">Boost ads for $50 to pin at top</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500 bg-slate-50/50">
+                                    <th class="p-3.5">Vehicle / Item</th>
+                                    <th class="p-3.5">Category</th>
+                                    <th class="p-3.5">Price</th>
+                                    <th class="p-3.5">Status</th>
+                                    <th class="p-3.5 text-right">Boost / Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="seller-inventory-table" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Staff Accounts & Shop Customization (1 Col) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-users-gear text-blue-600 mr-1.5"></i> Showroom Staff Access</h3>
+                        <button onclick="addStaffMember()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-2.5 py-1 rounded-lg">+ Add Staff</button>
+                    </div>
+                    <p class="text-xs text-slate-500">Assign limited roles to sales managers & mechanics to upload stock without accessing bank payouts.</p>
+                    <div id="staff-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- PORTAL 3: SUPER ADMIN CONTROL PANEL                            -->
+        <!-- ============================================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+            <!-- Admin Command Header -->
+            <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border border-slate-800">
+                <div>
+                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-2.5 py-1 rounded-full">Global Headquarters Control</span>
+                    <h2 class="text-2xl font-bold mt-1.5">Super Admin & Multi-Stream Revenue Engine</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Control global commission %, verify dealerships, resolve escrow disputes, and track all 5 revenue streams.</p>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 w-full lg:w-auto">
+                    <label class="block text-xs text-slate-400 mb-1">Transaction Commission Rate (%)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="admin-commission-input" value="2.5" step="0.5" min="0" max="20" class="w-24 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-white font-bold focus:outline-none">
+                        <button onclick="updateCommission()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">
+                            Apply %
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 Revenue Streams Breakdown -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-emerald-500">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">1. Sales Commissions</p>
+                    <h4 class="text-xl font-extrabold text-emerald-600 mt-1" id="rev-commission">$0</h4>
+                    <p class="text-[11px] text-slate-500 mt-1">At <span id="admin-rate-display">2.5%</span> per deal</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-blue-500">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">2. Store Subscriptions</p>
+                    <h4 class="text-xl font-extrabold text-blue-600 mt-1" id="rev-subscriptions">$0</h4>
+                    <p class="text-[11px] text-slate-500 mt-1">Pro/Enterprise Plans</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-amber-500">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">3. Featured Ad Boosts</p>
+                    <h4 class="text-xl font-extrabold text-amber-600 mt-1" id="rev-boosts">$0</h4>
+                    <p class="text-[11px] text-slate-500 mt-1">$50 per Top Listing</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-purple-500">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">4. Bank & Insurance Leads</p>
+                    <h4 class="text-xl font-extrabold text-purple-600 mt-1" id="rev-leads">$450</h4>
+                    <p class="text-[11px] text-slate-500 mt-1">Partner referral fees</p>
+                </div>
+                <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm border-t-4 border-t-emerald-400">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Total Net Platform Profit</p>
+                    <h4 class="text-xl font-extrabold text-emerald-400 mt-1" id="admin-total-profit">$450</h4>
+                    <p class="text-[11px] text-slate-400 mt-1">All streams combined</p>
+                </div>
+            </div>
+
+            <!-- Vendor Verification Queue & Dispute Resolution -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Vendor Approval Queue -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-user-check text-blue-600 mr-1.5"></i> Vendor Verification Queue (KYC/Govt Reg)</h3>
+                    </div>
+                    <div id="admin-vendor-queue" class="divide-y divide-slate-200 p-4 space-y-3"></div>
+                </div>
+
+                <!-- Dispute Resolution Center -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-gavel text-red-500 mr-1.5"></i> Escrow Dispute Resolution Center</h3>
+                    </div>
+                    <div id="admin-disputes-list" class="p-4 space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Live Escrow & Commission Transaction Ledger -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50">
+                    <h3 class="font-bold text-slate-800 text-sm">Global Escrow & Commission Ledger</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50/50">
+                                <th class="p-4">Order ID</th>
+                                <th class="p-4">Vehicle / Item</th>
+                                <th class="p-4">Payment Method</th>
+                                <th class="p-4">Sale Price</th>
+                                <th class="p-4 text-emerald-600">Platform Fee</th>
+                                <th class="p-4">Seller Payout</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-ledger-table" class="divide-y divide-slate-200 text-sm">
+                            <tr>
+                                <td colspan="6" class="p-6 text-center text-slate-400">No transactions yet. Buy a vehicle in Buyer Market to see live escrow splits!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- INTERACTIVE MODALS                                             -->
+    <!-- ============================================================== -->
+
+    <!-- 1. Vehicle Details, 360 View & Inspection Report Modal -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-400"><i class="fa-solid fa-file-shield mr-1"></i> Certified Vehicle History & 360° Inspection</span>
+                <button onclick="toggleModal('detail-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-5" id="detail-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- 2. Direct Seller Chat Modal -->
+    <div id="chat-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+                <div>
+                    <h4 class="font-bold text-sm" id="chat-shop-name">Showroom Chat</h4>
+                    <span class="text-[11px] text-emerald-400"><i class="fa-solid fa-circle text-[8px] mr-1"></i> Online • Verified Dealer</span>
+                </div>
+                <button onclick="toggleModal('chat-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="chat-messages" class="p-4 h-64 overflow-y-auto bg-slate-50 space-y-3 text-xs sm:text-sm"></div>
+            <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-slate-200 flex gap-2 bg-white">
+                <input type="text" id="chat-input" required placeholder="Ask about inspection, price, delivery..." class="flex-grow px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-xs">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Vehicle Comparison Modal -->
+    <div id="compare-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-scale-balanced text-blue-400 mr-2"></i> Side-by-Side Vehicle Comparison</h3>
+                <button onclick="toggleModal('compare-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 overflow-x-auto" id="compare-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- 4. Auto Financing & Insurance Calculator (Lead Gen Revenue Stream) -->
+    <div id="finance-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-building-columns text-blue-600 mr-1.5"></i> Bank Loan & Insurance</h3>
+                <button onclick="toggleModal('finance-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <p class="text-xs text-slate-500">Calculate monthly installments & apply with our partner banks & insurance providers.</p>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Vehicle Price ($)</label>
+                    <input type="number" id="loan-price" value="25000" oninput="calcLoan()" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Down Payment ($)</label>
+                        <input type="number" id="loan-down" value="5000" oninput="calcLoan()" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tenure (Months)</label>
+                        <select id="loan-months" onchange="calcLoan()" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                            <option value="36">36 Months (3 Yrs)</option>
+                            <option value="60" selected>60 Months (5 Yrs)</option>
+                            <option value="84">84 Months (7 Yrs)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 flex justify-between items-center">
+                    <div>
+                        <span class="text-xs text-blue-700 block">Estimated Monthly EMI</span>
+                        <span class="text-2xl font-extrabold text-blue-900" id="loan-emi">$386/mo</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 block">Comprehensive Insurance</span>
+                        <span class="text-sm font-bold text-emerald-700" id="loan-ins">$62/mo</span>
+                    </div>
+                </div>
+                <button onclick="applyFinanceLead()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
+                    Get Instant Pre-Approval Offer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Escrow Multi-Currency Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center">
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i> Global AutoBay Escrow</span>
+                <button onclick="toggleModal('checkout-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900" id="checkout-title">Vehicle</h3>
+                <p class="text-xs text-slate-500" id="checkout-shop">Seller</p>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Payment Gateway</label>
+                <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+                    <label class="border border-blue-600 bg-blue-50 p-2.5 rounded-xl text-center cursor-pointer">
+                        <input type="radio" name="pay-method" value="Credit/Debit Card" checked class="hidden">
+                        <i class="fa-solid fa-credit-card text-blue-600 block text-base mb-1"></i> Card
+                    </label>
+                    <label class="border border-slate-200 hover:border-blue-400 p-2.5 rounded-xl text-center cursor-pointer">
+                        <input type="radio" name="pay-method" value="Bank Wire Escrow" class="hidden">
+                        <i class="fa-solid fa-building-columns text-slate-700 block text-base mb-1"></i> Bank Wire
+                    </label>
+                    <label class="border border-slate-200 hover:border-blue-400 p-2.5 rounded-xl text-center cursor-pointer">
+                        <input type="radio" name="pay-method" value="Crypto USDT (TRC20)" class="hidden">
+                        <i class="fa-brands fa-bitcoin text-amber-500 block text-base mb-1"></i> USDT Crypto
+                    </label>
+                </div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Item Price:</span>
+                    <span class="font-bold" id="checkout-price">$0</span>
+                </div>
+                <div class="flex justify-between text-xs text-slate-500">
+                    <span>Platform Fee (<span id="checkout-fee-pct">2.5%</span>):</span>
+                    <span class="text-emerald-600 font-semibold">Included in Escrow</span>
+                </div>
+                <div class="border-t border-slate-200 pt-2 flex justify-between font-extrabold text-base">
+                    <span>Total Escrow Hold:</span>
+                    <span class="text-blue-600" id="checkout-total">$0</span>
+                </div>
+            </div>
+            <button onclick="confirmPurchase()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition shadow-lg">
+                Deposit Funds to Escrow
+            </button>
+        </div>
+    </div>
+
+    <!-- 6. Register Showroom / Garage Modal -->
+    <div id="shop-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Register Business Storefront</h3>
+                <button onclick="toggleModal('shop-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="handleRegisterShop(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Showroom / Garage / Shop Name</label>
+                    <input type="text" id="shop-name" required placeholder="e.g. Al-Maktoum Motors & Auto Care" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Business Category</label>
+                    <select id="shop-type" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        <option value="Car Showroom">Car Showroom (New & Used)</option>
+                        <option value="Bike & Rickshaw Dealer">Motorcycle & Rickshaw Dealership</option>
+                        <option value="Commercial & Heavy Machinery">Trucks, Tractors & Cranes Yard</option>
+                        <option value="Spare Parts & Tyres">Spare Parts & Accessories Store</option>
+                        <option value="Workshop & Garage">Auto Garage / Denting & Car Wash</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">City & Country</label>
+                        <input type="text" id="shop-location" required placeholder="Dubai, UAE" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Govt Tax / Reg ID</label>
+                        <input type="text" id="shop-reg" required placeholder="REG-984321" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
+                    Submit for Verification & Open Shop
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Post Vehicle / Service Modal -->
+    <div id="vehicle-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-900">List Vehicle, Part or Service</h3>
+                <button onclick="toggleModal('vehicle-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="handleAddVehicle(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Select Storefront</label>
+                    <select id="veh-shop" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Title (Make, Model, Year)</label>
+                    <input type="text" id="veh-title" required placeholder="e.g. Mercedes-Benz G63 AMG 2024" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                        <select id="veh-category" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            <option value="Cars">1. Cars</option>
+                            <option value="Motorcycles & Scooters">2. Bikes & Rickshaws</option>
+                            <option value="Commercial Vehicles">3. Trucks, Buses & Vans</option>
+                            <option value="Heavy Machinery">4. Tractors, Cranes & JCB</option>
+                            <option value="Spare Parts & Accessories">5. Spare Parts & Tyres</option>
+                            <option value="Garage & Services">6. Garages & Car Wash</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Condition</label>
+                        <select id="veh-condition" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            <option value="New">Brand New</option>
+                            <option value="Used">Second Hand (Used)</option>
+                            <option value="Classic">Classic</option>
+                            <option value="Electric">Electric (EV)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Price ($)</label>
+                        <input type="number" id="veh-price" required min="5" placeholder="35000" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Fuel Type</label>
+                        <select id="veh-fuel" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            <option value="Petrol">Petrol</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Electric">Electric</option>
+                            <option value="N/A">N/A</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Inspection %</label>
+                        <input type="number" id="veh-score" value="98" min="50" max="100" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Key Specifications</label>
+                    <input type="text" id="veh-specs" required placeholder="0 km • V8 Bi-Turbo • Full Warranty" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
+                    Publish Listing
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 8. Seller Subscription Plan Modal (Shopify Model) -->
+    <div id="plan-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900">Shopify-Style Dealer Subscription Plans</h3>
+                <button onclick="toggleModal('plan-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <div class="border border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-slate-500 uppercase">Starter</span>
+                        <h4 class="text-2xl font-extrabold mt-1">$0<span class="text-xs font-normal text-slate-400">/mo</span></h4>
+                        <ul class="text-xs text-slate-600 space-y-2 mt-3">
+                            <li>✓ Up to 2 Active Listings</li>
+                            <li>✓ Basic Storefront</li>
+                            <li>✓ Standard Escrow</li>
+                        </ul>
+                    </div>
+                    <button onclick="selectPlan('Free', 0)" class="mt-4 w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2 rounded-xl text-xs">Current / Basic</button>
+                </div>
+                <div class="border-2 border-blue-600 rounded-2xl p-4 flex flex-col justify-between bg-blue-50/30 relative">
+                    <span class="absolute -top-2.5 right-3 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">POPULAR</span>
+                    <div>
+                        <span class="text-xs font-bold text-blue-600 uppercase">Pro Showroom</span>
+                        <h4 class="text-2xl font-extrabold mt-1">$99<span class="text-xs font-normal text-slate-400">/mo</span></h4>
+                        <ul class="text-xs text-slate-700 space-y-2 mt-3">
+                            <li>✓ Unlimited Vehicle Listings</li>
+                            <li>✓ 5 Staff Accounts</li>
+                            <li>✓ 360° Inspection Badge</li>
+                        </ul>
+                    </div>
+                    <button onclick="selectPlan('Pro Showroom', 99)" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs">Activate Pro ($99)</button>
+                </div>
+                <div class="border border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-600 uppercase">Enterprise Yard</span>
+                        <h4 class="text-2xl font-extrabold mt-1">$299<span class="text-xs font-normal text-slate-400">/mo</span></h4>
+                        <ul class="text-xs text-slate-600 space-y-2 mt-3">
+                            <li>✓ Unlimited Multi-Branch</li>
+                            <li>✓ Unlimited Staff Roles</li>
+                            <li>✓ 3 Free Top Boosts/mo</li>
+                        </ul>
+                    </div>
+                    <button onclick="selectPlan('Enterprise', 299)" class="mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs">Activate Enterprise ($299)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
+            <div>
+                <span class="text-white font-bold text-sm">GlobalAutoBay</span> — Complete Multivendor Automotive Marketplace Ecosystem.
+            </div>
+            <div class="flex flex-wrap justify-center gap-4">
+                <span>Cars • Bikes • Trucks • Heavy Machinery • Spare Parts • Garages</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Supabase backend (added): JS client + connection config, loaded before the app script.
+         The data layer that uses them is the marked block at the end of <body>. -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- Application Logic -->
+    <script>
+        // --- ECOSYSTEM STATE & REVENUE STREAMS ---
+        let commissionRate = 2.5;
+        let currentCategory = 'all';
+        let sellerPlan = 'Pro Showroom'; // Unlocked by default so user can test unlimited listings
+        let revenueStreams = {
+            commissions: 0,
+            subscriptions: 99,
+            boosts: 50,
+            leads: 450
+        };
+
+        let compareList = [];
+        let selectedVehicleForCheckout = null;
+        let activeChatShop = '';
+        let chatHistory = [
+            { sender: 'dealer', text: 'Assalam-o-Alaikum / Hello! Welcome to our verified showroom. How can we help you today?' }
+        ];
+
+        // Registered Businesses (Showrooms, Garages, Yards, Parts Shops)
+        let shops = [
+            { id: 'shop-1', name: 'Al-Futtaim & Apex Motors', type: 'Car Showroom', location: 'Dubai, UAE', regId: 'GOV-DXB-881', rating: 4.9, status: 'Approved' },
+            { id: 'shop-2', name: 'MotoGP & Rickshaw Hub', type: 'Bike & Rickshaw Dealer', location: 'Karachi, Pakistan', regId: 'GOV-KHI-402', rating: 4.8, status: 'Approved' },
+            { id: 'shop-3', name: 'Caterpillar & Volvo Heavy Yard', type: 'Commercial & Heavy Machinery', location: 'Houston, USA', regId: 'GOV-TX-991', rating: 5.0, status: 'Approved' },
+            { id: 'shop-4', name: 'Bosch Auto Garage & Parts', type: 'Workshop & Garage', location: 'Berlin, Germany', regId: 'GOV-DE-310', rating: 4.8, status: 'Approved' },
+            { id: 'shop-5', name: 'Metro Car Wash & Denting', type: 'Workshop & Garage', location: 'Lahore, Pakistan', regId: 'GOV-LHR-712', rating: 4.7, status: 'Pending' }
+        ];
+
+        // Staff Accounts for Seller Dashboard
+        let staffMembers = [
+            { name: 'Ahmed Raza', role: 'Inventory Manager', access: 'Upload & Edit Stock' },
+            { name: 'Sara Khan', role: 'Inspection Engineer', access: 'Upload 360° Reports' }
+        ];
+
+        // Active Escrow Disputes for Super Admin
+        let disputes = [
+            { id: 'DSP-104', order: 'ORD-882190', issue: 'Buyer requested odometer verification before releasing $18,000 escrow.', status: 'Open' }
+        ];
+
+        // Complete 6-Category Vehicle & Service Inventory
+        let vehicles = [
+            {
+                id: 'veh-1', shopId: 'shop-1', title: 'Toyota Land Cruiser Prado 2025',
+                category: 'Cars', condition: 'New', fuel: 'Hybrid', price: 68000,
+                specs: '0 km • 2.4L Turbo Hybrid • 4WD', inspection: 100, featured: true,
+                icon: 'fa-car-side', color: 'bg-blue-100 text-blue-600', sold: false,
+                history: 'Zero accidents • Factory Warranty • Verified Chassis'
+            },
+            {
+                id: 'veh-2', shopId: 'shop-1', title: 'Tesla Model Y Long Range AWD',
+                category: 'Cars', condition: 'Electric', fuel: 'Electric', price: 42500,
+                specs: '12,000 km • 530km Range • Autopilot', inspection: 97, featured: false,
+                icon: 'fa-charging-station', color: 'bg-emerald-100 text-emerald-600', sold: false,
+                history: 'Battery Health 99% • Single Owner • Clean Title'
+            },
+            {
+                id: 'veh-3', shopId: 'shop-2', title: 'Kawasaki Ninja ZX-10R & Auto Rickshaw Fleet',
+                category: 'Motorcycles & Scooters', condition: 'New', fuel: 'Petrol', price: 16800,
+                specs: '0 km • 998cc Superbike / Commercial 3-Wheeler', inspection: 99, featured: true,
+                icon: 'fa-motorcycle', color: 'bg-orange-100 text-orange-600', sold: false,
+                history: 'Brand New Import • Official Dealership Warranty'
+            },
+            {
+                id: 'veh-4', shopId: 'shop-3', title: 'Mercedes-Benz Actros 2645 Heavy Truck',
+                category: 'Commercial Vehicles', condition: 'Used', fuel: 'Diesel', price: 74000,
+                specs: '110,000 km • 450 HP • Euro 6 Long Haul', inspection: 94, featured: false,
+                icon: 'fa-truck', color: 'bg-slate-200 text-slate-700', sold: false,
+                history: 'Full Highway Service Log • Engine & Gearbox 95%'
+            },
+            {
+                id: 'veh-5', shopId: 'shop-3', title: 'JCB 3DX Backhoe Loader & Massey Tractor',
+                category: 'Heavy Machinery', condition: 'Used', fuel: 'Diesel', price: 49000,
+                specs: '1,850 Hrs • 92 HP • Construction & Agri Ready', inspection: 92, featured: true,
+                icon: 'fa-tractor', color: 'bg-amber-100 text-amber-700', sold: false,
+                history: 'Hydraulics Pressure Tested • No Frame Welds'
+            },
+            {
+                id: 'veh-6', shopId: 'shop-4', title: 'Brembo Brake Kit + Michelin Pilot Sport Tyres',
+                category: 'Spare Parts & Accessories', condition: 'New', fuel: 'N/A', price: 1450,
+                specs: 'OEM Genuine Parts • Worldwide Shipping', inspection: 100, featured: false,
+                icon: 'fa-gears', color: 'bg-indigo-100 text-indigo-600', sold: false,
+                history: '100% Authentic Serial Verified'
+            },
+            {
+                id: 'veh-7', shopId: 'shop-4', title: 'Full Car Detailing, Ceramic Coat & Engine Overhaul',
+                category: 'Garage & Services', condition: 'New', fuel: 'N/A', price: 350,
+                specs: 'Certified Workshop • 3-Year Ceramic Guarantee', inspection: 98, featured: false,
+                icon: 'fa-wrench', color: 'bg-purple-100 text-purple-600', sold: false,
+                history: 'ISO Certified Auto Garage • 4.9★ Customer Rating'
+            }
+        ];
+
+        let orders = [];
+
+        // --- UTILITY & NAVIGATION ---
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border-l-4 border-emerald-400 text-xs sm:text-sm flex items-center gap-2.5';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function switchRole(role) {
+            ['buyer', 'seller', 'admin'].forEach(r => {
+                document.getElementById(`view-${r}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-role-${r}`);
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById(`view-${role}`).classList.remove('hidden');
+            const active = document.getElementById(`btn-role-${role}`);
+            active.classList.add('bg-blue-600', 'text-white', 'shadow');
+            active.classList.remove('text-slate-400');
+            renderAll();
+        }
+
+        // --- BUYER MARKETPLACE & FILTERS ---
+        function setCategory(cat, btnEl) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.classList.remove('bg-slate-900', 'text-white');
+                b.classList.add('bg-white', 'text-slate-700');
+            });
+            btnEl.classList.remove('bg-white', 'text-slate-700');
+            btnEl.classList.add('bg-slate-900', 'text-white');
+            filterVehicles();
+        }
+
+        function filterVehicles() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const cond = document.getElementById('filter-condition').value;
+            const fuel = document.getElementById('filter-fuel').value;
+            const maxPrice = document.getElementById('filter-price').value;
+
+            let filtered = vehicles.filter(v => {
+                const matchCat = currentCategory === 'all' || v.category === currentCategory;
+                const matchCond = cond === 'all' || v.condition === cond;
+                const matchFuel = fuel === 'all' || v.fuel === fuel;
+                const matchPrice = maxPrice === 'all' || v.price <= parseFloat(maxPrice);
+                const matchText = v.title.toLowerCase().includes(q) || v.specs.toLowerCase().includes(q) || v.category.toLowerCase().includes(q);
+                return matchCat && matchCond && matchFuel && matchPrice && matchText;
+            });
+
+            // Sort Featured Boosted listings first
+            filtered.sort((a, b) => (b.featured === true) - (a.featured === true));
+            renderVehiclesGrid(filtered);
+        }
+
+        function renderVehiclesGrid(list) {
+            const grid = document.getElementById('vehicles-grid');
+            document.getElementById('listing-count').innerText = list.length;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-400">No vehicles match your filter criteria.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(v => {
+                const shop = shops.find(s => s.id === v.shopId) || { name: 'Verified Showroom', location: 'Global', rating: 4.8 };
+                const isCompared = compareList.includes(v.id);
+
+                return `
+                <div class="bg-white rounded-2xl border ${v.featured ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-200'} overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+                    <div>
+                        <div class="h-40 ${v.color} flex flex-col items-center justify-center relative p-4 cursor-pointer" onclick="openDetailModal('${v.id}')">
+                            ${v.featured ? `<span class="absolute top-2.5 left-2.5 bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow"><i class="fa-solid fa-bolt mr-0.5"></i> FEATURED</span>` : `<span class="absolute top-2.5 left-2.5 bg-white/90 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md">${v.condition}</span>`}
+                            <span class="absolute top-2.5 right-2.5 bg-slate-900/80 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md">${v.fuel}</span>
+                            <i class="fa-solid ${v.icon} text-5xl opacity-85"></i>
+                            <span class="absolute bottom-2 right-2.5 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                <i class="fa-solid fa-clipboard-check mr-0.5"></i> ${v.inspection}% Inspected
+                            </span>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-center text-xs mb-1">
+                                <span class="text-blue-600 font-bold truncate"><i class="fa-solid fa-circle-check mr-1"></i>${shop.name}</span>
+                                <span class="text-amber-500 font-bold shrink-0">★ ${shop.rating}</span>
+                            </div>
+                            <h4 onclick="openDetailModal('${v.id}')" class="font-bold text-slate-900 text-base leading-snug mb-1 cursor-pointer hover:text-blue-600">${v.title}</h4>
+                            <p class="text-xs text-slate-500 mb-2">${v.specs}</p>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
+                                <span><i class="fa-solid fa-location-dot mr-1"></i>${shop.location}</span>
+                                <button onclick="toggleCompare('${v.id}')" class="${isCompared ? 'text-blue-600 font-bold' : 'hover:text-slate-700'}">
+                                    <i class="fa-solid fa-scale-balanced mr-1"></i>${isCompared ? 'Added' : 'Compare'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase block">Price</span>
+                            <span class="text-lg font-extrabold text-slate-900">$${v.price.toLocaleString()}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openChat('${shop.name}')" title="Chat with Seller" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs">
+                                <i class="fa-solid fa-comment-dots"></i>
+                            </button>
+                            <button onclick="openDetailModal('${v.id}')" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold">
+                                360° Report
+                            </button>
+                            ${v.sold 
+                                ? `<span class="bg-slate-200 text-slate-600 text-xs font-bold px-3 py-2.5 rounded-xl">SOLD</span>`
+                                : `<button onclick="openCheckout('${v.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm">
+                                    Buy
+                                   </button>`
+                            }
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function renderShopsStrip() {
+            const approved = shops.filter(s => s.status === 'Approved');
+            document.getElementById('shops-list').innerHTML = approved.map(s => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        ${s.name.substring(0, 2).toUpperCase()}
+                    </div>
+                    <div class="overflow-hidden">
+                        <h4 class="font-bold text-slate-800 text-xs truncate">${s.name}</h4>
+                        <p class="text-[11px] text-slate-500 truncate">${s.type}</p>
+                        <p class="text-[10px] text-emerald-600 font-semibold mt-0.5"><i class="fa-solid fa-shield-check"></i> ${s.regId} • ${s.location}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 360° VIEW & VEHICLE HISTORY REPORT MODAL ---
+        function openDetailModal(id) {
+            const v = vehicles.find(item => item.id === id);
+            if (!v) return;
+            const shop = shops.find(s => s.id === v.shopId) || { name: 'Verified Dealer', location: 'Global' };
+
+            document.getElementById('detail-modal-body').innerHTML = `
+                <div class="bg-slate-900 text-white rounded-2xl p-6 text-center relative overflow-hidden">
+                    <span class="absolute top-3 left-3 bg-blue-600 text-[10px] font-bold px-2.5 py-1 rounded-full">Interactive 360° Exterior & Interior View</span>
+                    <div class="py-6">
+                        <i class="fa-solid ${v.icon} text-6xl text-blue-400 animate-360"></i>
+                    </div>
+                    <p class="text-xs text-slate-400"><i class="fa-solid fa-rotate mr-1"></i> 360-Degree Showroom Turntable Active</p>
+                </div>
+                <div class="flex flex-wrap justify-between items-start gap-2">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900">${v.title}</h3>
+                        <p class="text-xs text-slate-500">${v.specs} • Sold by <strong>${shop.name}</strong></p>
+                    </div>
+                    <span class="text-2xl font-extrabold text-blue-600">$${v.price.toLocaleString()}</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-900 uppercase"><i class="fa-solid fa-file-circle-check mr-1"></i> Carfax / Global Inspection Score</span>
+                        <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">${v.inspection} / 100</span>
+                    </div>
+                    <p class="text-xs text-emerald-800">${v.history}</p>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="toggleModal('detail-modal'); openChat('${shop.name}')" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-xl text-xs sm:text-sm">
+                        <i class="fa-solid fa-comment mr-1.5"></i> Chat / Call Showroom
+                    </button>
+                    ${!v.sold ? `<button onclick="toggleModal('detail-modal'); openCheckout('${v.id}')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs sm:text-sm">
+                        Buy via Escrow ($${v.price.toLocaleString()})
+                    </button>` : ''}
+                </div>
+            `;
+            toggleModal('detail-modal');
+        }
+
+        // --- DIRECT SELLER CHAT ---
+        function openChat(shopName) {
+            activeChatShop = shopName;
+            document.getElementById('chat-shop-name').innerText = shopName;
+            renderChat();
+            toggleModal('chat-modal');
+        }
+
+        function renderChat() {
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = chatHistory.map(m => `
+                <div class="flex ${m.sender === 'buyer' ? 'justify-end' : 'justify-start'}">
+                    <div class="${m.sender === 'buyer' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-800'} px-3.5 py-2 rounded-2xl max-w-[80%] shadow-sm">
+                        ${m.text}
+                    </div>
+                </div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            chatHistory.push({ sender: 'buyer', text });
+            input.value = '';
+            renderChat();
+
+            // Simulated dealer auto-reply
+            setTimeout(() => {
+                chatHistory.push({ sender: 'dealer', text: `Thank you! Our sales manager at ${activeChatShop} has received your inquiry and shared the live inspection sheet.` });
+                renderChat();
+                const inqEl = document.getElementById('seller-stat-inquiries');
+                inqEl.innerText = parseInt(inqEl.innerText) + 1;
+            }, 600);
+        }
+
+        // --- COMPARISON TOOL ---
+        function toggleCompare(id) {
+            if (compareList.includes(id)) {
+                compareList = compareList.filter(i => i !== id);
+            } else {
+                if (compareList.length >= 3) {
+                    showToast('You can compare up to 3 vehicles at once.');
+                    return;
+                }
+                compareList.push(id);
+            }
+            const bar = document.getElementById('compare-bar');
+            document.getElementById('compare-count').innerText = compareList.length;
+            if (compareList.length > 0) {
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+            } else {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+            }
+            filterVehicles();
+        }
+
+        function clearCompare() {
+            compareList = [];
+            document.getElementById('compare-bar').classList.add('hidden');
+            filterVehicles();
+        }
+
+        function openCompareModal() {
+            const items = vehicles.filter(v => compareList.includes(v.id));
+            document.getElementById('compare-modal-body').innerHTML = `
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200">
+                            <th class="p-3 text-slate-400">Feature</th>
+                            ${items.map(i => `<th class="p-3 font-bold text-slate-900">${i.title}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr><td class="p-3 font-semibold text-slate-500">Price</td>${items.map(i => `<td class="p-3 font-extrabold text-blue-600">$${i.price.toLocaleString()}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Category</td>${items.map(i => `<td class="p-3">${i.category}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Condition</td>${items.map(i => `<td class="p-3">${i.condition}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Fuel / Power</td>${items.map(i => `<td class="p-3">${i.fuel}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Inspection Score</td>${items.map(i => `<td class="p-3 text-emerald-600 font-bold">${i.inspection}%</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Specs</td>${items.map(i => `<td class="p-3">${i.specs}</td>`).join('')}</tr>
+                    </tbody>
+                </table>
+            `;
+            toggleModal('compare-modal');
+        }
+
+        // --- FINANCING & INSURANCE CALCULATOR (LEAD GEN REVENUE) ---
+        function openFinanceModal() {
+            calcLoan();
+            toggleModal('finance-modal');
+        }
+
+        function calcLoan() {
+            const p = parseFloat(document.getElementById('loan-price').value) || 0;
+            const d = parseFloat(document.getElementById('loan-down').value) || 0;
+            const m = parseInt(document.getElementById('loan-months').value) || 60;
+            const principal = Math.max(0, p - d);
+            const emi = Math.round((principal * 1.08) / m);
+            const ins = Math.round((p * 0.03) / 12);
+            document.getElementById('loan-emi').innerText = `$${emi.toLocaleString()}/mo`;
+            document.getElementById('loan-ins').innerText = `$${ins.toLocaleString()}/mo`;
+        }
+
+        function applyFinanceLead() {
+            revenueStreams.leads += 75; // Bank/Insurance lead referral commission
+            toggleModal('finance-modal');
+            renderAll();
+            showToast('Loan & Insurance request sent to Partner Banks! Platform earned $75 lead fee.');
+        }
+
+        // --- ESCROW CHECKOUT & COMMISSION ENGINE ---
+        function openCheckout(id) {
+            const v = vehicles.find(item => item.id === id);
+            if (!v) return;
+            selectedVehicleForCheckout = v;
+            const shop = shops.find(s => s.id === v.shopId);
+            document.getElementById('checkout-title').innerText = v.title;
+            document.getElementById('checkout-shop').innerText = `Verified Seller: ${shop ? shop.name : 'Dealer'}`;
+            document.getElementById('checkout-price').innerText = `$${v.price.toLocaleString()}`;
+            document.getElementById('checkout-fee-pct').innerText = `${commissionRate}%`;
+            document.getElementById('checkout-total').innerText = `$${v.price.toLocaleString()}`;
+            toggleModal('checkout-modal');
+        }
+
+        function confirmPurchase() {
+            if (!selectedVehicleForCheckout) return;
+            const v = selectedVehicleForCheckout;
+            const shop = shops.find(s => s.id === v.shopId);
+            const payMethod = document.querySelector('input[name="pay-method"]:checked').value;
+
+            const fee = (v.price * commissionRate) / 100;
+            const payout = v.price - fee;
+
+            v.sold = true;
+            revenueStreams.commissions += fee;
+
+            orders.unshift({
+                orderId: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+                title: v.title,
+                method: payMethod,
+                price: v.price,
+                commission: fee,
+                payout: payout
+            });
+
+            toggleModal('checkout-modal');
+            renderAll();
+            showToast(`Escrow Paid via ${payMethod}! Platform Commission: +$${fee.toLocaleString()}`);
+        }
+
+        // --- SELLER PORTAL ACTIONS ---
+        function openAddVehicleModal() {
+            if (sellerPlan === 'Free' && vehicles.length >= 2) {
+                showToast('Free plan allows max 2 listings. Upgrade to Pro Showroom!');
+                toggleModal('plan-modal');
+                return;
+            }
+            const select = document.getElementById('veh-shop');
+            select.innerHTML = shops.map(s => `<option value="${s.id}">${s.name} (${s.type})</option>`).join('');
+            toggleModal('vehicle-modal');
+        }
+
+        function handleRegisterShop(e) {
+            e.preventDefault();
+            const name = document.getElementById('shop-name').value;
+            const type = document.getElementById('shop-type').value;
+            const location = document.getElementById('shop-location').value;
+            const regId = document.getElementById('shop-reg').value;
+
+            shops.unshift({
+                id: 'shop-' + Date.now(),
+                name, type, location, regId,
+                rating: 5.0,
+                status: 'Pending' // Goes to Super Admin Verification Queue
+            });
+
+            e.target.reset();
+            toggleModal('shop-modal');
+            renderAll();
+            showToast(`"${name}" submitted! Approve it in Super Admin Panel to go live.`);
+        }
+
+        function handleAddVehicle(e) {
+            e.preventDefault();
+            const cat = document.getElementById('veh-category').value;
+            const iconMap = {
+                'Cars': 'fa-car-side',
+                'Motorcycles & Scooters': 'fa-motorcycle',
+                'Commercial Vehicles': 'fa-truck',
+                'Heavy Machinery': 'fa-tractor',
+                'Spare Parts & Accessories': 'fa-gears',
+                'Garage & Services': 'fa-wrench'
+            };
+
+            vehicles.unshift({
+                id: 'veh-' + Date.now(),
+                shopId: document.getElementById('veh-shop').value,
+                title: document.getElementById('veh-title').value,
+                category: cat,
+                condition: document.getElementById('veh-condition').value,
+                fuel: document.getElementById('veh-fuel').value,
+                price: parseFloat(document.getElementById('veh-price').value),
+                inspection: parseInt(document.getElementById('veh-score').value) || 95,
+                specs: document.getElementById('veh-specs').value,
+                featured: false,
+                icon: iconMap[cat] || 'fa-car',
+                color: 'bg-blue-100 text-blue-600',
+                sold: false,
+                history: 'Dealer Verified • Inspection Report Attached'
+            });
+
+            e.target.reset();
+            toggleModal('vehicle-modal');
+            renderAll();
+            showToast('Vehicle / Service published to Global Marketplace!');
+        }
+
+        function boostListing(id) {
+            const v = vehicles.find(item => item.id === id);
+            if (!v || v.featured) return;
+            v.featured = true;
+            revenueStreams.boosts += 50; // Revenue Stream #3
+            renderAll();
+            showToast(`"${v.title}" boosted to Top Search Results! (+$50 Platform Ad Revenue)`);
+        }
+
+        function selectPlan(planName, price) {
+            sellerPlan = planName;
+            if (price > 0) revenueStreams.subscriptions += price;
+            document.getElementById('current-plan-badge').innerText = `Plan: ${planName} (${price === 0 ? 'Max 2' : 'Unlimited'})`;
+            toggleModal('plan-modal');
+            renderAll();
+            showToast(`Subscribed to ${planName} Plan!`);
+        }
+
+        function addStaffMember() {
+            const names = ['Bilal Tariq', 'Usman Ali', 'Zainab Fatima', 'David Miller'];
+            const randomName = names[Math.floor(Math.random() * names.length)];
+            staffMembers.push({ name: randomName, role: 'Sales Executive', access: 'Manage Leads & Stock' });
+            renderSellerDashboard();
+            showToast(`Staff member ${randomName} added with limited showroom permissions.`);
+        }
+
+        function renderSellerDashboard() {
+            document.getElementById('seller-stat-shops').innerText = shops.length;
+            const netEarnings = orders.reduce((s, o) => s + o.payout, 0);
+            document.getElementById('seller-stat-earnings').innerText = `$${netEarnings.toLocaleString()}`;
+
+            document.getElementById('seller-inventory-table').innerHTML = vehicles.map(v => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3.5 font-bold text-slate-900">
+                        ${v.title}
+                        ${v.featured ? '<span class="ml-1 bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded font-bold">BOOSTED</span>' : ''}
+                    </td>
+                    <td class="p-3.5 text-slate-600">${v.category}</td>
+                    <td class="p-3.5 font-bold">$${v.price.toLocaleString()}</td>
+                    <td class="p-3.5">
+                        ${v.sold ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-bold">Sold</span>' : '<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs font-bold">Live</span>'}
+                    </td>
+                    <td class="p-3.5 text-right space-x-2">
+                        ${!v.featured && !v.sold ? `<button onclick="boostListing('${v.id}')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg">Boost ($50)</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('staff-list').innerHTML = staffMembers.map(st => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-xs text-slate-900">${st.name}</p>
+                        <p class="text-[11px] text-slate-500">${st.role} • ${st.access}</p>
+                    </div>
+                    <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Active</span>
+                </div>
+            `).join('');
+        }
+
+        // --- SUPER ADMIN CONTROLS ---
+        function updateCommission() {
+            const val = parseFloat(document.getElementById('admin-commission-input').value);
+            if (isNaN(val) || val < 0 || val > 50) return;
+            commissionRate = val;
+            document.getElementById('header-commission').innerText = `${commissionRate}%`;
+            document.getElementById('admin-rate-display').innerText = `${commissionRate}%`;
+            showToast(`Transaction commission set to ${commissionRate}%`);
+        }
+
+        function approveVendor(shopId) {
+            const shop = shops.find(s => s.id === shopId);
+            if (shop) {
+                shop.status = 'Approved';
+                renderAll();
+                showToast(`Showroom "${shop.name}" verified & approved!`);
+            }
+        }
+
+        function resolveDispute(dispId) {
+            const d = disputes.find(item => item.id === dispId);
+            if (d) {
+                d.status = 'Resolved';
+                renderAdminDashboard();
+                showToast(`Dispute ${dispId} resolved and escrow funds settled.`);
+            }
+        }
+
+        function renderAdminDashboard() {
+            const totalProfit = revenueStreams.commissions + revenueStreams.subscriptions + revenueStreams.boosts + revenueStreams.leads;
+            document.getElementById('header-revenue').innerText = `$${totalProfit.toLocaleString()}`;
+            document.getElementById('mobile-header-revenue').innerText = `$${totalProfit.toLocaleString()}`;
+
+            document.getElementById('rev-commission').innerText = `$${revenueStreams.commissions.toLocaleString()}`;
+            document.getElementById('rev-subscriptions').innerText = `$${revenueStreams.subscriptions.toLocaleString()}`;
+            document.getElementById('rev-boosts').innerText = `$${revenueStreams.boosts.toLocaleString()}`;
+            document.getElementById('rev-leads').innerText = `$${revenueStreams.leads.toLocaleString()}`;
+            document.getElementById('admin-total-profit').innerText = `$${totalProfit.toLocaleString()}`;
+
+            // Vendor Verification Queue
+            document.getElementById('admin-vendor-queue').innerHTML = shops.map(s => `
+                <div class="flex justify-between items-center pt-2 first:pt-0">
+                    <div>
+                        <p class="font-bold text-xs text-slate-900">${s.name} <span class="text-slate-400 font-normal">(${s.regId})</span></p>
+                        <p class="text-[11px] text-slate-500">${s.type} • ${s.location}</p>
+                    </div>
+                    ${s.status === 'Pending' 
+                        ? `<button onclick="approveVendor('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Verify & Approve</button>`
+                        : `<span class="text-xs font-bold text-emerald-600"><i class="fa-solid fa-circle-check"></i> Verified</span>`
+                    }
+                </div>
+            `).join('');
+
+            // Dispute Resolution
+            document.getElementById('admin-disputes-list').innerHTML = disputes.map(d => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold text-red-600 uppercase">${d.id} • ${d.order}</span>
+                        <p class="text-xs text-slate-700 mt-0.5">${d.issue}</p>
+                    </div>
+                    ${d.status === 'Open'
+                        ? `<button onclick="resolveDispute('${d.id}')" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">Settle Escrow</button>`
+                        : `<span class="text-xs font-bold text-emerald-600 shrink-0">Resolved</span>`
+                    }
+                </div>
+            `).join('');
+
+            // Orders Ledger
+            if (orders.length > 0) {
+                document.getElementById('admin-ledger-table').innerHTML = orders.map(o => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-mono text-xs text-slate-500">${o.orderId}</td>
+                        <td class="p-4 font-bold text-slate-900">${o.title}</td>
+                        <td class="p-4 text-xs text-slate-600">${o.method}</td>
+                        <td class="p-4 font-bold">$${o.price.toLocaleString()}</td>
+                        <td class="p-4 font-bold text-emerald-600">+$${o.commission.toLocaleString()}</td>
+                        <td class="p-4 text-slate-700">$${o.payout.toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // --- MASTER RENDER ---
+        function renderAll() {
+            renderShopsStrip();
+            filterVehicles();
+            renderSellerDashboard();
+            renderAdminDashboard();
+        }
+
+        window.onload = function() {
+            renderAll();
+        };
+    </script>
+    <!-- ===================================================================
+         AUTOBAY BACKEND DATA LAYER (NEW CODE — Supabase wiring)
+         -------------------------------------------------------------------
+         • INERT BY DEFAULT: if supabase-config.js still has placeholder
+           values (or the Supabase CDN failed to load), this block changes
+           nothing and the app runs 100% on its original built-in demo
+           data — no errors, no visible change.
+         • WHEN CONFIGURED: it swaps the data source behind the existing
+           functions (listings/shops load, register shop, add vehicle,
+           boost, plans, checkout, chat + Realtime, finance leads, admin
+           reads/writes). Every original rendering function, DOM id and
+           markup above is reused unchanged.
+         • Writes (orders, listings, messages…) run only when a user is
+           signed in — see window.AB_signIn / AB_signUp / AB_signOut.
+           Without a session the original in-memory demo behaviour is
+           used, so the app still demos end-to-end.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        var AB = window.AUTOBAY_BACKEND = {
+            enabled: false,   // true only when real Supabase config is present
+            client: null,
+            user: null,       // Supabase Auth user (null = anonymous)
+            profile: null,    // profiles row: { role: 'buyer'|'seller'|'admin', … }
+            conversationId: null,
+            chatChannel: null,
+            ready: false
+        };
+
+        // --- PWA: register the service worker (independent of backend) ---
+        if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('sw.js').catch(function () { /* PWA is optional */ });
+            });
+        }
+
+        // --- Config gate: placeholders / missing CDN => original demo mode ---
+        var cfgUrl = window.AUTOBAY_SUPABASE_URL;
+        var cfgKey = window.AUTOBAY_SUPABASE_ANON_KEY;
+        var configured = !!cfgUrl && !!cfgKey &&
+            String(cfgUrl).indexOf('YOUR-') === -1 &&
+            String(cfgKey).indexOf('YOUR-') === -1 &&
+            !!window.supabase && typeof window.supabase.createClient === 'function';
+
+        if (!configured) {
+            console.info('[AutoBay] Supabase not configured — running on built-in demo data.');
+            return;
+        }
+
+        var sb = window.supabase.createClient(cfgUrl, cfgKey);
+        AB.client = sb;
+        AB.enabled = true;
+
+        /* ---------------- row → front-end shape mappers ----------------
+           DB columns are snake_case; the app's renderers expect the mock
+           shapes. icon/color are stored in the DB so cards render the same. */
+        function num(v) { return (v === null || v === undefined) ? 0 : Number(v); }
+
+        function mapShop(r) {
+            return { id: r.id, ownerId: r.owner_id, name: r.name, type: r.type,
+                     location: r.location, regId: r.reg_id, rating: num(r.rating),
+                     status: r.status };
+        }
+        function mapListing(r) {
+            return { id: r.id, shopId: r.shop_id, title: r.title, category: r.category,
+                     condition: r.condition, fuel: r.fuel, price: num(r.price_usd),
+                     specs: r.specs || '', inspection: r.inspection_score,
+                     featured: !!r.featured, icon: r.icon, color: r.color,
+                     sold: !!r.sold, history: r.history || '' };
+        }
+        function mapOrder(r) {
+            return { orderId: r.order_code, title: r.title_snapshot, method: r.payment_method,
+                     price: num(r.price_usd), commission: num(r.commission_amount),
+                     payout: num(r.seller_payout) };
+        }
+        function mapDispute(r) {
+            // id stays the human code ('DSP-104') for display/onclick; dbId is the uuid.
+            return { id: r.dispute_code, dbId: r.id, order: r.order_code,
+                     issue: r.issue, status: r.status };
+        }
+        function mergeById(cache, rows) {
+            rows.forEach(function (row) {
+                var i = cache.findIndex(function (x) { return x.id === row.id; });
+                if (i >= 0) cache[i] = row; else cache.push(row);
+            });
+        }
+
+        /* ---------------- loaders (DB → the app's state arrays) ---------------- */
+        async function loadSettings() {
+            var res = await sb.from('platform_settings').select('*').eq('id', 1).single();
+            if (res.error) return;
+            commissionRate = num(res.data.commission_rate_pct);
+            var h = document.getElementById('header-commission');
+            if (h) h.innerText = commissionRate + '%';
+            var d = document.getElementById('admin-rate-display');
+            if (d) d.innerText = commissionRate + '%';
+            var ci = document.getElementById('admin-commission-input');
+            if (ci) ci.value = commissionRate;
+        }
+
+        async function loadShops() {
+            var res = await sb.from('shops').select('*').order('created_at', { ascending: false });
+            if (res.error) { console.warn('[AutoBay] shops load failed:', res.error.message); return; }
+            shops = res.data.map(mapShop);
+        }
+
+        async function loadListings() {
+            var res = await sb.from('listings').select('*')
+                .order('featured', { ascending: false })
+                .order('created_at', { ascending: false });
+            if (res.error) { console.warn('[AutoBay] listings load failed:', res.error.message); return; }
+            vehicles = res.data.map(mapListing);
+        }
+
+        async function loadOrders() {
+            var res = await sb.from('orders').select('*').order('created_at', { ascending: false });
+            if (res.error) return; // RLS: buyers see own, sellers their shops', admin all
+            orders = res.data.map(mapOrder);
+        }
+
+        async function loadDisputes() {
+            var res = await sb.from('disputes').select('*').order('created_at', { ascending: false });
+            if (res.error) return;
+            disputes = res.data.map(mapDispute);
+        }
+
+        async function loadRevenue() {
+            var res = await sb.from('admin_revenue_totals').select('*').single();
+            if (res.error) return; // admin-only view; non-admins keep local totals
+            revenueStreams = {
+                commissions: num(res.data.commissions_usd),
+                subscriptions: num(res.data.subscriptions_usd),
+                boosts: num(res.data.boosts_usd),
+                leads: num(res.data.lead_fees_usd)
+            };
+        }
+
+        async function loadStaff() {
+            var res = await sb.from('shop_staff').select('*').order('created_at', { ascending: true });
+            if (res.error) return;
+            staffMembers = res.data.map(function (r) {
+                return { name: r.name, role: r.role_title, access: r.access_level };
+            });
+        }
+
+        /* ---------------- auth ---------------- */
+        async function refreshSession() {
+            var res = await sb.auth.getSession();
+            AB.user = (res.data && res.data.session) ? res.data.session.user : null;
+            AB.profile = null;
+            if (AB.user) {
+                var p = await sb.from('profiles').select('*').eq('id', AB.user.id).single();
+                if (!p.error) AB.profile = p.data;
+            }
+            return AB.user;
+        }
+
+        function isAdmin() { return !!AB.profile && AB.profile.role === 'admin'; }
+        function myShops() {
+            if (!AB.user) return [];
+            return shops.filter(function (s) { return s.ownerId === AB.user.id; });
+        }
+
+        // Public helpers for a future login UI (Phase: Auth UI not added yet —
+        // no markup changes were allowed, so sign-in is driven from here).
+        window.AB_signIn = async function (email, password) {
+            var res = await sb.auth.signInWithPassword({ email: email, password: password });
+            if (res.error) throw res.error;
+            queueBoot();
+            return res.data.user;
+        };
+        window.AB_signUp = async function (email, password, displayName) {
+            var res = await sb.auth.signUp({
+                email: email, password: password,
+                options: { data: { display_name: displayName || '' } }
+            });
+            if (res.error) throw res.error;
+            queueBoot();
+            return res.data.user;
+        };
+        window.AB_signOut = async function () {
+            await sb.auth.signOut();
+            AB.user = null; AB.profile = null;
+            queueBoot();
+        };
+
+        /* ---------------- boot: load real data, then original renderAll() ---------------- */
+        async function bootData() {
+            await Promise.all([loadSettings(), loadShops(), loadListings()]);
+            if (AB.user) {
+                await Promise.all([loadOrders(), loadDisputes(), loadRevenue(), loadStaff()]);
+            }
+            AB.ready = true;
+            renderAll(); // original renderer, now fed with DB data
+        }
+
+        var bootQueued = false;
+        function queueBoot() {
+            if (bootQueued) return;
+            bootQueued = true;
+            setTimeout(async function () {
+                bootQueued = false;
+                try {
+                    await refreshSession();
+                    await bootData();
+                } catch (err) {
+                    console.warn('[AutoBay] backend boot failed, demo data stays:', err);
+                }
+            }, 50);
+        }
+        window.addEventListener('load', queueBoot);
+        sb.auth.onAuthStateChange(queueBoot);
+
+        /* =================================================================
+           FUNCTION OVERRIDES — same names/signatures as the originals.
+           Originals are captured first; each override falls back to the
+           original in-memory behaviour when there is no signed-in user
+           (or when a query fails), so the demo never breaks.
+           ================================================================= */
+        var ORIG = {
+            filterVehicles: filterVehicles,
+            openDetailModal: openDetailModal,
+            openCheckout: openCheckout,
+            confirmPurchase: confirmPurchase,
+            handleRegisterShop: handleRegisterShop,
+            openAddVehicleModal: openAddVehicleModal,
+            handleAddVehicle: handleAddVehicle,
+            boostListing: boostListing,
+            selectPlan: selectPlan,
+            applyFinanceLead: applyFinanceLead,
+            openChat: openChat,
+            sendChatMessage: sendChatMessage,
+            approveVendor: approveVendor,
+            resolveDispute: resolveDispute,
+            updateCommission: updateCommission
+        };
+
+        /* Phase A — buyer read path: server-side filtering per the plan.
+           Results render through the ORIGINAL renderVehiclesGrid(). */
+        window.filterVehicles = async function () {
+            var q = document.getElementById('search-input').value.trim();
+            var cond = document.getElementById('filter-condition').value;
+            var fuel = document.getElementById('filter-fuel').value;
+            var maxPrice = document.getElementById('filter-price').value;
+
+            var query = sb.from('listings').select('*');
+            if (currentCategory !== 'all') query = query.eq('category', currentCategory);
+            if (cond !== 'all') query = query.eq('condition', cond);
+            if (fuel !== 'all') query = query.eq('fuel', fuel);
+            if (maxPrice !== 'all') query = query.lte('price_usd', parseFloat(maxPrice));
+            if (q) {
+                var like = '%' + q + '%';
+                query = query.or('title.ilike.' + like + ',specs.ilike.' + like + ',category.ilike.' + like);
+            }
+            query = query.order('featured', { ascending: false })
+                         .order('created_at', { ascending: false });
+
+            var res = await query;
+            if (res.error) { ORIG.filterVehicles(); return; }
+            var rows = res.data.map(mapListing);
+            mergeById(vehicles, rows); // keep the detail/checkout cache fresh
+            renderVehiclesGrid(rows);   // original renderer, unchanged
+        };
+
+        /* Phase A — detail modal: refresh the row, then original renderer. */
+        window.openDetailModal = async function (id) {
+            var res = await sb.from('listings').select('*').eq('id', id).single();
+            if (!res.error && res.data) mergeById(vehicles, [mapListing(res.data)]);
+            ORIG.openDetailModal(id);
+        };
+
+        /* Phase B — register shop: lands as 'Pending' in the admin queue. */
+        window.handleRegisterShop = async function (e) {
+            if (!AB.user) { ORIG.handleRegisterShop(e); return; }
+            e.preventDefault();
+            var name = document.getElementById('shop-name').value;
+            var res = await sb.from('shops').insert({
+                owner_id: AB.user.id,
+                name: name,
+                type: document.getElementById('shop-type').value,
+                location: document.getElementById('shop-location').value,
+                reg_id: document.getElementById('shop-reg').value
+            });
+            if (res.error) { showToast('Could not register shop: ' + res.error.message); return; }
+            e.target.reset();
+            toggleModal('shop-modal');
+            await loadShops();
+            renderAll();
+            showToast('"' + name + '" submitted! Approve it in Super Admin Panel to go live.');
+        };
+
+        /* Phase B — add-vehicle modal: shop list = the seller's own shops;
+           Free-plan gate = real listing count vs plans.max_listings. */
+        window.openAddVehicleModal = async function () {
+            if (!AB.user) { ORIG.openAddVehicleModal(); return; }
+            var mine = myShops();
+            if (!mine.length) { ORIG.openAddVehicleModal(); return; }
+            if (sellerPlan === 'Free') {
+                var planRes = await sb.from('plans').select('max_listings').eq('name', 'Free').single();
+                var maxListings = (!planRes.error && planRes.data) ? planRes.data.max_listings : 2;
+                if (maxListings !== null && maxListings !== undefined) {
+                    var cnt = await sb.from('listings').select('id', { count: 'exact', head: true })
+                        .in('shop_id', mine.map(function (s) { return s.id; }));
+                    if (!cnt.error && (cnt.count || 0) >= maxListings) {
+                        showToast('Free plan allows max 2 listings. Upgrade to Pro Showroom!');
+                        toggleModal('plan-modal');
+                        return;
+                    }
+                }
+            }
+            var select = document.getElementById('veh-shop');
+            select.innerHTML = mine.map(function (s) {
+                return '<option value="' + s.id + '">' + s.name + ' (' + s.type + ')</option>';
+            }).join('');
+            toggleModal('vehicle-modal');
+        };
+
+        /* Phase B — add vehicle: insert; icon derived from the same
+           category→icon map the original uses. */
+        window.handleAddVehicle = async function (e) {
+            if (!AB.user) { ORIG.handleAddVehicle(e); return; }
+            e.preventDefault();
+            var cat = document.getElementById('veh-category').value;
+            var iconMap = {
+                'Cars': 'fa-car-side',
+                'Motorcycles & Scooters': 'fa-motorcycle',
+                'Commercial Vehicles': 'fa-truck',
+                'Heavy Machinery': 'fa-tractor',
+                'Spare Parts & Accessories': 'fa-gears',
+                'Garage & Services': 'fa-wrench'
+            };
+            var res = await sb.from('listings').insert({
+                shop_id: document.getElementById('veh-shop').value,
+                title: document.getElementById('veh-title').value,
+                category: cat,
+                condition: document.getElementById('veh-condition').value,
+                fuel: document.getElementById('veh-fuel').value,
+                price_usd: parseFloat(document.getElementById('veh-price').value),
+                inspection_score: parseInt(document.getElementById('veh-score').value) || 95,
+                specs: document.getElementById('veh-specs').value,
+                featured: false,
+                icon: iconMap[cat] || 'fa-car',
+                color: 'bg-blue-100 text-blue-600',
+                history: 'Dealer Verified • Inspection Report Attached'
+            });
+            if (res.error) { showToast('Could not publish listing: ' + res.error.message); return; }
+            e.target.reset();
+            toggleModal('vehicle-modal');
+            await loadListings();
+            renderAll();
+            showToast('Vehicle / Service published to Global Marketplace!');
+        };
+
+        /* Phase B — boost: a boost_purchases row; a DB trigger sets
+           featured=true and writes the $50 ledger entry. */
+        window.boostListing = async function (id) {
+            var v = vehicles.find(function (item) { return item.id === id; });
+            if (!v || v.featured) return;
+            if (!AB.user) { ORIG.boostListing(id); return; }
+            var res = await sb.from('boost_purchases').insert({
+                listing_id: id, shop_id: v.shopId, amount_usd: 50
+            });
+            if (res.error) { showToast('Boost failed: ' + res.error.message); return; }
+            v.featured = true; // mirror locally; trigger already set it server-side
+            await loadRevenue();
+            renderAll();
+            showToast('"' + v.title + '" boosted to Top Search Results! (+$50 Platform Ad Revenue)');
+        };
+
+        /* Phase B — plan subscription for the seller's first shop; a DB
+           trigger writes the subscription ledger entry. */
+        window.selectPlan = async function (planName, price) {
+            if (!AB.user) { ORIG.selectPlan(planName, price); return; }
+            var mine = myShops();
+            if (!mine.length) { ORIG.selectPlan(planName, price); return; }
+            var res = await sb.from('subscriptions').insert({
+                shop_id: mine[0].id, plan_name: planName, price_paid: price
+            });
+            if (res.error) { showToast('Subscription failed: ' + res.error.message); return; }
+            sellerPlan = planName;
+            document.getElementById('current-plan-badge').innerText =
+                'Plan: ' + planName + ' (' + (price === 0 ? 'Max 2' : 'Unlimited') + ')';
+            toggleModal('plan-modal');
+            await loadRevenue();
+            renderAll();
+            showToast('Subscribed to ' + planName + ' Plan!');
+        };
+
+        /* Phase D — checkout open: fresh listing + live commission rate
+           from platform_settings, then the original modal renderer. */
+        window.openCheckout = async function (id) {
+            await loadSettings();
+            var res = await sb.from('listings').select('*').eq('id', id).single();
+            if (!res.error && res.data) mergeById(vehicles, [mapListing(res.data)]);
+            ORIG.openCheckout(id);
+        };
+
+        /* Phase D — purchase: insert ONLY {buyer, listing, method}.
+           A DB trigger snapshots price/title/shop, applies the live
+           commission rate, computes commission + payout, marks the
+           listing sold and writes the ledger entry — the browser never
+           sends money figures it computed itself. */
+        window.confirmPurchase = async function () {
+            if (!selectedVehicleForCheckout) return;
+            if (!AB.user) { ORIG.confirmPurchase(); return; }
+            var v = selectedVehicleForCheckout;
+            var payMethod = document.querySelector('input[name="pay-method"]:checked').value;
+            var res = await sb.from('orders').insert({
+                buyer_id: AB.user.id, listing_id: v.id, payment_method: payMethod
+            }).select().single();
+            if (res.error) { showToast('Purchase failed: ' + res.error.message); return; }
+            toggleModal('checkout-modal');
+            await Promise.all([loadListings(), loadOrders(), loadRevenue()]);
+            renderAll();
+            showToast('Escrow Paid via ' + payMethod + '! Platform Commission: +$' +
+                      num(res.data.commission_amount).toLocaleString());
+        };
+
+        /* Phase E — finance lead: store the application; a DB trigger
+           writes the $75 lead-fee ledger entry. calcLoan() stays
+           client-side (pure maths), exactly as the original. */
+        window.applyFinanceLead = async function () {
+            var res = await sb.from('finance_leads').insert({
+                user_id: AB.user ? AB.user.id : null,
+                vehicle_price_usd: parseFloat(document.getElementById('loan-price').value) || 0,
+                down_payment_usd: parseFloat(document.getElementById('loan-down').value) || 0,
+                tenure_months: parseInt(document.getElementById('loan-months').value) || 60,
+                est_monthly_emi_usd: parseFloat((document.getElementById('loan-emi').innerText || '').replace(/[^0-9.]/g, '')) || null,
+                est_monthly_insurance_usd: parseFloat((document.getElementById('loan-ins').innerText || '').replace(/[^0-9.]/g, '')) || null
+            });
+            if (res.error) { ORIG.applyFinanceLead(); return; } // e.g. RLS — keep demo behaviour
+            toggleModal('finance-modal');
+            await loadRevenue();
+            renderAll();
+            showToast('Loan & Insurance request sent to Partner Banks! Platform earned $75 lead fee.');
+        };
+
+        /* Phase C — chat: the original modal opens first (unchanged);
+           then the real (buyer, shop) conversation is found-or-created,
+           its messages replace the demo thread, and Realtime delivers
+           dealer replies live. The mock is keyed by shop NAME; the
+           backend resolves the name to the shop row and keys by id. */
+        function closeChatChannel() {
+            if (AB.chatChannel) { sb.removeChannel(AB.chatChannel); AB.chatChannel = null; }
+        }
+
+        window.openChat = async function (shopName) {
+            ORIG.openChat(shopName);
+            if (!AB.user) return;
+            var shop = shops.find(function (s) { return s.name === shopName; });
+            if (!shop) return;
+
+            var conv = await sb.from('conversations').select('*')
+                .eq('buyer_id', AB.user.id).eq('shop_id', shop.id).maybeSingle();
+            if (conv.error) return;
+            var convo = conv.data;
+            if (!convo) {
+                var ins = await sb.from('conversations')
+                    .insert({ buyer_id: AB.user.id, shop_id: shop.id }).select().single();
+                if (ins.error) return;
+                convo = ins.data;
+            }
+
+            closeChatChannel();
+            AB.conversationId = convo.id;
+
+            var msgs = await sb.from('messages').select('*')
+                .eq('conversation_id', convo.id).order('created_at', { ascending: true });
+            if (!msgs.error) {
+                chatHistory = msgs.data.map(function (r) {
+                    return { sender: r.sender_role, text: r.body };
+                });
+                renderChat(); // original renderer, unchanged markup
+            }
+
+            AB.chatChannel = sb.channel('autobay-chat-' + convo.id)
+                .on('postgres_changes',
+                    { event: 'INSERT', schema: 'public', table: 'messages',
+                      filter: 'conversation_id=eq.' + convo.id },
+                    function (payload) {
+                        if (payload.new.sender_id === AB.user.id) return; // own echo
+                        chatHistory.push({ sender: payload.new.sender_role, text: payload.new.body });
+                        renderChat();
+                    })
+                .subscribe();
+        };
+
+        /* Phase C — send: real insert. NOTE: the original's simulated
+           dealer auto-reply is intentionally NOT reproduced here — the
+           real dealer answers from the Seller portal and the reply
+           arrives through the Realtime subscription above. */
+        window.sendChatMessage = async function (e) {
+            if (!AB.user || !AB.conversationId) { ORIG.sendChatMessage(e); return; }
+            e.preventDefault();
+            var input = document.getElementById('chat-input');
+            var text = input.value.trim();
+            if (!text) return;
+            var res = await sb.from('messages').insert({
+                conversation_id: AB.conversationId, sender_id: AB.user.id,
+                sender_role: 'buyer', body: text
+            });
+            if (res.error) { showToast('Message failed: ' + res.error.message); return; }
+            chatHistory.push({ sender: 'buyer', text: text });
+            input.value = '';
+            renderChat();
+        };
+
+        /* Phase F — admin: approve vendor (RLS restricts this to admins;
+           non-admins keep the original demo behaviour). */
+        window.approveVendor = async function (shopId) {
+            if (!isAdmin()) { ORIG.approveVendor(shopId); return; }
+            var res = await sb.from('shops').update({ status: 'Approved' }).eq('id', shopId);
+            if (res.error) { showToast('Approve failed: ' + res.error.message); return; }
+            var shop = shops.find(function (s) { return s.id === shopId; });
+            if (shop) shop.status = 'Approved';
+            renderAll();
+            if (shop) showToast('Showroom "' + shop.name + '" verified & approved!');
+        };
+
+        /* Phase F — admin: resolve dispute by its uuid (display id is the code). */
+        window.resolveDispute = async function (dispId) {
+            var d = disputes.find(function (item) { return item.id === dispId; });
+            if (!isAdmin() || !d || !d.dbId) { ORIG.resolveDispute(dispId); return; }
+            var res = await sb.from('disputes').update({
+                status: 'Resolved', resolved_by: AB.user.id,
+                resolved_at: new Date().toISOString()
+            }).eq('id', d.dbId);
+            if (res.error) { showToast('Resolve failed: ' + res.error.message); return; }
+            d.status = 'Resolved';
+            renderAdminDashboard(); // original renderer
+            showToast('Dispute ' + dispId + ' resolved and escrow funds settled.');
+        };
+
+        /* Phase F — admin: commission rate lives in platform_settings;
+           applies to future orders only (past orders keep their snapshot). */
+        window.updateCommission = async function () {
+            if (!isAdmin()) { ORIG.updateCommission(); return; }
+            var val = parseFloat(document.getElementById('admin-commission-input').value);
+            if (isNaN(val) || val < 0 || val > 50) return;
+            var res = await sb.from('platform_settings')
+                .update({ commission_rate_pct: val, updated_by: AB.user.id }).eq('id', 1);
+            if (res.error) { showToast('Update failed: ' + res.error.message); return; }
+            commissionRate = val;
+            document.getElementById('header-commission').innerText = val + '%';
+            document.getElementById('admin-rate-display').innerText = val + '%';
+            showToast('Transaction commission set to ' + val + '%');
+        };
+    })();
+    </script>
+</body>
+</html>

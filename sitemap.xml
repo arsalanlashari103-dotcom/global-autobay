@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Global AutoBay sitemap. NOTE: placeholder domain — replace
+     www.globalautobay.com with the real domain after deploy, then submit
+     this file's URL in Google Search Console (owner step, see DEPLOY.md).
+     Per-listing URLs can be added once listings get shareable links;
+     today they open in a modal on the homepage. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://www.globalautobay.com/</loc>
+        <changefreq>daily</changefreq>
+        <priority>1.0</priority>
+    </url>
+</urlset>
