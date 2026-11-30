@@ -130,6 +130,13 @@
                         <span class="font-bold text-emerald-400 text-sm" id="header-revenue">$0</span>
                     </div>
                 </div>
+
+                <!-- Auth button (ADDITION: sign-in / admin gate) -->
+                <div class="flex items-center">
+                    <button id="auth-btn" onclick="ABG_authButtonClick()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Sign In
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -1400,6 +1407,64 @@
             renderAll();
         };
     </script>
+
+    <!-- 9. Sign In / Create Account Modal (ADDITION: auth UI for the admin gate) -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-right-to-bracket text-blue-600 mr-2"></i>Sign In</h3>
+                <button onclick="ABG_closeAuthModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <p id="auth-note" class="hidden text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3"></p>
+            <form onsubmit="ABG_doSignIn(); return false;" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                    <input type="email" id="auth-email" required placeholder="you@example.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="auth-password" required placeholder="Your password" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <p id="auth-error" class="text-xs font-semibold text-red-600"></p>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
+                    Sign In
+                </button>
+                <button type="button" onclick="ABG_doSignUp()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 10. Admin Code Modal (ADDITION: second factor for the Super Admin view) -->
+    <div id="admin-code-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-shield-halved text-blue-600 mr-2"></i>Admin Verification</h3>
+                <button onclick="ABG_closeAdminCode()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <p id="admin-code-msg" class="text-sm text-slate-700 mb-3"></p>
+            <form onsubmit="ABG_submitAdminCode(); return false;" class="space-y-3.5">
+                <div id="admin-code-fields">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Code (6 digits)</label>
+                        <input type="password" id="admin-code-1" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                    <div id="admin-code-confirm-wrap" class="hidden mt-3.5">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Admin Code</label>
+                        <input type="password" id="admin-code-2" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                </div>
+                <p id="admin-code-error" class="text-xs font-semibold text-red-600"></p>
+                <button type="submit" id="admin-code-submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
+                    Unlock Admin
+                </button>
+                <button type="button" onclick="ABG_closeAdminCode()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 rounded-xl transition">
+                    Cancel
+                </button>
+            </form>
+        </div>
+    </div>
     <!-- ===================================================================
          AUTOBAY BACKEND DATA LAYER (NEW CODE — Supabase wiring)
          -------------------------------------------------------------------
@@ -1949,6 +2014,247 @@
             document.getElementById('admin-rate-display').innerText = val + '%';
             showToast('Transaction commission set to ' + val + '%');
         };
+    })();
+    </script>
+    <!-- ===================================================================
+         ADDITION: AUTH UI + ADMIN CODE GATE
+         -------------------------------------------------------------------
+         • Header Sign In / Sign Out button + auth modal, wired to the data
+           layer's existing window.AB_signIn / AB_signUp / AB_signOut.
+         • The Super Admin view is gated: signed-in session required, the
+           account's profiles.role must be 'admin', and the 6-digit admin
+           code (SHA-256 hash in public.admin_gate, set on first use) must
+           match. Unlock lasts only for this page session (JS variable).
+         • Anonymous buyer/seller behaviour is untouched: with no session
+           (or no backend) the admin switch simply opens the sign-in modal.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        var unlocked = false;      // admin-code unlock, page session only
+        var pendingAdmin = false;  // admin switch waiting on a sign-in
+        var codeMode = null;       // 'set' | 'enter' | 'deny'
+        var codeRow = null;        // admin_gate row fetched for 'enter'
+
+        var ORIG_switchRole = window.switchRole;
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() {
+            var b = backend();
+            return (b && b.enabled && b.client) ? b.client : null;
+        }
+        function showModal(id) { el(id).classList.remove('hidden'); }
+        function hideModal(id) { el(id).classList.add('hidden'); }
+        function esc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        async function currentUser() {
+            var sb = client();
+            if (!sb) return null;
+            try {
+                var r = await sb.auth.getSession();
+                return (r.data && r.data.session) ? r.data.session.user : null;
+            } catch (e) { return null; }
+        }
+
+        async function refreshAuthButton() {
+            var btn = el('auth-btn');
+            if (!btn) return;
+            var u = await currentUser();
+            if (u) {
+                btn.innerHTML = '<i class="fa-solid fa-right-from-bracket mr-1.5"></i> Sign Out (' + esc(u.email || '') + ')';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-1.5"></i> Sign In';
+            }
+        }
+
+        /* ---------------- header button ---------------- */
+        window.ABG_authButtonClick = async function () {
+            var u = await currentUser();
+            if (u) {
+                unlocked = false;
+                if (window.AB_signOut) { try { await window.AB_signOut(); } catch (e) { /* ignore */ } }
+                refreshAuthButton();
+                if (window.showToast) showToast('Signed out.');
+            } else {
+                pendingAdmin = false;
+                openAuthModal('');
+            }
+        };
+
+        /* ---------------- auth modal ---------------- */
+        function openAuthModal(note) {
+            el('auth-error').textContent = '';
+            var n = el('auth-note');
+            if (note) { n.textContent = note; n.classList.remove('hidden'); }
+            else { n.textContent = ''; n.classList.add('hidden'); }
+            showModal('auth-modal');
+        }
+
+        window.ABG_closeAuthModal = function () {
+            pendingAdmin = false;
+            hideModal('auth-modal');
+        };
+
+        window.ABG_doSignIn = async function () {
+            var err = el('auth-error');
+            err.textContent = '';
+            if (!window.AB_signIn) { err.textContent = 'Sign-in is unavailable right now.'; return; }
+            try {
+                await window.AB_signIn(el('auth-email').value.trim(), el('auth-password').value);
+                hideModal('auth-modal');
+                refreshAuthButton();
+                if (pendingAdmin) { pendingAdmin = false; adminGate(); }
+            } catch (e) {
+                err.textContent = (e && e.message) ? e.message : String(e);
+            }
+        };
+
+        window.ABG_doSignUp = async function () {
+            var err = el('auth-error');
+            err.textContent = '';
+            if (!window.AB_signUp) { err.textContent = 'Sign-up is unavailable right now.'; return; }
+            try {
+                await window.AB_signUp(el('auth-email').value.trim(), el('auth-password').value);
+                var u = await currentUser();
+                if (u) {
+                    hideModal('auth-modal');
+                    refreshAuthButton();
+                    if (pendingAdmin) { pendingAdmin = false; adminGate(); }
+                } else {
+                    var n = el('auth-note');
+                    n.textContent = 'Account created. Please confirm it from the email we sent you, then sign in.';
+                    n.classList.remove('hidden');
+                }
+            } catch (e) {
+                err.textContent = (e && e.message) ? e.message : String(e);
+            }
+        };
+
+        /* ---------------- admin code modal ---------------- */
+        function openCodeModal(mode, msg) {
+            codeMode = mode;
+            el('admin-code-msg').textContent = msg;
+            el('admin-code-error').textContent = '';
+            el('admin-code-1').value = '';
+            el('admin-code-2').value = '';
+            if (mode === 'deny') {
+                el('admin-code-fields').classList.add('hidden');
+                el('admin-code-submit').classList.add('hidden');
+            } else {
+                el('admin-code-fields').classList.remove('hidden');
+                el('admin-code-submit').classList.remove('hidden');
+                el('admin-code-confirm-wrap').classList.toggle('hidden', mode !== 'set');
+            }
+            showModal('admin-code-modal');
+        }
+
+        window.ABG_closeAdminCode = function () {
+            hideModal('admin-code-modal');
+            ORIG_switchRole('buyer');
+        };
+
+        async function sha256hex(text) {
+            var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf)).map(function (x) {
+                return x.toString(16).padStart(2, '0');
+            }).join('');
+        }
+
+        window.ABG_submitAdminCode = async function () {
+            var err = el('admin-code-error');
+            err.textContent = '';
+            var sb = client();
+            if (!sb) { err.textContent = 'Backend unavailable right now.'; return; }
+            try {
+                if (codeMode === 'set') {
+                    var c1 = el('admin-code-1').value.trim();
+                    var c2 = el('admin-code-2').value.trim();
+                    if (!/^\d{6}$/.test(c1)) { err.textContent = 'Code must be exactly 6 digits.'; return; }
+                    if (c1 !== c2) { err.textContent = 'Codes do not match. Enter the same code twice.'; return; }
+                    var h = await sha256hex(c1);
+                    var ins = await sb.from('admin_gate').insert({ id: 1, code_hash: h });
+                    if (ins.error) throw ins.error;
+                    unlocked = true;
+                    hideModal('admin-code-modal');
+                    ORIG_switchRole('admin');
+                } else if (codeMode === 'enter') {
+                    var c = el('admin-code-1').value.trim();
+                    var h2 = await sha256hex(c);
+                    if (codeRow && h2 === codeRow.code_hash) {
+                        unlocked = true;
+                        hideModal('admin-code-modal');
+                        ORIG_switchRole('admin');
+                    } else {
+                        err.textContent = 'Incorrect admin code.';
+                        ORIG_switchRole('buyer');
+                    }
+                }
+            } catch (e) {
+                err.textContent = (e && e.message) ? e.message : String(e);
+            }
+        };
+
+        /* ---------------- the gate itself ---------------- */
+        async function adminGate() {
+            var sb = client();
+            var u = await currentUser();
+            if (!u) {
+                pendingAdmin = true;
+                openAuthModal('Admin sign-in required');
+                return;
+            }
+            var role = null;
+            try {
+                var p = await sb.from('profiles').select('*').eq('id', u.id).single();
+                if (!p.error && p.data) role = p.data.role;
+            } catch (e) { /* role stays null */ }
+            if (role !== 'admin') {
+                ORIG_switchRole('buyer');
+                openCodeModal('deny', 'This account is not an admin.');
+                return;
+            }
+            var g;
+            try {
+                g = await sb.from('admin_gate').select('*').eq('id', 1).maybeSingle();
+            } catch (e) {
+                ORIG_switchRole('buyer');
+                openCodeModal('deny', 'Admin check failed. Please try again.');
+                return;
+            }
+            if (g.error) {
+                ORIG_switchRole('buyer');
+                openCodeModal('deny', 'Admin check failed: ' + g.error.message);
+                return;
+            }
+            if (!g.data) {
+                openCodeModal('set', 'Set your admin code');
+            } else {
+                codeRow = g.data;
+                openCodeModal('enter', 'Enter admin code');
+            }
+        }
+
+        /* ---------------- wrap the role switcher ---------------- */
+        window.switchRole = function (role) {
+            if (role === 'admin') {
+                if (unlocked) { ORIG_switchRole('admin'); return; }
+                adminGate();
+                return;
+            }
+            ORIG_switchRole(role);
+        };
+
+        /* ---------------- init ---------------- */
+        refreshAuthButton();
+        window.addEventListener('load', refreshAuthButton);
+        var sb0 = client();
+        if (sb0 && sb0.auth && sb0.auth.onAuthStateChange) {
+            try { sb0.auth.onAuthStateChange(function () { refreshAuthButton(); }); } catch (e) { /* ignore */ }
+        }
     })();
     </script>
 </body>
