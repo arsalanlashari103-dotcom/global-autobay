@@ -1,12 +1,26 @@
 -- ============================================================================
--- Global AutoBay — Supabase (Postgres) schema
+-- Global AutoBay — Supabase (Postgres) schema  ·  v2
 -- ============================================================================
 -- Built to match the ACTUAL data in global_autobay_marketplace_ecosystem.html
 -- (single-file front-end, all data currently mock JavaScript arrays).
 --
 -- HOW TO RUN: Supabase Dashboard → SQL Editor → paste this whole file → Run.
--- It is idempotent-safe for a fresh project (uses IF NOT EXISTS where cheap);
--- on an existing project, run once top-to-bottom.
+-- SAFE TO RE-RUN from any state (fresh, half-applied, or fully installed):
+-- the RESET section below drops only this schema's own objects first, then
+-- everything is recreated cleanly top-to-bottom.
+--
+-- v2 FIX (2026-11-30): the first run on the fresh "AutoBay Marketplace"
+-- project failed partway with ERROR 23503 — a seed section inserted demo
+-- profiles with fixed UUIDs, but public.profiles.id is a FOREIGN KEY to
+-- auth.users(id) and no such auth users exist. Changes in v2:
+--   * Seed-profile inserts REMOVED entirely. Profile rows are created only
+--     by the on_auth_user_created trigger when a real user signs up.
+--   * RESET header added (drops only this app's own tables, enums,
+--     functions, sequences, view, auth trigger and Realtime membership).
+--   * Auth-independent seed data (platform_settings row + the 3 plans) is
+--     kept and stays idempotent (ON CONFLICT DO NOTHING).
+-- Everything else — tables, columns, RLS policies, triggers and the
+-- money-computation functions — is unchanged from v1.
 --
 -- FRONT-END → BACKEND ID MAPPING
 --   Front-end mock ids are strings: 'shop-1', 'veh-1', 'DSP-104', 'ORD-882190'.
@@ -20,6 +34,88 @@
 -- ============================================================================
 
 create extension if not exists pgcrypto;
+
+-- ============================================================================
+-- RESET — drop ONLY Global AutoBay's own objects, so a previous partial or
+-- complete run never blocks this one. The AutoBay database is brand new and
+-- holds no real data, so dropping this app's objects loses nothing.
+-- NOT touched: the public schema itself, the auth schema (except this
+-- schema's own on_auth_user_created trigger), the pgcrypto extension, and
+-- anything belonging to any other app.
+-- ============================================================================
+
+-- Realtime membership first (no-op if public.messages was never added).
+do $$
+begin
+    if exists (
+        select 1
+        from pg_publication_rel pr
+        join pg_publication p on p.oid = pr.prpubid
+        join pg_class c on c.oid = pr.prrelid
+        join pg_namespace n on n.oid = c.relnamespace
+        where p.pubname = 'supabase_realtime'
+          and n.nspname = 'public'
+          and c.relname = 'messages'
+    ) then
+        alter publication supabase_realtime drop table public.messages;
+    end if;
+end $$;
+
+-- This schema's one trigger living on the auth schema.
+drop trigger if exists on_auth_user_created on auth.users;
+
+-- Admin view (the table drops below would cascade to it anyway; explicit
+-- here so the reset reads top-to-bottom).
+drop view if exists public.admin_revenue_totals;
+
+-- Tables. CASCADE removes each table's indexes, RLS policies, triggers,
+-- FK constraints and dependent objects in one go.
+drop table if exists public.revenue_events    cascade;
+drop table if exists public.disputes          cascade;
+drop table if exists public.messages          cascade;
+drop table if exists public.conversations     cascade;
+drop table if exists public.finance_leads     cascade;
+drop table if exists public.boost_purchases   cascade;
+drop table if exists public.subscriptions     cascade;
+drop table if exists public.orders            cascade;
+drop table if exists public.listings          cascade;
+drop table if exists public.shop_staff        cascade;
+drop table if exists public.shops             cascade;
+drop table if exists public.plans             cascade;
+drop table if exists public.platform_settings cascade;
+drop table if exists public.profiles          cascade;
+
+-- Standalone sequences (not owned by any column, so the table drops above
+-- do not remove them).
+drop sequence if exists public.order_code_seq;
+drop sequence if exists public.dispute_code_seq;
+
+-- Functions (dropping a table removes its triggers, not the functions
+-- behind them, so they are dropped explicitly).
+drop function if exists public.handle_new_user();
+drop function if exists public.current_user_role();
+drop function if exists public.is_admin();
+drop function if exists public.is_shop_member(uuid);
+drop function if exists public.owns_shop(uuid);
+drop function if exists public.prepare_order();
+drop function if exists public.on_order_created();
+drop function if exists public.on_subscription_created();
+drop function if exists public.on_boost_created();
+drop function if exists public.on_finance_lead_created();
+drop function if exists public.touch_updated_at();
+
+-- Enum types.
+drop type if exists public.user_role;
+drop type if exists public.shop_status;
+drop type if exists public.listing_category;
+drop type if exists public.listing_condition;
+drop type if exists public.listing_fuel;
+drop type if exists public.payment_method;
+drop type if exists public.order_status;
+drop type if exists public.dispute_status;
+drop type if exists public.revenue_stream;
+drop type if exists public.chat_sender_role;
+
 
 -- ----------------------------------------------------------------------------
 -- ENUMS (values copied from the front-end's selects / status strings)
