@@ -1,5 +1,5 @@
 -- ============================================================================
--- Global AutoBay — Supabase (Postgres) schema  ·  v2
+-- Global AutoBay — Supabase (Postgres) schema  ·  v3
 -- ============================================================================
 -- Built to match the ACTUAL data in global_autobay_marketplace_ecosystem.html
 -- (single-file front-end, all data currently mock JavaScript arrays).
@@ -21,6 +21,16 @@
 --     kept and stays idempotent (ON CONFLICT DO NOTHING).
 -- Everything else — tables, columns, RLS policies, triggers and the
 -- money-computation functions — is unchanged from v1.
+--
+-- v3 FIX (2026-11-30): the v2 run failed with ERROR 42P01 — relation
+-- "public.shops" does not exist — at create function is_shop_member.
+-- Cause: the LANGUAGE SQL helper functions are validated against the
+-- tables they reference at creation time, but v2 defined the helpers
+-- BEFORE the tables (and the RESET header had just dropped them).
+-- v3 changes ORDER ONLY — blocks are now: enums → all 14 tables →
+-- helper functions → trigger functions → RLS policies → view →
+-- Realtime → idempotent seeds → auth trigger. No table, column,
+-- policy or function body was changed.
 --
 -- FRONT-END → BACKEND ID MAPPING
 --   Front-end mock ids are strings: 'shop-1', 'veh-1', 'DSP-104', 'ORD-882190'.
@@ -116,7 +126,6 @@ drop type if exists public.dispute_status;
 drop type if exists public.revenue_stream;
 drop type if exists public.chat_sender_role;
 
-
 -- ----------------------------------------------------------------------------
 -- ENUMS (values copied from the front-end's selects / status strings)
 -- ----------------------------------------------------------------------------
@@ -147,71 +156,6 @@ create table public.profiles (
     created_at   timestamptz not null default now()
 );
 
--- Auto-create a profile row when a user signs up (Supabase Auth trigger).
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer set search_path = public
-as $$
-begin
-    insert into public.profiles (id, email, display_name, role)
-    values (
-        new.id,
-        new.email,
-        coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)),
-        coalesce((new.raw_user_meta_data ->> 'role')::public.user_role, 'buyer')
-    )
-    on conflict (id) do nothing;
-    return new;
-end;
-$$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-    after insert on auth.users
-    for each row execute function public.handle_new_user();
-
--- ----------------------------------------------------------------------------
--- ROLE HELPERS (used by every RLS policy below)
--- ----------------------------------------------------------------------------
-create or replace function public.current_user_role()
-returns public.user_role
-language sql stable security definer set search_path = public
-as $$
-    select role from public.profiles where id = auth.uid()
-$$;
-
-create or replace function public.is_admin()
-returns boolean
-language sql stable security definer set search_path = public
-as $$
-    select coalesce(public.current_user_role() = 'admin', false)
-$$;
-
--- True when the caller owns the shop OR is an active staff member of it.
-create or replace function public.is_shop_member(p_shop_id uuid)
-returns boolean
-language sql stable security definer set search_path = public
-as $$
-    select exists (
-        select 1 from public.shops s
-        where s.id = p_shop_id and s.owner_id = auth.uid()
-    ) or exists (
-        select 1 from public.shop_staff st
-        where st.shop_id = p_shop_id and st.user_id = auth.uid() and st.is_active
-    )
-$$;
-
-create or replace function public.owns_shop(p_shop_id uuid)
-returns boolean
-language sql stable security definer set search_path = public
-as $$
-    select exists (
-        select 1 from public.shops s
-        where s.id = p_shop_id and s.owner_id = auth.uid()
-    )
-$$;
-
 -- ----------------------------------------------------------------------------
 -- PLATFORM SETTINGS — singleton row (id = 1).
 -- Holds what the front-end keeps in globals: commissionRate (2.5),
@@ -226,8 +170,6 @@ create table public.platform_settings (
     updated_by            uuid references public.profiles (id)
 );
 
-insert into public.platform_settings (id) values (1) on conflict (id) do nothing;
-
 -- ----------------------------------------------------------------------------
 -- PLANS — the three tiers hard-coded in the plan modal / selectPlan():
 --   Free ($0, max 2 listings), Pro Showroom ($99), Enterprise ($299).
@@ -239,12 +181,6 @@ create table public.plans (
     max_listings int,  -- NULL = unlimited (Pro / Enterprise)
     created_at   timestamptz not null default now()
 );
-
-insert into public.plans (name, price_usd, max_listings) values
-    ('Free',         0,   2),
-    ('Pro Showroom', 99,  null),
-    ('Enterprise',   299, null)
-on conflict (name) do nothing;
 
 -- ----------------------------------------------------------------------------
 -- SHOPS — front-end `shops[]`:
@@ -346,30 +282,6 @@ create table public.orders (
 create index idx_orders_buyer on public.orders (buyer_id);
 create index idx_orders_shop  on public.orders (shop_id);
 
-create or replace function public.prepare_order()
-returns trigger
-language plpgsql security definer set search_path = public
-as $$
-declare
-    v_rate numeric(5, 2);
-begin
-    select commission_rate_pct into v_rate from public.platform_settings where id = 1;
-    -- Trust the listing, not the browser, for price + shop + title:
-    select l.shop_id, l.title, l.price_usd
-      into new.shop_id, new.title_snapshot, new.price_usd
-    from public.listings l where l.id = new.listing_id;
-    new.order_code          := 'ORD-' || lpad(nextval('public.order_code_seq')::text, 6, '0');
-    new.commission_rate_pct := v_rate;
-    new.commission_amount   := round(new.price_usd * v_rate / 100, 2);
-    new.seller_payout       := new.price_usd - new.commission_amount;
-    return new;
-end;
-$$;
-
-create trigger trg_prepare_order
-    before insert on public.orders
-    for each row execute function public.prepare_order();
-
 -- ----------------------------------------------------------------------------
 -- SUBSCRIPTIONS — one row per selectPlan() purchase.
 -- plan_name/price are snapshotted (front-end passes name + price directly).
@@ -445,9 +357,6 @@ create table public.messages (
 
 create index idx_messages_convo on public.messages (conversation_id, created_at);
 
--- Enable Realtime for chat (Supabase publication).
-alter publication supabase_realtime add table public.messages;
-
 -- ----------------------------------------------------------------------------
 -- DISPUTES — front-end `disputes[]`: { id: 'DSP-104', order: 'ORD-882190',
 -- issue, status }. order is a CODE STRING in the front-end, so we keep an
@@ -493,6 +402,71 @@ create table public.revenue_events (
 );
 
 create index idx_revenue_stream on public.revenue_events (stream, created_at desc);
+
+-- ----------------------------------------------------------------------------
+-- ROLE HELPERS (used by every RLS policy below)
+-- ----------------------------------------------------------------------------
+create or replace function public.current_user_role()
+returns public.user_role
+language sql stable security definer set search_path = public
+as $$
+    select role from public.profiles where id = auth.uid()
+$$;
+
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+    select coalesce(public.current_user_role() = 'admin', false)
+$$;
+
+-- True when the caller owns the shop OR is an active staff member of it.
+create or replace function public.is_shop_member(p_shop_id uuid)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+    select exists (
+        select 1 from public.shops s
+        where s.id = p_shop_id and s.owner_id = auth.uid()
+    ) or exists (
+        select 1 from public.shop_staff st
+        where st.shop_id = p_shop_id and st.user_id = auth.uid() and st.is_active
+    )
+$$;
+
+create or replace function public.owns_shop(p_shop_id uuid)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+    select exists (
+        select 1 from public.shops s
+        where s.id = p_shop_id and s.owner_id = auth.uid()
+    )
+$$;
+
+create or replace function public.prepare_order()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare
+    v_rate numeric(5, 2);
+begin
+    select commission_rate_pct into v_rate from public.platform_settings where id = 1;
+    -- Trust the listing, not the browser, for price + shop + title:
+    select l.shop_id, l.title, l.price_usd
+      into new.shop_id, new.title_snapshot, new.price_usd
+    from public.listings l where l.id = new.listing_id;
+    new.order_code          := 'ORD-' || lpad(nextval('public.order_code_seq')::text, 6, '0');
+    new.commission_rate_pct := v_rate;
+    new.commission_amount   := round(new.price_usd * v_rate / 100, 2);
+    new.seller_payout       := new.price_usd - new.commission_amount;
+    return new;
+end;
+$$;
+
+create trigger trg_prepare_order
+    before insert on public.orders
+    for each row execute function public.prepare_order();
 
 -- Order placed → commission ledger entry + listing marked sold.
 create or replace function public.on_order_created()
@@ -576,20 +550,6 @@ $$;
 
 create trigger trg_shops_touch    before update on public.shops    for each row execute function public.touch_updated_at();
 create trigger trg_listings_touch before update on public.listings for each row execute function public.touch_updated_at();
-
--- ----------------------------------------------------------------------------
--- ADMIN REVENUE VIEW — feeds renderAdminDashboard() totals directly.
--- security_invoker = the view obeys revenue_events RLS (admin-only below).
--- ----------------------------------------------------------------------------
-create or replace view public.admin_revenue_totals
-with (security_invoker = true) as
-select
-    coalesce(sum(amount_usd) filter (where stream = 'commission'), 0)   as commissions_usd,
-    coalesce(sum(amount_usd) filter (where stream = 'subscription'), 0) as subscriptions_usd,
-    coalesce(sum(amount_usd) filter (where stream = 'boost'), 0)        as boosts_usd,
-    coalesce(sum(amount_usd) filter (where stream = 'lead_fee'), 0)     as lead_fees_usd,
-    coalesce(sum(amount_usd), 0)                                        as total_usd
-from public.revenue_events;
 
 -- ============================================================================
 -- ROW LEVEL SECURITY
@@ -752,6 +712,55 @@ create policy "disputes_update_admin" on public.disputes
 -- for any client role — rows come only from the security-definer triggers.
 create policy "revenue_select_admin" on public.revenue_events
     for select using (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- ADMIN REVENUE VIEW — feeds renderAdminDashboard() totals directly.
+-- security_invoker = the view obeys revenue_events RLS (admin-only below).
+-- ----------------------------------------------------------------------------
+create or replace view public.admin_revenue_totals
+with (security_invoker = true) as
+select
+    coalesce(sum(amount_usd) filter (where stream = 'commission'), 0)   as commissions_usd,
+    coalesce(sum(amount_usd) filter (where stream = 'subscription'), 0) as subscriptions_usd,
+    coalesce(sum(amount_usd) filter (where stream = 'boost'), 0)        as boosts_usd,
+    coalesce(sum(amount_usd) filter (where stream = 'lead_fee'), 0)     as lead_fees_usd,
+    coalesce(sum(amount_usd), 0)                                        as total_usd
+from public.revenue_events;
+
+-- Enable Realtime for chat (Supabase publication).
+alter publication supabase_realtime add table public.messages;
+
+insert into public.platform_settings (id) values (1) on conflict (id) do nothing;
+
+insert into public.plans (name, price_usd, max_listings) values
+    ('Free',         0,   2),
+    ('Pro Showroom', 99,  null),
+    ('Enterprise',   299, null)
+on conflict (name) do nothing;
+
+-- Auto-create a profile row when a user signs up (Supabase Auth trigger).
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+    insert into public.profiles (id, email, display_name, role)
+    values (
+        new.id,
+        new.email,
+        coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)),
+        coalesce((new.raw_user_meta_data ->> 'role')::public.user_role, 'buyer')
+    )
+    on conflict (id) do nothing;
+    return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_user();
 
 -- ============================================================================
 -- SEED NOTES (read before inserting anything)
