@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.globalautobay.com/sitemap.xml
+Sitemap: https://global-autobay.vercel.app/sitemap.xml

@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem</title>
-    <!-- SEO & Social metadata (added — metadata only, no design change). Replace the placeholder domain www.globalautobay.com with the real domain after deploy. -->
+    <!-- SEO & Social metadata (added — metadata only, no design change). Replace the placeholder domain global-autobay.vercel.app with the real domain after deploy. -->
     <meta name="description" content="Global AutoBay — buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide, with escrow-safe checkout.">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://www.globalautobay.com/">
+    <link rel="canonical" href="https://global-autobay.vercel.app/">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%232563eb'/%3E%3Cg stroke='white' stroke-width='5' fill='none'%3E%3Ccircle cx='50' cy='50' r='30'/%3E%3Cellipse cx='50' cy='50' rx='14' ry='30'/%3E%3Cpath d='M20 50h60M26 32h48M26 68h48'/%3E%3C/g%3E%3C/svg%3E">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Global AutoBay">
     <meta property="og:title" content="Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem">
     <meta property="og:description" content="Buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide — escrow-safe.">
-    <meta property="og:url" content="https://www.globalautobay.com/">
-    <meta property="og:image" content="https://www.globalautobay.com/og-image.jpg">
+    <meta property="og:url" content="https://global-autobay.vercel.app/">
+    <meta property="og:image" content="https://global-autobay.vercel.app/og-image.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem">
     <meta name="twitter:description" content="Buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide — escrow-safe.">
@@ -28,16 +28,16 @@
             {
                 "@type": "Organization",
                 "name": "Global AutoBay",
-                "url": "https://www.globalautobay.com/",
-                "logo": "https://www.globalautobay.com/icon-512.png"
+                "url": "https://global-autobay.vercel.app/",
+                "logo": "https://global-autobay.vercel.app/icon-512.png"
             },
             {
                 "@type": "WebSite",
                 "name": "Global AutoBay",
-                "url": "https://www.globalautobay.com/",
+                "url": "https://global-autobay.vercel.app/",
                 "potentialAction": {
                     "@type": "SearchAction",
-                    "target": "https://www.globalautobay.com/?q={search_term_string}",
+                    "target": "https://global-autobay.vercel.app/?q={search_term_string}",
                     "query-input": "required name=search_term_string"
                 }
             }
@@ -444,6 +444,17 @@
                     </table>
                 </div>
             </div>
+            <!-- ABP-INSERT-3 BEGIN: escrow payments admin panel (rows rendered by ABP script) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-money-check-dollar text-emerald-600 mr-1.5"></i> Escrow Payments — Verify &amp; Release</h3>
+                    <span class="text-[11px] text-slate-500">Bank Wire orders: verify the receipt, then release the seller payout</span>
+                </div>
+                <div id="admin-payments-list" class="divide-y divide-slate-200 p-4 space-y-3">
+                    <p class="text-xs text-slate-400">Sign in as admin to manage escrow payments.</p>
+                </div>
+            </div>
+            <!-- ABP-INSERT-3 END -->
         </section>
 
     </main>
@@ -564,6 +575,9 @@
                     </label>
                 </div>
             </div>
+            <!-- ABP-INSERT-2 BEGIN: bank-wire payment instructions box (filled by ABP script) -->
+            <div id="checkout-bank-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1"></div>
+            <!-- ABP-INSERT-2 END -->
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-sm">
                 <div class="flex justify-between">
                     <span class="text-slate-600">Item Price:</span>
@@ -616,6 +630,26 @@
                         <input type="text" id="shop-reg" required placeholder="REG-984321" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
                     </div>
                 </div>
+                <!-- ABP-INSERT-1 BEGIN: payout bank details, final step of shop registration -->
+                <div class="border-t border-slate-200 pt-3.5 space-y-3">
+                    <p class="text-xs font-bold text-slate-800"><i class="fa-solid fa-building-columns text-blue-600 mr-1"></i> Payout Bank Details <span class="text-slate-400 font-semibold">(final step)</span></p>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bank Name</label>
+                        <input type="text" id="shop-bank-name" placeholder="e.g. Bank Alfalah" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Account Title</label>
+                            <input type="text" id="shop-bank-title" placeholder="Account holder name" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Account Number / IBAN</label>
+                            <input type="text" id="shop-bank-account" placeholder="PK36 ...." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500"><i class="fa-solid fa-lock mr-1"></i> Buyers pay the platform first. Your sale payout — minus the platform commission — is released to this account after the payment is verified. Only you and the platform admin can see these details.</p>
+                </div>
+                <!-- ABP-INSERT-1 END -->
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
                     Submit for Verification & Open Shop
                 </button>
@@ -2257,5 +2291,255 @@
         }
     })();
     </script>
+    <!-- ABP-INSERT-4 BEGIN ==================================================
+         ADDITION — MARKETPLACE PAYMENTS (manual Bank Wire Escrow)
+         -------------------------------------------------------------------
+         • Shop registration: wraps window.handleRegisterShop — the payout
+           bank details from the new final form section (ABP-INSERT-1) are
+           captured BEFORE the existing handler runs (it resets the form),
+           and after it saves the shop they are inserted into
+           public.shop_payouts for the new shop id (payments.sql).
+           Anonymous / demo submits behave exactly as before.
+         • Checkout: when the buyer selects "Bank Wire Escrow", the
+           instructions box (ABP-INSERT-2) shows the platform receiving
+           bank from public.platform_settings (bank_name / account_title /
+           account_iban); if unset, a placeholder line is shown. Order
+           creation is NOT touched — the existing flow inserts the order
+           and the DB triggers do the money maths.
+         • Super Admin: the Escrow Payments panel (ABP-INSERT-3) lists
+           orders with their escrow state and, for admins only, the two
+           actions: "Mark Payment Received" (orders.payment_verified_at)
+           and "Release Payout" (orders.status -> 'released_to_seller',
+           orders.payout_released_at). The admin view is already behind
+           the sign-in + admin-code gate; this panel additionally checks
+           profiles.role === 'admin' before loading anything.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() {
+            var b = backend();
+            return (b && b.enabled && b.client) ? b.client : null;
+        }
+        function esc(s) {
+            return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function money(v) { return '$' + (Number(v) || 0).toLocaleString(); }
+
+        /* ---------------- checkout: bank-wire instructions ---------------- */
+        var platformBank = null; // platform_settings bank fields, once loaded
+
+        async function loadPlatformBank() {
+            if (platformBank) return platformBank;
+            var sb = client();
+            if (!sb) return null;
+            try {
+                var res = await sb.from('platform_settings')
+                    .select('bank_name, account_title, account_iban').eq('id', 1).single();
+                if (!res.error && res.data) platformBank = res.data;
+            } catch (e) { /* leave null — placeholder text is shown */ }
+            return platformBank;
+        }
+
+        window.ABP_refreshBankBox = async function () {
+            var box = el('checkout-bank-box');
+            if (!box) return;
+            var checked = document.querySelector('input[name="pay-method"]:checked');
+            if (!checked || checked.value !== 'Bank Wire Escrow') {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            var bank = await loadPlatformBank();
+            box.classList.remove('hidden');
+            if (bank && bank.bank_name && bank.account_title && bank.account_iban) {
+                box.innerHTML =
+                    '<p class="font-bold text-slate-800"><i class="fa-solid fa-building-columns mr-1"></i> Pay by bank transfer to the platform escrow account:</p>' +
+                    '<p>Pay to: <span class="font-bold">' + esc(bank.bank_name) + '</span> — ' + esc(bank.account_title) +
+                    ' — <span class="font-mono font-bold">' + esc(bank.account_iban) + '</span></p>' +
+                    '<p class="text-slate-500">Your order is held in escrow until payment is verified; the seller is paid after confirmation.</p>';
+            } else {
+                box.innerHTML =
+                    '<p class="font-bold text-slate-800"><i class="fa-solid fa-building-columns mr-1"></i> Bank Wire Escrow</p>' +
+                    '<p>Bank details will be shown here once the store owner adds them.</p>' +
+                    '<p class="text-slate-500">Your order is held in escrow until payment is verified; the seller is paid after confirmation.</p>';
+            }
+        };
+
+        var payRadios = document.querySelectorAll('input[name="pay-method"]');
+        for (var i = 0; i < payRadios.length; i++) {
+            payRadios[i].addEventListener('change', function () { window.ABP_refreshBankBox(); });
+        }
+
+        // Refresh the box every time the checkout modal is (re)opened,
+        // whichever openCheckout (original or data-layer) is active.
+        var PREV_openCheckout = window.openCheckout;
+        if (typeof PREV_openCheckout === 'function') {
+            window.openCheckout = function () {
+                var r = PREV_openCheckout.apply(this, arguments);
+                if (r && typeof r.then === 'function') {
+                    return r.then(function () { window.ABP_refreshBankBox(); });
+                }
+                window.ABP_refreshBankBox();
+                return r;
+            };
+        }
+
+        /* ------------- shop registration: save payout bank details -------- */
+        var PREV_handleRegisterShop = window.handleRegisterShop;
+        if (typeof PREV_handleRegisterShop === 'function') {
+            window.handleRegisterShop = async function (e) {
+                // Capture the payout fields FIRST — the existing handler
+                // resets the form when it succeeds.
+                var bankName = el('shop-bank-name') ? el('shop-bank-name').value.trim() : '';
+                var bankTitle = el('shop-bank-title') ? el('shop-bank-title').value.trim() : '';
+                var bankAccount = el('shop-bank-account') ? el('shop-bank-account').value.trim() : '';
+                var beforeIds = {};
+                if (typeof shops !== 'undefined' && Array.isArray(shops)) {
+                    shops.forEach(function (s) { beforeIds[s.id] = true; });
+                }
+                var r = PREV_handleRegisterShop.apply(this, arguments);
+                if (r && typeof r.then === 'function') await r;
+
+                var sb = client();
+                var b = backend();
+                if (!sb || !b || !b.user) return; // demo / anonymous: unchanged behaviour
+                if (!bankName && !bankTitle && !bankAccount) return; // section left blank
+                try {
+                    // The shop this submit just created = mine, not present before.
+                    var mine = shops.filter(function (s) { return s.ownerId === b.user.id && !beforeIds[s.id]; });
+                    if (!mine.length) return;
+                    var res = await sb.from('shop_payouts').insert({
+                        shop_id: mine[0].id,
+                        bank_name: bankName,
+                        account_title: bankTitle,
+                        account_number: bankAccount
+                    });
+                    if (res.error) {
+                        showToast('Shop saved, but payout details failed: ' + res.error.message);
+                    } else {
+                        showToast('Payout bank details saved for your shop.');
+                    }
+                } catch (err) { /* best-effort: the shop itself is already saved */ }
+            };
+        }
+
+        /* ---------------- admin: escrow payments panel -------------------- */
+        function orderState(o) {
+            if (o.status === 'released_to_seller') return { label: 'Payout Released', cls: 'bg-emerald-100 text-emerald-800' };
+            if (o.status === 'completed') return { label: 'Completed', cls: 'bg-emerald-100 text-emerald-800' };
+            if (o.status === 'refunded') return { label: 'Refunded', cls: 'bg-slate-200 text-slate-600' };
+            if (o.status === 'disputed') return { label: 'Disputed', cls: 'bg-red-100 text-red-700' };
+            if (o.payment_verified_at) return { label: 'Payment Received — In Escrow', cls: 'bg-blue-100 text-blue-800' };
+            return { label: 'Awaiting Payment', cls: 'bg-amber-100 text-amber-800' };
+        }
+
+        window.ABP_renderAdminPayments = async function () {
+            var list = el('admin-payments-list');
+            if (!list) return;
+            var sb = client();
+            var b = backend();
+            if (!sb || !b || !b.user || !b.profile || b.profile.role !== 'admin') {
+                list.innerHTML = '<p class="text-xs text-slate-400">Sign in as admin to manage escrow payments.</p>';
+                return;
+            }
+            var res = await sb.from('orders').select('*').order('created_at', { ascending: false });
+            if (res.error) {
+                list.innerHTML = '<p class="text-xs text-red-600">Could not load orders: ' + esc(res.error.message) + '</p>';
+                return;
+            }
+            var rows = res.data || [];
+            if (!rows.length) {
+                list.innerHTML = '<p class="text-xs text-slate-400">No orders yet.</p>';
+                return;
+            }
+            // Sellers' payout destinations (admins may read every row).
+            var payouts = {};
+            var pRes = await sb.from('shop_payouts').select('*');
+            if (!pRes.error && pRes.data) {
+                pRes.data.forEach(function (p) { payouts[p.shop_id] = p; });
+            }
+            var shopNames = {};
+            if (typeof shops !== 'undefined' && Array.isArray(shops)) {
+                shops.forEach(function (s) { shopNames[s.id] = s.name; });
+            }
+            list.innerHTML = rows.map(function (o) {
+                var st = orderState(o);
+                var pay = payouts[o.shop_id];
+                var canVerify = o.status === 'escrow_held' && !o.payment_verified_at;
+                var canRelease = o.status === 'escrow_held' && !!o.payment_verified_at;
+                var html =
+                    '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
+                        '<div class="flex justify-between items-start gap-3">' +
+                            '<div>' +
+                                '<span class="text-[10px] font-bold text-slate-500 uppercase">' + esc(o.order_code) + ' • ' + esc(shopNames[o.shop_id] || 'Shop') + '</span>' +
+                                '<p class="text-xs font-bold text-slate-900 mt-0.5">' + esc(o.title_snapshot) + '</p>' +
+                                '<p class="text-[11px] text-slate-500">' + esc(o.payment_method) + ' • Price ' + money(o.price_usd) +
+                                    ' • Fee ' + money(o.commission_amount) +
+                                    ' • Seller payout <span class="font-bold text-slate-700">' + money(o.seller_payout) + '</span></p>' +
+                                (pay
+                                    ? '<p class="text-[11px] text-slate-500"><i class="fa-solid fa-building-columns mr-1"></i>Payout to: ' +
+                                        esc(pay.bank_name) + ' — ' + esc(pay.account_title) + ' — <span class="font-mono">' + esc(pay.account_number) + '</span></p>'
+                                    : '<p class="text-[11px] text-amber-600 font-semibold">Seller has not added payout bank details yet.</p>') +
+                            '</div>' +
+                            '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ' + st.cls + '">' + st.label + '</span>' +
+                        '</div>';
+                if (canVerify || canRelease) {
+                    html += '<div class="flex gap-2">';
+                    if (canVerify) {
+                        html += '<button onclick="ABP_markPaymentReceived(\'' + o.id + '\')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Mark Payment Received</button>';
+                    }
+                    if (canRelease) {
+                        html += '<button onclick="ABP_releasePayout(\'' + o.id + '\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Release Payout (' + money(o.seller_payout) + ')</button>';
+                    }
+                    html += '</div>';
+                }
+                html += '</div>';
+                return html;
+            }).join('');
+        };
+
+        window.ABP_markPaymentReceived = async function (orderId) {
+            var sb = client();
+            if (!sb) return;
+            var res = await sb.from('orders')
+                .update({ payment_verified_at: new Date().toISOString() }).eq('id', orderId);
+            if (res.error) { showToast('Could not mark payment received: ' + res.error.message); return; }
+            showToast('Payment verified — order stays held in escrow until payout release.');
+            window.ABP_renderAdminPayments();
+        };
+
+        window.ABP_releasePayout = async function (orderId) {
+            var sb = client();
+            if (!sb) return;
+            var res = await sb.from('orders')
+                .update({ status: 'released_to_seller', payout_released_at: new Date().toISOString() })
+                .eq('id', orderId);
+            if (res.error) { showToast('Could not release payout: ' + res.error.message); return; }
+            showToast('Seller payout released.');
+            window.ABP_renderAdminPayments();
+            if (typeof renderAll === 'function') renderAll();
+        };
+
+        // Populate the panel whenever the Super Admin view becomes visible
+        // (the view itself is already behind the sign-in + code gate).
+        var adminView = el('view-admin');
+        if (adminView && window.MutationObserver) {
+            var abpObserver = new MutationObserver(function () {
+                if (!adminView.classList.contains('hidden')) window.ABP_renderAdminPayments();
+            });
+            abpObserver.observe(adminView, { attributes: true, attributeFilter: ['class'] });
+        }
+        window.addEventListener('load', function () {
+            if (adminView && !adminView.classList.contains('hidden')) window.ABP_renderAdminPayments();
+        });
+    })();
+    </script>
+    <!-- ABP-INSERT-4 END -->
 </body>
 </html>
