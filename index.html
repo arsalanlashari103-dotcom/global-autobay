@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem</title>
+    <title>AutoBay - World's Ultimate Vehicle & Automotive Ecosystem</title>
     <!-- SEO & Social metadata (added — metadata only, no design change). Replace the placeholder domain global-autobay.vercel.app with the real domain after deploy. -->
-    <meta name="description" content="Global AutoBay — buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide, with escrow-safe checkout.">
+    <meta name="description" content="AutoBay — buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide, with escrow-safe checkout.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://global-autobay.vercel.app/">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%232563eb'/%3E%3Cg stroke='white' stroke-width='5' fill='none'%3E%3Ccircle cx='50' cy='50' r='30'/%3E%3Cellipse cx='50' cy='50' rx='14' ry='30'/%3E%3Cpath d='M20 50h60M26 32h48M26 68h48'/%3E%3C/g%3E%3C/svg%3E">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Global AutoBay">
-    <meta property="og:title" content="Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem">
+    <meta property="og:site_name" content="AutoBay">
+    <meta property="og:title" content="AutoBay - World's Ultimate Vehicle & Automotive Ecosystem">
     <meta property="og:description" content="Buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide — escrow-safe.">
     <meta property="og:url" content="https://global-autobay.vercel.app/">
     <meta property="og:image" content="https://global-autobay.vercel.app/og-image.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Global AutoBay - World's Ultimate Vehicle & Automotive Ecosystem">
+    <meta name="twitter:title" content="AutoBay - World's Ultimate Vehicle & Automotive Ecosystem">
     <meta name="twitter:description" content="Buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide — escrow-safe.">
     <meta name="theme-color" content="#020617">
     <!-- PWA (added) -->
@@ -27,13 +27,13 @@
         "@graph": [
             {
                 "@type": "Organization",
-                "name": "Global AutoBay",
+                "name": "AutoBay",
                 "url": "https://global-autobay.vercel.app/",
                 "logo": "https://global-autobay.vercel.app/icon-512.png"
             },
             {
                 "@type": "WebSite",
-                "name": "Global AutoBay",
+                "name": "AutoBay",
                 "url": "https://global-autobay.vercel.app/",
                 "potentialAction": {
                     "@type": "SearchAction",
@@ -255,7 +255,7 @@
                     <div class="flex items-center gap-3 text-xs text-slate-500">
                         <span><i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Featured Boosts Shown First</span>
                         <span>•</span>
-                        <span><i class="fa-solid fa-lock text-emerald-600 mr-1"></i> Card / Bank / Crypto USDT Escrow</span>
+                        <span><i class="fa-solid fa-lock text-emerald-600 mr-1"></i> Bank Wire Escrow Protected</span>
                     </div>
                 </div>
                 <div id="vehicles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -298,8 +298,8 @@
                 </div>
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <p class="text-xs font-semibold text-slate-400 uppercase">Total Listing Views</p>
-                    <h4 class="text-2xl font-extrabold text-blue-600 mt-1" id="seller-stat-views">14,820</h4>
-                    <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-eye"></i> +18% this week</p>
+                    <h4 class="text-2xl font-extrabold text-blue-600 mt-1" id="seller-stat-views">0</h4>
+                    <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-eye"></i> View tracking not enabled yet</p>
                 </div>
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <p class="text-xs font-semibold text-slate-400 uppercase">Buyer Inquiries / Chats</p>
@@ -390,12 +390,12 @@
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-purple-500">
                     <p class="text-[11px] font-bold text-slate-400 uppercase">4. Bank & Insurance Leads</p>
-                    <h4 class="text-xl font-extrabold text-purple-600 mt-1" id="rev-leads">$450</h4>
+                    <h4 class="text-xl font-extrabold text-purple-600 mt-1" id="rev-leads">$0</h4>
                     <p class="text-[11px] text-slate-500 mt-1">Partner referral fees</p>
                 </div>
                 <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm border-t-4 border-t-emerald-400">
                     <p class="text-[11px] font-bold text-slate-400 uppercase">Total Net Platform Profit</p>
-                    <h4 class="text-xl font-extrabold text-emerald-400 mt-1" id="admin-total-profit">$450</h4>
+                    <h4 class="text-xl font-extrabold text-emerald-400 mt-1" id="admin-total-profit">$0</h4>
                     <p class="text-[11px] text-slate-400 mt-1">All streams combined</p>
                 </div>
             </div>
@@ -455,6 +455,17 @@
                 </div>
             </div>
             <!-- ABP-INSERT-3 END -->
+            <!-- ABP-INSERT-5 BEGIN: pending payments admin panel (rows rendered by ABP script) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-hourglass-half text-amber-500 mr-1.5"></i> Pending Payments — Confirm Plans &amp; Boosts</h3>
+                    <span class="text-[11px] text-slate-500">Paid plans &amp; boosts activate only after the bank transfer is confirmed here</span>
+                </div>
+                <div id="admin-pending-payments-list" class="divide-y divide-slate-200 p-4 space-y-3">
+                    <p class="text-xs text-slate-400">Sign in as admin to manage pending payments.</p>
+                </div>
+            </div>
+            <!-- ABP-INSERT-5 END -->
         </section>
 
     </main>
@@ -551,7 +562,7 @@
     <div id="checkout-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center">
-                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i> Global AutoBay Escrow</span>
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i> AutoBay Escrow</span>
                 <button onclick="toggleModal('checkout-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div>
@@ -561,17 +572,22 @@
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Payment Gateway</label>
                 <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
-                    <label class="border border-blue-600 bg-blue-50 p-2.5 rounded-xl text-center cursor-pointer">
-                        <input type="radio" name="pay-method" value="Credit/Debit Card" checked class="hidden">
-                        <i class="fa-solid fa-credit-card text-blue-600 block text-base mb-1"></i> Card
+                    <!-- P0 FIX: Card and Crypto have NO payment provider behind
+                         them — they are disabled and labelled "Coming soon".
+                         Bank Wire Escrow is the only live checkout method. -->
+                    <label class="border border-slate-200 p-2.5 rounded-xl text-center opacity-50 cursor-not-allowed" title="Coming soon">
+                        <input type="radio" name="pay-method" value="Credit/Debit Card" disabled class="hidden">
+                        <i class="fa-solid fa-credit-card text-slate-500 block text-base mb-1"></i> Card
+                        <span class="block text-[10px] font-bold text-slate-400 mt-0.5">Coming soon</span>
                     </label>
-                    <label class="border border-slate-200 hover:border-blue-400 p-2.5 rounded-xl text-center cursor-pointer">
-                        <input type="radio" name="pay-method" value="Bank Wire Escrow" class="hidden">
+                    <label class="border border-blue-600 bg-blue-50 p-2.5 rounded-xl text-center cursor-pointer">
+                        <input type="radio" name="pay-method" value="Bank Wire Escrow" checked class="hidden">
                         <i class="fa-solid fa-building-columns text-slate-700 block text-base mb-1"></i> Bank Wire
                     </label>
-                    <label class="border border-slate-200 hover:border-blue-400 p-2.5 rounded-xl text-center cursor-pointer">
-                        <input type="radio" name="pay-method" value="Crypto USDT (TRC20)" class="hidden">
-                        <i class="fa-brands fa-bitcoin text-amber-500 block text-base mb-1"></i> USDT Crypto
+                    <label class="border border-slate-200 p-2.5 rounded-xl text-center opacity-50 cursor-not-allowed" title="Coming soon">
+                        <input type="radio" name="pay-method" value="Crypto USDT (TRC20)" disabled class="hidden">
+                        <i class="fa-brands fa-bitcoin text-slate-400 block text-base mb-1"></i> USDT Crypto
+                        <span class="block text-[10px] font-bold text-slate-400 mt-0.5">Coming soon</span>
                     </label>
                 </div>
             </div>
@@ -757,7 +773,7 @@
                             <li>✓ 360° Inspection Badge</li>
                         </ul>
                     </div>
-                    <button onclick="selectPlan('Pro Showroom', 99)" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs">Activate Pro ($99)</button>
+                    <button onclick="selectPlan('Pro Showroom', 99)" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs">Request Pro ($99)</button>
                 </div>
                 <div class="border border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
                     <div>
@@ -769,7 +785,7 @@
                             <li>✓ 3 Free Top Boosts/mo</li>
                         </ul>
                     </div>
-                    <button onclick="selectPlan('Enterprise', 299)" class="mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs">Activate Enterprise ($299)</button>
+                    <button onclick="selectPlan('Enterprise', 299)" class="mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs">Request Enterprise ($299)</button>
                 </div>
             </div>
         </div>
@@ -779,7 +795,7 @@
     <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-12 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
             <div>
-                <span class="text-white font-bold text-sm">GlobalAutoBay</span> — Complete Multivendor Automotive Marketplace Ecosystem.
+                <span class="text-white font-bold text-sm">AutoBay</span> — Complete Multivendor Automotive Marketplace Ecosystem.
             </div>
             <div class="flex flex-wrap justify-center gap-4">
                 <span>Cars • Bikes • Trucks • Heavy Machinery • Spare Parts • Garages</span>
@@ -798,11 +814,15 @@
         let commissionRate = 2.5;
         let currentCategory = 'all';
         let sellerPlan = 'Pro Showroom'; // Unlocked by default so user can test unlimited listings
+        // P0 FIX: zero-initialised — the old seeds (subscriptions 99,
+        // boosts 50, leads 450) showed $599 of invented profit to every
+        // visitor. Real totals come only from the DB (admin_revenue_totals)
+        // and are only rendered for signed-in admins.
         let revenueStreams = {
             commissions: 0,
-            subscriptions: 99,
-            boosts: 50,
-            leads: 450
+            subscriptions: 0,
+            boosts: 0,
+            leads: 0
         };
 
         let compareList = [];
@@ -892,11 +912,33 @@
             document.getElementById(id).classList.toggle('hidden');
         }
 
+        // P0 SECURITY FIX (stored XSS): escape user-controlled text before
+        // it is interpolated into innerHTML anywhere in this app. Applied
+        // in every renderer that prints seller/buyer-supplied strings
+        // (listing titles, shop names, specs, history, chat bodies…).
+        function escapeHtml(s) {
+            return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        // P0 SECURITY FIX: chat buttons carry the shop name in a
+        // data-attribute — never interpolated into an inline onclick
+        // string, where a quote inside a shop name could break out of
+        // the attribute and run script in a visitor's/admin's browser.
+        document.addEventListener('click', function (e) {
+            var t = e.target && e.target.closest ? e.target.closest('[data-chat-shop]') : null;
+            if (!t) return;
+            var closeId = t.getAttribute('data-close-first');
+            if (closeId) toggleModal(closeId);
+            openChat(t.getAttribute('data-chat-shop'));
+        });
+
         function showToast(msg) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             toast.className = 'bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border-l-4 border-emerald-400 text-xs sm:text-sm flex items-center gap-2.5';
-            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>${msg}</span>`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>${escapeHtml(msg)}</span>`;
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 3500);
         }
@@ -963,23 +1005,23 @@
                 return `
                 <div class="bg-white rounded-2xl border ${v.featured ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-200'} overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col justify-between">
                     <div>
-                        <div class="h-40 ${v.color} flex flex-col items-center justify-center relative p-4 cursor-pointer" onclick="openDetailModal('${v.id}')">
-                            ${v.featured ? `<span class="absolute top-2.5 left-2.5 bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow"><i class="fa-solid fa-bolt mr-0.5"></i> FEATURED</span>` : `<span class="absolute top-2.5 left-2.5 bg-white/90 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md">${v.condition}</span>`}
-                            <span class="absolute top-2.5 right-2.5 bg-slate-900/80 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md">${v.fuel}</span>
-                            <i class="fa-solid ${v.icon} text-5xl opacity-85"></i>
+                        <div class="h-40 ${escapeHtml(v.color)} flex flex-col items-center justify-center relative p-4 cursor-pointer" onclick="openDetailModal('${v.id}')">
+                            ${v.featured ? `<span class="absolute top-2.5 left-2.5 bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow"><i class="fa-solid fa-bolt mr-0.5"></i> FEATURED</span>` : `<span class="absolute top-2.5 left-2.5 bg-white/90 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md">${escapeHtml(v.condition)}</span>`}
+                            <span class="absolute top-2.5 right-2.5 bg-slate-900/80 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md">${escapeHtml(v.fuel)}</span>
+                            <i class="fa-solid ${escapeHtml(v.icon)} text-5xl opacity-85"></i>
                             <span class="absolute bottom-2 right-2.5 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                <i class="fa-solid fa-clipboard-check mr-0.5"></i> ${v.inspection}% Inspected
+                                <i class="fa-solid fa-clipboard-check mr-0.5"></i> ${escapeHtml(v.inspection)}% Inspected
                             </span>
                         </div>
                         <div class="p-4">
                             <div class="flex justify-between items-center text-xs mb-1">
-                                <span class="text-blue-600 font-bold truncate"><i class="fa-solid fa-circle-check mr-1"></i>${shop.name}</span>
-                                <span class="text-amber-500 font-bold shrink-0">★ ${shop.rating}</span>
+                                <span class="text-blue-600 font-bold truncate"><i class="fa-solid fa-circle-check mr-1"></i>${escapeHtml(shop.name)}</span>
+                                <span class="text-amber-500 font-bold shrink-0">★ ${escapeHtml(shop.rating)}</span>
                             </div>
-                            <h4 onclick="openDetailModal('${v.id}')" class="font-bold text-slate-900 text-base leading-snug mb-1 cursor-pointer hover:text-blue-600">${v.title}</h4>
-                            <p class="text-xs text-slate-500 mb-2">${v.specs}</p>
+                            <h4 onclick="openDetailModal('${v.id}')" class="font-bold text-slate-900 text-base leading-snug mb-1 cursor-pointer hover:text-blue-600">${escapeHtml(v.title)}</h4>
+                            <p class="text-xs text-slate-500 mb-2">${escapeHtml(v.specs)}</p>
                             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
-                                <span><i class="fa-solid fa-location-dot mr-1"></i>${shop.location}</span>
+                                <span><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(shop.location)}</span>
                                 <button onclick="toggleCompare('${v.id}')" class="${isCompared ? 'text-blue-600 font-bold' : 'hover:text-slate-700'}">
                                     <i class="fa-solid fa-scale-balanced mr-1"></i>${isCompared ? 'Added' : 'Compare'}
                                 </button>
@@ -992,7 +1034,7 @@
                             <span class="text-lg font-extrabold text-slate-900">$${v.price.toLocaleString()}</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button onclick="openChat('${shop.name}')" title="Chat with Seller" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs">
+                            <button data-chat-shop="${escapeHtml(shop.name)}" title="Chat with Seller" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs">
                                 <i class="fa-solid fa-comment-dots"></i>
                             </button>
                             <button onclick="openDetailModal('${v.id}')" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold">
@@ -1016,12 +1058,12 @@
             document.getElementById('shops-list').innerHTML = approved.map(s => `
                 <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        ${s.name.substring(0, 2).toUpperCase()}
+                        ${escapeHtml(s.name.substring(0, 2).toUpperCase())}
                     </div>
                     <div class="overflow-hidden">
-                        <h4 class="font-bold text-slate-800 text-xs truncate">${s.name}</h4>
-                        <p class="text-[11px] text-slate-500 truncate">${s.type}</p>
-                        <p class="text-[10px] text-emerald-600 font-semibold mt-0.5"><i class="fa-solid fa-shield-check"></i> ${s.regId} • ${s.location}</p>
+                        <h4 class="font-bold text-slate-800 text-xs truncate">${escapeHtml(s.name)}</h4>
+                        <p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.type)}</p>
+                        <p class="text-[10px] text-emerald-600 font-semibold mt-0.5"><i class="fa-solid fa-shield-check"></i> ${escapeHtml(s.regId)} • ${escapeHtml(s.location)}</p>
                     </div>
                 </div>
             `).join('');
@@ -1037,26 +1079,26 @@
                 <div class="bg-slate-900 text-white rounded-2xl p-6 text-center relative overflow-hidden">
                     <span class="absolute top-3 left-3 bg-blue-600 text-[10px] font-bold px-2.5 py-1 rounded-full">Interactive 360° Exterior & Interior View</span>
                     <div class="py-6">
-                        <i class="fa-solid ${v.icon} text-6xl text-blue-400 animate-360"></i>
+                        <i class="fa-solid ${escapeHtml(v.icon)} text-6xl text-blue-400 animate-360"></i>
                     </div>
                     <p class="text-xs text-slate-400"><i class="fa-solid fa-rotate mr-1"></i> 360-Degree Showroom Turntable Active</p>
                 </div>
                 <div class="flex flex-wrap justify-between items-start gap-2">
                     <div>
-                        <h3 class="text-xl font-extrabold text-slate-900">${v.title}</h3>
-                        <p class="text-xs text-slate-500">${v.specs} • Sold by <strong>${shop.name}</strong></p>
+                        <h3 class="text-xl font-extrabold text-slate-900">${escapeHtml(v.title)}</h3>
+                        <p class="text-xs text-slate-500">${escapeHtml(v.specs)} • Sold by <strong>${escapeHtml(shop.name)}</strong></p>
                     </div>
                     <span class="text-2xl font-extrabold text-blue-600">$${v.price.toLocaleString()}</span>
                 </div>
                 <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
                     <div class="flex justify-between items-center">
                         <span class="text-xs font-bold text-emerald-900 uppercase"><i class="fa-solid fa-file-circle-check mr-1"></i> Carfax / Global Inspection Score</span>
-                        <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">${v.inspection} / 100</span>
+                        <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">${escapeHtml(v.inspection)} / 100</span>
                     </div>
-                    <p class="text-xs text-emerald-800">${v.history}</p>
+                    <p class="text-xs text-emerald-800">${escapeHtml(v.history)}</p>
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <button onclick="toggleModal('detail-modal'); openChat('${shop.name}')" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-xl text-xs sm:text-sm">
+                    <button data-chat-shop="${escapeHtml(shop.name)}" data-close-first="detail-modal" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-xl text-xs sm:text-sm">
                         <i class="fa-solid fa-comment mr-1.5"></i> Chat / Call Showroom
                     </button>
                     ${!v.sold ? `<button onclick="toggleModal('detail-modal'); openCheckout('${v.id}')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs sm:text-sm">
@@ -1080,7 +1122,7 @@
             box.innerHTML = chatHistory.map(m => `
                 <div class="flex ${m.sender === 'buyer' ? 'justify-end' : 'justify-start'}">
                     <div class="${m.sender === 'buyer' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-800'} px-3.5 py-2 rounded-2xl max-w-[80%] shadow-sm">
-                        ${m.text}
+                        ${escapeHtml(m.text)}
                     </div>
                 </div>
             `).join('');
@@ -1141,16 +1183,16 @@
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="p-3 text-slate-400">Feature</th>
-                            ${items.map(i => `<th class="p-3 font-bold text-slate-900">${i.title}</th>`).join('')}
+                            ${items.map(i => `<th class="p-3 font-bold text-slate-900">${escapeHtml(i.title)}</th>`).join('')}
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         <tr><td class="p-3 font-semibold text-slate-500">Price</td>${items.map(i => `<td class="p-3 font-extrabold text-blue-600">$${i.price.toLocaleString()}</td>`).join('')}</tr>
-                        <tr><td class="p-3 font-semibold text-slate-500">Category</td>${items.map(i => `<td class="p-3">${i.category}</td>`).join('')}</tr>
-                        <tr><td class="p-3 font-semibold text-slate-500">Condition</td>${items.map(i => `<td class="p-3">${i.condition}</td>`).join('')}</tr>
-                        <tr><td class="p-3 font-semibold text-slate-500">Fuel / Power</td>${items.map(i => `<td class="p-3">${i.fuel}</td>`).join('')}</tr>
-                        <tr><td class="p-3 font-semibold text-slate-500">Inspection Score</td>${items.map(i => `<td class="p-3 text-emerald-600 font-bold">${i.inspection}%</td>`).join('')}</tr>
-                        <tr><td class="p-3 font-semibold text-slate-500">Specs</td>${items.map(i => `<td class="p-3">${i.specs}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Category</td>${items.map(i => `<td class="p-3">${escapeHtml(i.category)}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Condition</td>${items.map(i => `<td class="p-3">${escapeHtml(i.condition)}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Fuel / Power</td>${items.map(i => `<td class="p-3">${escapeHtml(i.fuel)}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Inspection Score</td>${items.map(i => `<td class="p-3 text-emerald-600 font-bold">${escapeHtml(i.inspection)}%</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Specs</td>${items.map(i => `<td class="p-3">${escapeHtml(i.specs)}</td>`).join('')}</tr>
                     </tbody>
                 </table>
             `;
@@ -1175,10 +1217,12 @@
         }
 
         function applyFinanceLead() {
-            revenueStreams.leads += 75; // Bank/Insurance lead referral commission
+            // P0 FIX: no $75 is earned by a click — the lead fee is booked
+            // only when an admin actually forwards the lead (status
+            // 'sent_to_bank'), and nothing has been sent to any bank here.
             toggleModal('finance-modal');
             renderAll();
-            showToast('Loan & Insurance request sent to Partner Banks! Platform earned $75 lead fee.');
+            showToast('Finance request recorded. It is forwarded to partner banks only after review.');
         }
 
         // --- ESCROW CHECKOUT & COMMISSION ENGINE ---
@@ -1200,6 +1244,14 @@
             const v = selectedVehicleForCheckout;
             const shop = shops.find(s => s.id === v.shopId);
             const payMethod = document.querySelector('input[name="pay-method"]:checked').value;
+
+            // P0 FIX: only Bank Wire Escrow has a real verification path.
+            // Card/Crypto are disabled in the UI; this guard also stops
+            // any scripted call from completing a sale through them.
+            if (payMethod !== 'Bank Wire Escrow') {
+                showToast('Only Bank Wire Escrow is available right now — Card and Crypto are coming soon.');
+                return;
+            }
 
             const fee = (v.price * commissionRate) / 100;
             const payout = v.price - fee;
@@ -1229,7 +1281,7 @@
                 return;
             }
             const select = document.getElementById('veh-shop');
-            select.innerHTML = shops.map(s => `<option value="${s.id}">${s.name} (${s.type})</option>`).join('');
+            select.innerHTML = shops.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.type)})</option>`).join('');
             toggleModal('vehicle-modal');
         }
 
@@ -1291,16 +1343,25 @@
         function boostListing(id) {
             const v = vehicles.find(item => item.id === id);
             if (!v || v.featured) return;
+            // P0 FIX (demo path): no $50 revenue is booked by a click.
+            // In live mode a boost stays 'pending_payment' until an admin
+            // confirms payment; only then is the listing featured.
             v.featured = true;
-            revenueStreams.boosts += 50; // Revenue Stream #3
             renderAll();
-            showToast(`"${v.title}" boosted to Top Search Results! (+$50 Platform Ad Revenue)`);
+            showToast(`"${v.title}" boosted to Top Search Results!`);
         }
 
         function selectPlan(planName, price) {
+            // P0 FIX (demo path): a paid plan must NOT activate — or book
+            // revenue — without payment. Live mode records it as
+            // 'pending_payment' until an admin confirms payment.
+            if (price > 0) {
+                toggleModal('plan-modal');
+                showToast(`${planName} activates only after payment is confirmed — paid checkout is not available in demo mode.`);
+                return;
+            }
             sellerPlan = planName;
-            if (price > 0) revenueStreams.subscriptions += price;
-            document.getElementById('current-plan-badge').innerText = `Plan: ${planName} (${price === 0 ? 'Max 2' : 'Unlimited'})`;
+            document.getElementById('current-plan-badge').innerText = `Plan: ${planName} (Max 2)`;
             toggleModal('plan-modal');
             renderAll();
             showToast(`Subscribed to ${planName} Plan!`);
@@ -1322,10 +1383,10 @@
             document.getElementById('seller-inventory-table').innerHTML = vehicles.map(v => `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3.5 font-bold text-slate-900">
-                        ${v.title}
+                        ${escapeHtml(v.title)}
                         ${v.featured ? '<span class="ml-1 bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded font-bold">BOOSTED</span>' : ''}
                     </td>
-                    <td class="p-3.5 text-slate-600">${v.category}</td>
+                    <td class="p-3.5 text-slate-600">${escapeHtml(v.category)}</td>
                     <td class="p-3.5 font-bold">$${v.price.toLocaleString()}</td>
                     <td class="p-3.5">
                         ${v.sold ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-bold">Sold</span>' : '<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs font-bold">Live</span>'}
@@ -1339,8 +1400,8 @@
             document.getElementById('staff-list').innerHTML = staffMembers.map(st => `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
                     <div>
-                        <p class="font-bold text-xs text-slate-900">${st.name}</p>
-                        <p class="text-[11px] text-slate-500">${st.role} • ${st.access}</p>
+                        <p class="font-bold text-xs text-slate-900">${escapeHtml(st.name)}</p>
+                        <p class="text-[11px] text-slate-500">${escapeHtml(st.role)} • ${escapeHtml(st.access)}</p>
                     </div>
                     <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Active</span>
                 </div>
@@ -1390,8 +1451,8 @@
             document.getElementById('admin-vendor-queue').innerHTML = shops.map(s => `
                 <div class="flex justify-between items-center pt-2 first:pt-0">
                     <div>
-                        <p class="font-bold text-xs text-slate-900">${s.name} <span class="text-slate-400 font-normal">(${s.regId})</span></p>
-                        <p class="text-[11px] text-slate-500">${s.type} • ${s.location}</p>
+                        <p class="font-bold text-xs text-slate-900">${escapeHtml(s.name)} <span class="text-slate-400 font-normal">(${escapeHtml(s.regId)})</span></p>
+                        <p class="text-[11px] text-slate-500">${escapeHtml(s.type)} • ${escapeHtml(s.location)}</p>
                     </div>
                     ${s.status === 'Pending' 
                         ? `<button onclick="approveVendor('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Verify & Approve</button>`
@@ -1404,8 +1465,8 @@
             document.getElementById('admin-disputes-list').innerHTML = disputes.map(d => `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-3">
                     <div>
-                        <span class="text-[10px] font-bold text-red-600 uppercase">${d.id} • ${d.order}</span>
-                        <p class="text-xs text-slate-700 mt-0.5">${d.issue}</p>
+                        <span class="text-[10px] font-bold text-red-600 uppercase">${escapeHtml(d.id)} • ${escapeHtml(d.order)}</span>
+                        <p class="text-xs text-slate-700 mt-0.5">${escapeHtml(d.issue)}</p>
                     </div>
                     ${d.status === 'Open'
                         ? `<button onclick="resolveDispute('${d.id}')" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">Settle Escrow</button>`
@@ -1418,9 +1479,9 @@
             if (orders.length > 0) {
                 document.getElementById('admin-ledger-table').innerHTML = orders.map(o => `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-4 font-mono text-xs text-slate-500">${o.orderId}</td>
-                        <td class="p-4 font-bold text-slate-900">${o.title}</td>
-                        <td class="p-4 text-xs text-slate-600">${o.method}</td>
+                        <td class="p-4 font-mono text-xs text-slate-500">${escapeHtml(o.orderId)}</td>
+                        <td class="p-4 font-bold text-slate-900">${escapeHtml(o.title)}</td>
+                        <td class="p-4 text-xs text-slate-600">${escapeHtml(o.method)}</td>
                         <td class="p-4 font-bold">$${o.price.toLocaleString()}</td>
                         <td class="p-4 font-bold text-emerald-600">+$${o.commission.toLocaleString()}</td>
                         <td class="p-4 text-slate-700">$${o.payout.toLocaleString()}</td>
@@ -1738,6 +1799,26 @@
             updateCommission: updateCommission
         };
 
+        /* P0 FIX — platform revenue is ADMIN-ONLY and comes only from
+           real DB rows (admin_revenue_totals, loaded by loadRevenue()).
+           The original renderAdminDashboard() also writes the header
+           pills that every visitor sees, using the local in-memory
+           totals. Wrap it: for anyone who is not a signed-in admin,
+           overwrite every revenue figure with an honest placeholder
+           after the original render runs. */
+        var ORIG_renderAdminDashboard = window.renderAdminDashboard;
+        window.renderAdminDashboard = function () {
+            ORIG_renderAdminDashboard();
+            if (!isAdmin()) {
+                ['header-revenue', 'mobile-header-revenue', 'admin-total-profit',
+                 'rev-commission', 'rev-subscriptions', 'rev-boosts', 'rev-leads']
+                .forEach(function (id) {
+                    var n = document.getElementById(id);
+                    if (n) n.innerText = '—';
+                });
+            }
+        };
+
         /* Phase A — buyer read path: server-side filtering per the plan.
            Results render through the ORIGINAL renderVehiclesGrid(). */
         window.filterVehicles = async function () {
@@ -1813,7 +1894,7 @@
             }
             var select = document.getElementById('veh-shop');
             select.innerHTML = mine.map(function (s) {
-                return '<option value="' + s.id + '">' + s.name + ' (' + s.type + ')</option>';
+                return '<option value="' + s.id + '">' + escapeHtml(s.name) + ' (' + escapeHtml(s.type) + ')</option>';
             }).join('');
             toggleModal('vehicle-modal');
         };
@@ -1854,39 +1935,50 @@
             showToast('Vehicle / Service published to Global Marketplace!');
         };
 
-        /* Phase B — boost: a boost_purchases row; a DB trigger sets
-           featured=true and writes the $50 ledger entry. */
+        /* Phase B — boost: a boost_purchases row. P0 FIX: the client no
+           longer sends an amount — the DB snapshots the price from
+           platform_settings and keeps the boost 'pending_payment' until
+           an admin confirms payment. The listing is featured and the
+           ledger entry is written ONLY at that moment (DB triggers). */
         window.boostListing = async function (id) {
             var v = vehicles.find(function (item) { return item.id === id; });
             if (!v || v.featured) return;
             if (!AB.user) { ORIG.boostListing(id); return; }
             var res = await sb.from('boost_purchases').insert({
-                listing_id: id, shop_id: v.shopId, amount_usd: 50
+                listing_id: id, shop_id: v.shopId
             });
             if (res.error) { showToast('Boost failed: ' + res.error.message); return; }
-            v.featured = true; // mirror locally; trigger already set it server-side
-            await loadRevenue();
             renderAll();
-            showToast('"' + v.title + '" boosted to Top Search Results! (+$50 Platform Ad Revenue)');
+            showToast('Boost requested for "' + v.title + '" — it goes live once payment is confirmed.');
         };
 
-        /* Phase B — plan subscription for the seller's first shop; a DB
-           trigger writes the subscription ledger entry. */
+        /* Phase B — plan subscription for the seller's first shop.
+           P0 FIX: the client no longer sends a price — the DB snapshots
+           it from the plans table and keeps paid plans 'pending_payment'
+           until an admin confirms payment; only then is revenue booked.
+           The seller's active plan (and listing limits) do NOT change
+           while a paid plan is pending. */
         window.selectPlan = async function (planName, price) {
             if (!AB.user) { ORIG.selectPlan(planName, price); return; }
             var mine = myShops();
             if (!mine.length) { ORIG.selectPlan(planName, price); return; }
             var res = await sb.from('subscriptions').insert({
-                shop_id: mine[0].id, plan_name: planName, price_paid: price
+                shop_id: mine[0].id, plan_name: planName
             });
             if (res.error) { showToast('Subscription failed: ' + res.error.message); return; }
-            sellerPlan = planName;
-            document.getElementById('current-plan-badge').innerText =
-                'Plan: ' + planName + ' (' + (price === 0 ? 'Max 2' : 'Unlimited') + ')';
             toggleModal('plan-modal');
-            await loadRevenue();
-            renderAll();
-            showToast('Subscribed to ' + planName + ' Plan!');
+            if (price === 0) {
+                sellerPlan = planName;
+                document.getElementById('current-plan-badge').innerText =
+                    'Plan: ' + planName + ' (Max 2)';
+                renderAll();
+                showToast('Subscribed to ' + planName + ' Plan!');
+            } else {
+                document.getElementById('current-plan-badge').innerText =
+                    'Plan: ' + sellerPlan + ' — ' + planName + ' pending payment';
+                renderAll();
+                showToast(planName + ' requested — it activates once payment is confirmed.');
+            }
         };
 
         /* Phase D — checkout open: fresh listing + live commission rate
@@ -1908,6 +2000,12 @@
             if (!AB.user) { ORIG.confirmPurchase(); return; }
             var v = selectedVehicleForCheckout;
             var payMethod = document.querySelector('input[name="pay-method"]:checked').value;
+            // P0 FIX: Bank Wire Escrow only — Card/Crypto have no provider
+            // and are disabled in the UI; refuse them here too.
+            if (payMethod !== 'Bank Wire Escrow') {
+                showToast('Only Bank Wire Escrow is available right now — Card and Crypto are coming soon.');
+                return;
+            }
             var res = await sb.from('orders').insert({
                 buyer_id: AB.user.id, listing_id: v.id, payment_method: payMethod
             }).select().single();
@@ -1919,9 +2017,11 @@
                       num(res.data.commission_amount).toLocaleString());
         };
 
-        /* Phase E — finance lead: store the application; a DB trigger
-           writes the $75 lead-fee ledger entry. calcLoan() stays
-           client-side (pure maths), exactly as the original. */
+        /* Phase E — finance lead: store the application. P0 FIX: the
+           $75 lead fee is NO longer booked at insert — the DB books it
+           only when an admin marks the lead 'sent_to_bank', and the
+           toast no longer claims banks received anything. calcLoan()
+           stays client-side (pure maths), exactly as the original. */
         window.applyFinanceLead = async function () {
             var res = await sb.from('finance_leads').insert({
                 user_id: AB.user ? AB.user.id : null,
@@ -1933,9 +2033,8 @@
             });
             if (res.error) { ORIG.applyFinanceLead(); return; } // e.g. RLS — keep demo behaviour
             toggleModal('finance-modal');
-            await loadRevenue();
             renderAll();
-            showToast('Loan & Insurance request sent to Partner Banks! Platform earned $75 lead fee.');
+            showToast('Finance request recorded. It is forwarded to partner banks only after review.');
         };
 
         /* Phase C — chat: the original modal opens first (unchanged);
@@ -2541,5 +2640,173 @@
     })();
     </script>
     <!-- ABP-INSERT-4 END -->
+
+    <!-- ABP-INSERT-6 BEGIN ==================================================
+         ADDITION — PENDING PAYMENTS (P0 Fix 5: admin confirmation UI)
+         -------------------------------------------------------------------
+         • Lists the rows the P0 migration (p0-security-fix.sql) forces to
+           status 'pending_payment': paid-plan subscriptions and listing
+           boosts. Amounts shown are the SERVER-side snapshots only —
+           subscriptions.price_paid (copied from public.plans by
+           prepare_subscription()) and boost_purchases.amount_usd (copied
+           from platform_settings.boost_price_usd by prepare_boost()).
+           This client never supplies an amount.
+         • "Confirm Payment Received" flips ONLY the status:
+             subscriptions  -> 'active'  (watched by the migration's
+                             on_subscription_activated() trigger, which
+                             books the subscription revenue exactly once)
+             boost_purchases -> 'paid'   (watched by on_boost_paid(),
+                             which features the listing and books the
+                             boost revenue exactly once)
+         • "Cancel" flips to 'cancelled' — a value BOTH status CHECKs in
+           the migration already allow (subscriptions_status_check and
+           boost_purchases_status_check), so no schema change is needed.
+         • Admin-only, same gate as the escrow panel: the Super Admin view
+           sits behind sign-in + the admin code, and this panel
+           additionally checks profiles.role === 'admin' before loading
+           anything. Server-side, the migration's subs_update_admin /
+           boosts_update_admin RLS policies allow only admins to update.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() {
+            var b = backend();
+            return (b && b.enabled && b.client) ? b.client : null;
+        }
+        function isAdmin() {
+            var b = backend();
+            return !!(b && b.user && b.profile && b.profile.role === 'admin');
+        }
+        function money(v) { return '$' + (Number(v) || 0).toLocaleString(); }
+        function fmtDate(v) {
+            var d = v ? new Date(v) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        window.ABP_renderPendingPayments = async function () {
+            var list = el('admin-pending-payments-list');
+            if (!list) return;
+            var sb = client();
+            if (!sb || !isAdmin()) {
+                list.innerHTML = '<p class="text-xs text-slate-400">Sign in as admin to manage pending payments.</p>';
+                return;
+            }
+            var subsRes = await sb.from('subscriptions').select('*')
+                .eq('status', 'pending_payment').order('created_at', { ascending: false });
+            if (subsRes.error) {
+                list.innerHTML = '<p class="text-xs text-red-600">Could not load pending subscriptions: ' + escapeHtml(subsRes.error.message) + '</p>';
+                return;
+            }
+            var boostRes = await sb.from('boost_purchases').select('*')
+                .eq('status', 'pending_payment').order('created_at', { ascending: false });
+            if (boostRes.error) {
+                list.innerHTML = '<p class="text-xs text-red-600">Could not load pending boosts: ' + escapeHtml(boostRes.error.message) + '</p>';
+                return;
+            }
+            var subs = subsRes.data || [];
+            var boosts = boostRes.data || [];
+            if (!subs.length && !boosts.length) {
+                list.innerHTML = '<p class="text-xs text-slate-400">No pending payments</p>';
+                return;
+            }
+            var shopNames = {};
+            if (typeof shops !== 'undefined' && Array.isArray(shops)) {
+                shops.forEach(function (s) { shopNames[s.id] = s.name; });
+            }
+            var listingTitles = {};
+            if (typeof vehicles !== 'undefined' && Array.isArray(vehicles)) {
+                vehicles.forEach(function (v) { listingTitles[v.id] = v.title; });
+            }
+            var badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 bg-amber-100 text-amber-800">Pending Payment</span>';
+            var html = '';
+            if (subs.length) {
+                html += '<p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Plan Subscriptions</p>';
+                html += subs.map(function (s) {
+                    return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
+                        '<div class="flex justify-between items-start gap-3">' +
+                            '<div>' +
+                                '<span class="text-[10px] font-bold text-slate-500 uppercase">' + escapeHtml(shopNames[s.shop_id] || 'Shop') + (s.created_at ? ' • ' + escapeHtml(fmtDate(s.created_at)) : '') + '</span>' +
+                                '<p class="text-xs font-bold text-slate-900 mt-0.5">' + escapeHtml(s.plan_name) + ' plan</p>' +
+                                '<p class="text-[11px] text-slate-500">Amount due <span class="font-bold text-slate-700">' + money(s.price_paid) + '</span> — activates when the bank transfer is confirmed</p>' +
+                            '</div>' + badge +
+                        '</div>' +
+                        '<div class="flex gap-2">' +
+                            '<button onclick="ABP_confirmSubscription(\'' + s.id + '\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Confirm Payment Received</button>' +
+                            '<button onclick="ABP_cancelSubscription(\'' + s.id + '\')" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1.5 rounded-lg">Cancel</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+            if (boosts.length) {
+                html += '<p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Listing Boosts</p>';
+                html += boosts.map(function (bp) {
+                    return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
+                        '<div class="flex justify-between items-start gap-3">' +
+                            '<div>' +
+                                '<span class="text-[10px] font-bold text-slate-500 uppercase">' + escapeHtml(shopNames[bp.shop_id] || 'Shop') + (bp.created_at ? ' • ' + escapeHtml(fmtDate(bp.created_at)) : '') + '</span>' +
+                                '<p class="text-xs font-bold text-slate-900 mt-0.5">' + escapeHtml(listingTitles[bp.listing_id] || 'Listing') + '</p>' +
+                                '<p class="text-[11px] text-slate-500">Boost amount <span class="font-bold text-slate-700">' + money(bp.amount_usd) + '</span> — listing is featured when the bank transfer is confirmed</p>' +
+                            '</div>' + badge +
+                        '</div>' +
+                        '<div class="flex gap-2">' +
+                            '<button onclick="ABP_confirmBoost(\'' + bp.id + '\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Confirm Payment Received</button>' +
+                            '<button onclick="ABP_cancelBoost(\'' + bp.id + '\')" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1.5 rounded-lg">Cancel</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+            list.innerHTML = html;
+        };
+
+        // Status flips only — the DB triggers do revenue booking/featuring.
+        async function setPendingStatus(table, id, status, okMsg) {
+            var sb = client();
+            if (!sb || !isAdmin()) return;
+            var res = await sb.from(table).update({ status: status }).eq('id', id);
+            if (res.error) { showToast('Could not update payment: ' + res.error.message); return; }
+            showToast(okMsg);
+            window.ABP_renderPendingPayments();
+            if (typeof renderAll === 'function') renderAll();
+        }
+
+        window.ABP_confirmSubscription = function (id) {
+            // 'active' is the exact status on_subscription_activated() in
+            // p0-security-fix.sql §2d books revenue for.
+            return setPendingStatus('subscriptions', id, 'active', 'Subscription payment confirmed — plan is now active.');
+        };
+        window.ABP_cancelSubscription = function (id) {
+            // 'cancelled' is allowed by subscriptions_status_check (§2a).
+            return setPendingStatus('subscriptions', id, 'cancelled', 'Pending subscription cancelled.');
+        };
+        window.ABP_confirmBoost = function (id) {
+            // 'paid' is the exact status on_boost_paid() in
+            // p0-security-fix.sql §3d features + books revenue for.
+            return setPendingStatus('boost_purchases', id, 'paid', 'Boost payment confirmed — listing is now featured.');
+        };
+        window.ABP_cancelBoost = function (id) {
+            // 'cancelled' is allowed by boost_purchases_status_check (§3a).
+            return setPendingStatus('boost_purchases', id, 'cancelled', 'Pending boost cancelled.');
+        };
+
+        // Populate the panel whenever the Super Admin view becomes visible
+        // (same pattern as the escrow payments panel in ABP-INSERT-4).
+        var adminView = el('view-admin');
+        if (adminView && window.MutationObserver) {
+            var abpPendingObserver = new MutationObserver(function () {
+                if (!adminView.classList.contains('hidden')) window.ABP_renderPendingPayments();
+            });
+            abpPendingObserver.observe(adminView, { attributes: true, attributeFilter: ['class'] });
+        }
+        window.addEventListener('load', function () {
+            if (adminView && !adminView.classList.contains('hidden')) window.ABP_renderPendingPayments();
+        });
+    })();
+    </script>
+    <!-- ABP-INSERT-6 END -->
 </body>
 </html>
