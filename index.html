@@ -272,6 +272,18 @@
                 </div>
                 <div id="vehicles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
             </div>
+
+            <!-- ABP2-INSERT-1 BEGIN: My Orders — purchases & sales, disputes, reviews (P2) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-box-open text-blue-600 mr-1.5"></i> My Orders</h3>
+                    <span class="text-[11px] text-slate-500">Your escrow purchases and your shops' sales — dispute status and reviews live here</span>
+                </div>
+                <div id="abp2-my-orders" class="p-4 space-y-3">
+                    <p class="text-xs text-slate-400">Sign in to see your orders.</p>
+                </div>
+            </div>
+            <!-- ABP2-INSERT-1 END -->
         </section>
 
         <!-- ============================================================== -->
@@ -380,8 +392,8 @@
                     <details class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
                         <summary class="font-bold cursor-pointer text-slate-800">CSV format — click to view</summary>
                         <p class="mt-2">The first row must be this header:</p>
-                        <p class="mt-1 font-mono text-[11px] break-all bg-white border border-slate-200 rounded-lg p-2">title,category,price,specs,condition,fuel,inspection_score,category_group,service_type,part_name,oem_number,fits_make,fits_model,fits_year</p>
-                        <p class="mt-2">Required per row: <strong>title</strong>, <strong>category</strong> (exactly one of: Cars, Motorcycles &amp; Scooters, Commercial Vehicles, Heavy Machinery, Spare Parts &amp; Accessories, Garage &amp; Services — case-insensitive) and <strong>price</strong> (a number, USD). Everything else is optional: condition defaults to Used, fuel to N/A, inspection_score to 95, and category_group is derived from the category when blank (one of: vehicles, machinery, parts, services, rental, wholesale). Quote any field that contains a comma. Every row is reported below — a failed row is skipped with its reason, never silently dropped.</p>
+                        <p class="mt-1 font-mono text-[11px] break-all bg-white border border-slate-200 rounded-lg p-2">title,category,price,specs,condition,fuel,inspection_score,category_group,service_type,part_name,oem_number,fits_make,fits_model,fits_year,vin</p>
+                        <p class="mt-2">Required per row: <strong>title</strong>, <strong>category</strong> (exactly one of: Cars, Motorcycles &amp; Scooters, Commercial Vehicles, Heavy Machinery, Spare Parts &amp; Accessories, Garage &amp; Services — case-insensitive) and <strong>price</strong> (a number, USD). Everything else is optional: condition defaults to Used, fuel to N/A, inspection_score to 95, category_group is derived from the category when blank (one of: vehicles, machinery, parts, services, rental, wholesale), and <strong>vin</strong> is the optional seller-supplied VIN / chassis number (P2). Quote any field that contains a comma. Every row is reported below — a failed row is skipped with its reason, never silently dropped.</p>
                     </details>
                     <button onclick="ABP1_importCsv()" id="csv-import-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
                         <i class="fa-solid fa-upload mr-1.5"></i> Import Listings
@@ -390,6 +402,45 @@
                 </div>
             </div>
             <!-- ABP1-INSERT-2 END -->
+
+            <!-- ABP2-INSERT-2 BEGIN: shop verification request (P2) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> Shop Verification — Get the Verified Badge</h3>
+                    <span class="text-[11px] text-slate-500">Submit your business details; an AutoBay admin reviews them manually. There is no automatic document check.</span>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div id="abp2-verify-status" class="space-y-2"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Storefront</label>
+                            <select id="abp2-verify-shop" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Legal Business Name</label>
+                            <input type="text" id="abp2-verify-business" placeholder="As on your registration" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Registration Details</label>
+                        <textarea id="abp2-verify-reg" rows="2" placeholder="Registration / licence number, issuing authority, year — as text. An admin checks these details manually." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Details</label>
+                            <input type="text" id="abp2-verify-contact" placeholder="Phone / email the admin can reach you on" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Notes (optional)</label>
+                            <input type="text" id="abp2-verify-notes" placeholder="Anything else the admin should know" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <button onclick="ABP2_submitVerification()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i> Submit Verification Request
+                    </button>
+                </div>
+            </div>
+            <!-- ABP2-INSERT-2 END -->
         </section>
 
         <!-- ============================================================== -->
@@ -509,6 +560,17 @@
                 </div>
             </div>
             <!-- ABP-INSERT-5 END -->
+            <!-- ABP2-INSERT-3 BEGIN: seller verification requests admin panel (rows rendered by ABP2 script) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-id-card-clip text-emerald-600 mr-1.5"></i> Seller Verification Requests — Verified Badge</h3>
+                    <span class="text-[11px] text-slate-500">Approving a request turns on the shop's Verified badge</span>
+                </div>
+                <div id="abp2-admin-verify-list" class="divide-y divide-slate-200 p-4 space-y-3">
+                    <p class="text-xs text-slate-400">Sign in as admin to review verification requests.</p>
+                </div>
+            </div>
+            <!-- ABP2-INSERT-3 END -->
         </section>
 
     </main>
@@ -794,6 +856,14 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Key Specifications</label>
                     <input type="text" id="veh-specs" required placeholder="0 km • V8 Bi-Turbo • Full Warranty" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
                 </div>
+                <!-- ABP2: VIN / chassis number (P2 Vehicle Passport) —
+                     optional, seller-supplied, stored on listings.vin and
+                     labelled "Seller-provided" wherever it is shown; the
+                     passport itself records only platform events. -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">VIN / Chassis Number (optional)</label>
+                    <input type="text" id="veh-vin" placeholder="e.g. JTDBR32E862014578" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
                 <!-- ABP1: part fitment fields — shown for Auto Parts listings;
                      stored in public.listing_parts by the create path (P1) -->
                 <div id="veh-part-fields" class="hidden space-y-3 border-t border-slate-100 pt-3">
@@ -956,12 +1026,16 @@
         ];
 
         // Registered Businesses (Showrooms, Garages, Yards, Parts Shops)
+        // P2: demo shops no longer carry invented ratings (4.7–5.0). A shop
+        // is unrated (rating 0, reviewCount 0) until REAL buyer reviews
+        // exist — live mode computes both from public.reviews (see the
+        // P2 migration); the badge/rating renderers show "No reviews yet".
         let shops = [
-            { id: 'shop-1', name: 'Al-Futtaim & Apex Motors', type: 'Car Showroom', location: 'Dubai, UAE', regId: 'GOV-DXB-881', rating: 4.9, status: 'Approved' },
-            { id: 'shop-2', name: 'MotoGP & Rickshaw Hub', type: 'Bike & Rickshaw Dealer', location: 'Karachi, Pakistan', regId: 'GOV-KHI-402', rating: 4.8, status: 'Approved' },
-            { id: 'shop-3', name: 'Caterpillar & Volvo Heavy Yard', type: 'Commercial & Heavy Machinery', location: 'Houston, USA', regId: 'GOV-TX-991', rating: 5.0, status: 'Approved' },
-            { id: 'shop-4', name: 'Bosch Auto Garage & Parts', type: 'Workshop & Garage', location: 'Berlin, Germany', regId: 'GOV-DE-310', rating: 4.8, status: 'Approved' },
-            { id: 'shop-5', name: 'Metro Car Wash & Denting', type: 'Workshop & Garage', location: 'Lahore, Pakistan', regId: 'GOV-LHR-712', rating: 4.7, status: 'Pending' }
+            { id: 'shop-1', name: 'Al-Futtaim & Apex Motors', type: 'Car Showroom', location: 'Dubai, UAE', regId: 'GOV-DXB-881', rating: 0, reviewCount: 0, verified: false, status: 'Approved' },
+            { id: 'shop-2', name: 'MotoGP & Rickshaw Hub', type: 'Bike & Rickshaw Dealer', location: 'Karachi, Pakistan', regId: 'GOV-KHI-402', rating: 0, reviewCount: 0, verified: false, status: 'Approved' },
+            { id: 'shop-3', name: 'Caterpillar & Volvo Heavy Yard', type: 'Commercial & Heavy Machinery', location: 'Houston, USA', regId: 'GOV-TX-991', rating: 0, reviewCount: 0, verified: false, status: 'Approved' },
+            { id: 'shop-4', name: 'Bosch Auto Garage & Parts', type: 'Workshop & Garage', location: 'Berlin, Germany', regId: 'GOV-DE-310', rating: 0, reviewCount: 0, verified: false, status: 'Approved' },
+            { id: 'shop-5', name: 'Metro Car Wash & Denting', type: 'Workshop & Garage', location: 'Lahore, Pakistan', regId: 'GOV-LHR-712', rating: 0, reviewCount: 0, verified: false, status: 'Pending' }
         ];
 
         // Staff Accounts for Seller Dashboard
@@ -1024,7 +1098,7 @@
                 category: 'Garage & Services', condition: 'New', fuel: 'N/A', price: 350,
                 specs: 'Certified Workshop • 3-Year Ceramic Guarantee', inspection: 98, featured: false,
                 icon: 'fa-wrench', color: 'bg-purple-100 text-purple-600', sold: false,
-                history: 'ISO Certified Auto Garage • 4.9★ Customer Rating'
+                history: 'ISO Certified Auto Garage'
             }
         ];
 
@@ -1122,7 +1196,10 @@
             }
 
             grid.innerHTML = list.map(v => {
-                const shop = shops.find(s => s.id === v.shopId) || { name: 'Verified Showroom', location: 'Global', rating: 4.8 };
+                // P2: fallback shop carries NO invented rating and is NOT
+                // labelled "Verified" — verification comes only from an
+                // approved verification_requests row (shops.verified).
+                const shop = shops.find(s => s.id === v.shopId) || { name: 'Showroom', location: 'Global', rating: 0, reviewCount: 0, verified: false };
                 const isCompared = compareList.includes(v.id);
 
                 return `
@@ -1138,8 +1215,8 @@
                         </div>
                         <div class="p-4">
                             <div class="flex justify-between items-center text-xs mb-1">
-                                <span class="text-blue-600 font-bold truncate"><i class="fa-solid fa-circle-check mr-1"></i>${escapeHtml(shop.name)}</span>
-                                <span class="text-amber-500 font-bold shrink-0">★ ${escapeHtml(shop.rating)}</span>
+                                <span class="text-blue-600 font-bold truncate">${shop.verified ? '<i class="fa-solid fa-circle-check mr-1" title="Verified seller — identity checked by AutoBay admin"></i>' : ''}${escapeHtml(shop.name)}</span>
+                                ${window.ABP2_ratingHtml ? window.ABP2_ratingHtml(shop) : ''}
                             </div>
                             <h4 onclick="openDetailModal('${v.id}')" class="font-bold text-slate-900 text-base leading-snug mb-1 cursor-pointer hover:text-blue-600">${escapeHtml(v.title)}</h4>
                             <p class="text-xs text-slate-500 mb-2">${escapeHtml(v.specs)}</p>
@@ -1187,9 +1264,10 @@
                         ${escapeHtml(s.name.substring(0, 2).toUpperCase())}
                     </div>
                     <div class="overflow-hidden">
-                        <h4 class="font-bold text-slate-800 text-xs truncate">${escapeHtml(s.name)}</h4>
+                        <h4 class="font-bold text-slate-800 text-xs truncate">${escapeHtml(s.name)}${s.verified ? ' <span class="ml-1 bg-emerald-100 text-emerald-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full align-middle"><i class="fa-solid fa-circle-check mr-0.5"></i>VERIFIED</span>' : ''}</h4>
                         <p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.type)}</p>
                         <p class="text-[10px] text-emerald-600 font-semibold mt-0.5"><i class="fa-solid fa-shield-check"></i> ${escapeHtml(s.regId)} • ${escapeHtml(s.location)}</p>
+                        <p class="text-[10px] mt-0.5">${window.ABP2_ratingHtml ? window.ABP2_ratingHtml(s) : ''}</p>
                     </div>
                 </div>
             `).join('');
@@ -1358,7 +1436,9 @@
             selectedVehicleForCheckout = v;
             const shop = shops.find(s => s.id === v.shopId);
             document.getElementById('checkout-title').innerText = v.title;
-            document.getElementById('checkout-shop').innerText = `Verified Seller: ${shop ? shop.name : 'Dealer'}`;
+            // P2: the "Verified Seller" label is earned (shops.verified),
+            // not printed for every shop.
+            document.getElementById('checkout-shop').innerText = `${shop && shop.verified ? 'Verified Seller' : 'Seller'}: ${shop ? shop.name : 'Dealer'}`;
             document.getElementById('checkout-price').innerText = `$${v.price.toLocaleString()}`;
             document.getElementById('checkout-fee-pct').innerText = `${commissionRate}%`;
             document.getElementById('checkout-total').innerText = `$${v.price.toLocaleString()}`;
@@ -1421,7 +1501,12 @@
             shops.unshift({
                 id: 'shop-' + Date.now(),
                 name, type, location, regId,
-                rating: 5.0,
+                // P2: a new shop is UNRATED and UNVERIFIED — ratings come
+                // only from real completed-order reviews, the badge only
+                // from an approved verification request.
+                rating: 0,
+                reviewCount: 0,
+                verified: false,
                 status: 'Pending' // Goes to Super Admin Verification Queue
             });
 
@@ -1458,6 +1543,8 @@
                 color: 'bg-blue-100 text-blue-600',
                 sold: false,
                 history: 'Dealer Verified • Inspection Report Attached',
+                // P2: seller-supplied VIN / chassis number (optional)
+                vin: (document.getElementById('veh-vin') || {}).value || '',
                 // P1: unified taxonomy + part/service fields (guarded reads —
                 // the form fields come from the P1 markup; absent = unset)
                 categoryGroup: (document.getElementById('veh-group') || {}).value || undefined,
@@ -1758,7 +1845,11 @@
         function mapShop(r) {
             return { id: r.id, ownerId: r.owner_id, name: r.name, type: r.type,
                      location: r.location, regId: r.reg_id, rating: num(r.rating),
-                     status: r.status };
+                     status: r.status,
+                     // P2 (additive): real review aggregate + verification
+                     // state, straight from the shops row (maintained by
+                     // the P2 migration's triggers).
+                     reviewCount: num(r.review_count), verified: !!r.verified };
         }
         function mapListing(r) {
             return { id: r.id, shopId: r.shop_id, title: r.title, category: r.category,
@@ -1768,17 +1859,31 @@
                      sold: !!r.sold, history: r.history || '',
                      // P1: taxonomy group + service type (additive columns)
                      categoryGroup: r.category_group || null,
-                     serviceType: r.service_type || '' };
+                     serviceType: r.service_type || '',
+                     // P2 (additive): seller-supplied VIN / chassis number
+                     vin: r.vin || '' };
         }
         function mapOrder(r) {
             return { orderId: r.order_code, title: r.title_snapshot, method: r.payment_method,
                      price: num(r.price_usd), commission: num(r.commission_amount),
-                     payout: num(r.seller_payout) };
+                     payout: num(r.seller_payout),
+                     // P2 (additive): the fields the Trust & Transactions
+                     // UI needs — uuid, lifecycle status, parties, dates.
+                     dbId: r.id, status: r.status, buyerId: r.buyer_id,
+                     shopId: r.shop_id, listingId: r.listing_id,
+                     createdAt: r.created_at,
+                     paymentVerifiedAt: r.payment_verified_at,
+                     payoutReleasedAt: r.payout_released_at };
         }
         function mapDispute(r) {
             // id stays the human code ('DSP-104') for display/onclick; dbId is the uuid.
             return { id: r.dispute_code, dbId: r.id, order: r.order_code,
-                     issue: r.issue, status: r.status };
+                     issue: r.issue, status: r.status,
+                     // P2 (additive): linkage + resolution details so the
+                     // parties can see the real state on their order.
+                     orderId: r.order_id, openedBy: r.opened_by,
+                     resolutionNote: r.resolution_note || '',
+                     resolvedAt: r.resolved_at, createdAt: r.created_at };
         }
         function mergeById(cache, rows) {
             rows.forEach(function (row) {
@@ -2062,10 +2167,13 @@
             var fitsMake = (document.getElementById('veh-part-make') || {}).value || '';
             var fitsModel = (document.getElementById('veh-part-model') || {}).value || '';
             var fitsYear = (document.getElementById('veh-part-year') || {}).value || '';
+            // P2: optional VIN / chassis number (seller-supplied).
+            var vinVal = (document.getElementById('veh-vin') || {}).value || '';
             var res = await sb.from('listings').insert({
                 shop_id: document.getElementById('veh-shop').value,
                 title: document.getElementById('veh-title').value,
                 category: cat,
+                vin: vinVal.trim() ? vinVal.trim() : null,
                 category_group: (groupEl && groupEl.value) || (window.ABP1_groupForCategory ? window.ABP1_groupForCategory(cat) : 'vehicles'),
                 service_type: (svcEl && svcEl.value) ? svcEl.value : null,
                 condition: document.getElementById('veh-condition').value,
@@ -3741,7 +3849,8 @@
                     score: col('inspection_score'), group: col('category_group'),
                     service: col('service_type'), partName: col('part_name'),
                     oem: col('oem_number'), make: col('fits_make'),
-                    model: col('fits_model'), year: col('fits_year')
+                    model: col('fits_model'), year: col('fits_year'),
+                    vin: col('vin')
                 };
                 if (ci.title < 0 || ci.category < 0 || ci.price < 0) {
                     errLine('Header must include at least: title, category, price.');
@@ -3813,6 +3922,7 @@
                             var ins = await sb.from('listings').insert({
                                 shop_id: shopId, title: title, category: cat,
                                 category_group: group, service_type: svc || null,
+                                vin: get(row, ci.vin) || null,
                                 condition: condition, fuel: fuel, price_usd: price,
                                 inspection_score: score, specs: get(row, ci.specs),
                                 featured: false, icon: iconMap[cat] || 'fa-car',
@@ -3834,6 +3944,7 @@
                                 title: title, category: cat, categoryGroup: group,
                                 serviceType: svc, condition: condition, fuel: fuel,
                                 price: price, inspection: score, specs: get(row, ci.specs),
+                                vin: get(row, ci.vin),
                                 featured: false, icon: iconMap[cat] || 'fa-car',
                                 color: 'bg-blue-100 text-blue-600', sold: false,
                                 history: 'Dealer Verified • Inspection Report Attached',
@@ -3899,5 +4010,768 @@
     })();
     </script>
     <!-- ABP1-INSERT-5 END -->
+
+    <!-- ABP2-INSERT-4 BEGIN =================================================
+         ADDITION — P2 TRUST & TRANSACTIONS: real ratings, Verified badge,
+         Vehicle Passport (platform-recorded events only), price insight
+         from real listings, and seller reviews in the detail view
+         (audit rows: "Reviews & ratings §6/§19", "Universal Vehicle
+         Passport §10", "Vehicle Price Intelligence §12" — P2)
+         -------------------------------------------------------------------
+         • window.ABP2_ratingHtml(shop) is called by the ORIGINAL grid
+           and shops-strip renderers (P2 integration edits there): it
+           prints the shop's REAL aggregate (shops.rating /
+           shops.review_count, maintained by the P2 migration from
+           public.reviews) or "No reviews yet". Nothing else in the app
+           prints a rating anymore — the demo 4.7–5.0 values are gone.
+         • The Verified badge renders only when shops.verified is true,
+           which the DB sets only from an APPROVED verification_requests
+           row (admin decision — see ABP2-INSERT-5).
+         • Detail augmentation wraps openDetailModal AFTER ABP1's
+           wrapper and appends: the shop trust line, the VIN (labelled
+           seller-provided), a price comparison computed from OTHER real
+           listings in the same category (hidden when fewer than 3
+           comparables exist — no invented market data), the Vehicle
+           Passport timeline (rows of public.vehicle_passport, written
+           only by DB triggers from events AutoBay itself performed),
+           and the shop's real buyer reviews.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() {
+            var b = backend();
+            return (b && b.enabled && b.client) ? b.client : null;
+        }
+        function money(v) { return '$' + (Number(v) || 0).toLocaleString(); }
+        function fmtDate(v) {
+            var d = v ? new Date(v) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function stars(rating) {
+            var n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+            var out = '';
+            for (var i = 0; i < 5; i++) out += (i < n) ? '★' : '☆';
+            return out;
+        }
+
+        /* The ONLY rating renderer left in the app. Real aggregate or
+           an honest "No reviews yet" — never a default number. */
+        window.ABP2_ratingHtml = function (shop) {
+            if (shop && Number(shop.reviewCount) > 0) {
+                return '<span class="text-amber-500 font-bold shrink-0" title="Average of ' +
+                    Number(shop.reviewCount) + ' buyer review(s) from completed orders">★ ' +
+                    escapeHtml(Number(shop.rating).toFixed(1)) +
+                    ' <span class="text-slate-400 font-semibold">(' + Number(shop.reviewCount) + ')</span></span>';
+            }
+            return '<span class="text-slate-400 font-semibold shrink-0">No reviews yet</span>';
+        };
+        window.ABP2_stars = stars;
+
+        /* ---------------- detail view augmentation ---------------- */
+        var PREV_detail = window.openDetailModal;
+        if (typeof PREV_detail === 'function') {
+            window.openDetailModal = async function (id) {
+                var r = PREV_detail.apply(this, arguments);
+                if (r && typeof r.then === 'function') await r;
+                await augmentDetail(id);
+            };
+        }
+
+        async function augmentDetail(id) {
+            var body = el('detail-modal-body');
+            if (!body) return;
+            var v = (typeof vehicles !== 'undefined')
+                ? vehicles.find(function (x) { return x.id === id; }) : null;
+            if (!v) return;
+            var shop = (typeof shops !== 'undefined')
+                ? shops.find(function (s) { return s.id === v.shopId; }) : null;
+
+            var html = '';
+
+            /* --- shop trust line: badge + real rating summary --- */
+            if (shop) {
+                html += '<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-1">' +
+                    '<p class="font-bold text-slate-900 text-sm">' + escapeHtml(shop.name) +
+                    (shop.verified
+                        ? ' <span class="ml-1 bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full align-middle"><i class="fa-solid fa-circle-check mr-0.5"></i>VERIFIED SELLER</span>'
+                        : '') + '</p>' +
+                    '<p>' + (window.ABP2_ratingHtml ? window.ABP2_ratingHtml(shop) : '') +
+                    (Number(shop.reviewCount) > 0
+                        ? ' <span class="text-slate-400">— from completed orders only</span>'
+                        : '') + '</p>' +
+                    (shop.verified
+                        ? '<p class="text-slate-500">Identity &amp; business details reviewed by an AutoBay admin.</p>'
+                        : '<p class="text-slate-500">This seller has not completed AutoBay verification.</p>') +
+                    '</div>';
+            }
+
+            /* --- VIN: seller-supplied, labelled as such --- */
+            if (v.vin) {
+                html += '<p class="text-[11px] text-slate-500"><i class="fa-solid fa-barcode mr-1"></i> VIN / Chassis (seller-provided): <span class="font-mono font-bold text-slate-700">' +
+                    escapeHtml(v.vin) + '</span></p>';
+            }
+
+            var sb = client();
+            if (sb) {
+                /* --- price insight: real comparables only, >= 3 --- */
+                try {
+                    var cres = await sb.from('listings').select('price_usd')
+                        .eq('category', v.category).neq('id', v.id);
+                    if (!cres.error && cres.data && cres.data.length >= 3) {
+                        var sum = 0;
+                        cres.data.forEach(function (r) { sum += Number(r.price_usd) || 0; });
+                        var avg = sum / cres.data.length;
+                        var diff = (Number(v.price) || 0) - avg;
+                        var pct = avg > 0 ? Math.abs(diff) / avg * 100 : 0;
+                        var word = Math.abs(diff) < avg * 0.01 ? 'about the same as'
+                            : (diff < 0 ? 'below' : 'above');
+                        html += '<div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900">' +
+                            '<p class="font-bold uppercase text-[11px]"><i class="fa-solid fa-chart-line mr-1"></i> Price Insight — Real Listings Only</p>' +
+                            '<p class="mt-1">This listing is priced <strong>' + money(Math.abs(diff)) +
+                            ' (' + pct.toFixed(0) + '%) ' + word + '</strong> the average of the other ' +
+                            cres.data.length + ' ' + escapeHtml(v.category) + ' listings on AutoBay (average ' +
+                            money(Math.round(avg)) + '). Computed live from current AutoBay listings only — no external market data.</p></div>';
+                    }
+                } catch (e) { /* no comparables — the block simply does not render */ }
+
+                /* --- Vehicle Passport: platform-recorded events only --- */
+                try {
+                    var pres = await sb.from('vehicle_passport').select('*')
+                        .eq('listing_id', id).order('created_at', { ascending: true });
+                    if (!pres.error && pres.data && pres.data.length) {
+                        var labels = {
+                            listing_created: 'Listed on AutoBay',
+                            price_changed: 'Asking price changed',
+                            sold: 'Sold via escrow order',
+                            order_completed: 'Order completed'
+                        };
+                        html += '<div class="bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-700">' +
+                            '<p class="font-bold uppercase text-[11px] text-slate-900"><i class="fa-solid fa-passport mr-1"></i> Vehicle Passport</p>' +
+                            '<p class="text-slate-400 mt-0.5">Only events AutoBay itself recorded are shown. No external history, accident or service data is claimed.</p>' +
+                            '<div class="mt-2 space-y-2">' +
+                            pres.data.map(function (ev) {
+                                return '<div class="flex gap-2.5">' +
+                                    '<span class="mt-0.5 w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>' +
+                                    '<div><p class="font-bold text-slate-800">' +
+                                        escapeHtml(labels[ev.event_type] || ev.event_type) +
+                                        (ev.price_usd !== null && ev.price_usd !== undefined
+                                            ? ' — <span class="text-slate-500">' + money(ev.price_usd) + '</span>' : '') +
+                                    '</p>' +
+                                    (ev.detail ? '<p class="text-slate-500">' + escapeHtml(ev.detail) + '</p>' : '') +
+                                    '<p class="text-[10px] text-slate-400">' + escapeHtml(fmtDate(ev.created_at)) + '</p></div>' +
+                                '</div>';
+                            }).join('') +
+                            '</div></div>';
+                    }
+                } catch (e) { /* passport unavailable — nothing rendered */ }
+
+                /* --- the shop's real buyer reviews --- */
+                if (shop) {
+                    try {
+                        var rres = await sb.from('reviews').select('*')
+                            .eq('shop_id', shop.id)
+                            .order('created_at', { ascending: false }).limit(10);
+                        if (!rres.error && rres.data) {
+                            html += '<div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 text-xs text-slate-700">' +
+                                '<p class="font-bold uppercase text-[11px] text-slate-900"><i class="fa-solid fa-star mr-1 text-amber-500"></i> Buyer Reviews — ' + escapeHtml(shop.name) + '</p>';
+                            if (!rres.data.length) {
+                                html += '<p class="text-slate-500 mt-1">No reviews yet. Only buyers whose orders completed can leave a review.</p>';
+                            } else {
+                                html += '<div class="mt-2 space-y-2.5">' + rres.data.map(function (r) {
+                                    return '<div class="border-b border-amber-100 pb-2 last:border-0 last:pb-0">' +
+                                        '<p class="text-amber-500 font-bold">' + stars(r.rating) +
+                                        ' <span class="text-slate-400 font-semibold ml-1">Completed-order buyer • ' +
+                                        escapeHtml(fmtDate(r.created_at)) + '</span></p>' +
+                                        (r.body ? '<p class="text-slate-700 mt-0.5">' + escapeHtml(r.body) + '</p>' : '') +
+                                    '</div>';
+                                }).join('') + '</div>';
+                            }
+                            html += '</div>';
+                        }
+                    } catch (e) { /* reviews unavailable — nothing rendered */ }
+                }
+            }
+
+            if (!html) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'space-y-3';
+            wrap.innerHTML = html;
+            body.appendChild(wrap);
+        }
+    })();
+    </script>
+    <!-- ABP2-INSERT-4 END -->
+
+    <!-- ABP2-INSERT-5 BEGIN =================================================
+         ADDITION — P2 TRUST & TRANSACTIONS: My Orders (buyer purchases +
+         shop sales), dispute opening + party visibility, admin dispute
+         resolution WITH a note, the escrow payout-release guard, and the
+         seller verification workflow (submit + admin approve/reject)
+         (audit rows: "Trust, Verification & Anti-Fraud §19", "Order
+         management §6", "Payments & Escrow §21" — P2)
+         -------------------------------------------------------------------
+         • My Orders reads public.orders through the caller's own RLS
+           (buyers see their purchases, shop members their shops' sales,
+           admins everything) and matches public.disputes rows to orders
+           by order_id — both parties see the REAL dispute status and
+           the admin's resolution note on the order itself.
+         • A buyer opens a dispute by inserting into public.disputes
+           (existing table + RLS from schema.sql). Opening a dispute
+           does NOT change the order's status and does NOT move or
+           freeze money by itself — what it does is flag the order here
+           and in the admin panels, and BLOCK the admin "Release Payout"
+           button (UI guard below) while the dispute is Open.
+         • "Confirm Receipt" flips the buyer's own order
+           'released_to_seller' → 'completed'. RLS lets a buyer update
+           only their own orders, and the P2 migration's
+           guard_order_update() trigger rejects every other buyer-side
+           change — money fields included. Completed is what unlocks
+           the review form (the DB enforces completed-only reviews in
+           prepare_review(), not this UI).
+         • Admin dispute resolution is upgraded here (wrapping the data
+           layer's resolveDispute): the admin can type a resolution
+           note (injected into the existing Dispute Resolution Center
+           rows) which is stored in disputes.resolution_note and shown
+           to both parties. The old toast claim "escrow funds settled"
+           is NOT repeated — resolving a dispute moves no money in this
+           system, and the copy says so.
+         • Verification: sellers submit verification_requests rows
+           (plain-text business details — no document upload, no
+           automated check is claimed); admins approve/reject in the
+           ABP2-INSERT-3 panel; the DB trigger syncs shops.verified,
+           which is what every badge renders from.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() {
+            var b = backend();
+            return (b && b.enabled && b.client) ? b.client : null;
+        }
+        function user() { var b = backend(); return (b && b.user) ? b.user : null; }
+        function isAdmin() {
+            var b = backend();
+            return !!(b && b.user && b.profile && b.profile.role === 'admin');
+        }
+        function money(v) { return '$' + (Number(v) || 0).toLocaleString(); }
+        function fmtDate(v) {
+            var d = v ? new Date(v) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function shopName(id) {
+            if (typeof shops !== 'undefined' && Array.isArray(shops)) {
+                var s = shops.find(function (x) { return x.id === id; });
+                if (s) return s.name;
+            }
+            return 'Shop';
+        }
+        function myShopIds() {
+            var u = user();
+            if (!u || typeof shops === 'undefined' || !Array.isArray(shops)) return [];
+            return shops.filter(function (s) { return s.ownerId === u.id; })
+                        .map(function (s) { return s.id; });
+        }
+        function orderStateLabel(o) {
+            if (o.status === 'released_to_seller') return { label: 'Payout Released', cls: 'bg-emerald-100 text-emerald-800' };
+            if (o.status === 'completed') return { label: 'Completed', cls: 'bg-emerald-100 text-emerald-800' };
+            if (o.status === 'refunded') return { label: 'Refunded', cls: 'bg-slate-200 text-slate-600' };
+            if (o.status === 'disputed') return { label: 'Disputed', cls: 'bg-red-100 text-red-700' };
+            if (o.payment_verified_at) return { label: 'Payment Received — In Escrow', cls: 'bg-blue-100 text-blue-800' };
+            return { label: 'Awaiting Payment', cls: 'bg-amber-100 text-amber-800' };
+        }
+
+        /* ============================ MY ORDERS ============================ */
+        var P2 = { orders: [], disputes: [], myReviewByOrder: {} };
+
+        async function loadMyOrdersData() {
+            var sb = client(); var u = user();
+            if (!sb || !u) return false;
+            var ores = await sb.from('orders').select('*').order('created_at', { ascending: false });
+            if (ores.error) return false;
+            P2.orders = ores.data || [];
+            var dres = await sb.from('disputes').select('*').order('created_at', { ascending: false });
+            P2.disputes = (!dres.error && dres.data) ? dres.data : [];
+            var rres = await sb.from('reviews').select('*').eq('buyer_id', u.id);
+            P2.myReviewByOrder = {};
+            if (!rres.error && rres.data) {
+                rres.data.forEach(function (r) { P2.myReviewByOrder[r.order_id] = r; });
+            }
+            return true;
+        }
+
+        function disputesFor(orderId) {
+            return P2.disputes.filter(function (d) { return d.order_id === orderId; });
+        }
+
+        function disputeHtml(o) {
+            var ds = disputesFor(o.id);
+            if (!ds.length) return '';
+            return ds.map(function (d) {
+                if (d.status === 'Open') {
+                    return '<p class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">' +
+                        '<i class="fa-solid fa-gavel mr-1"></i> Dispute ' + escapeHtml(d.dispute_code) + ' is OPEN — an admin is reviewing it.' +
+                        '<span class="block font-normal text-red-600 mt-0.5">' + escapeHtml(d.issue) + '</span></p>';
+                }
+                return '<p class="text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">' +
+                    '<i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Dispute ' + escapeHtml(d.dispute_code) + ' resolved' +
+                    (d.resolved_at ? ' on ' + escapeHtml(fmtDate(d.resolved_at)) : '') + '.' +
+                    (d.resolution_note ? '<span class="block font-normal mt-0.5">Admin note: ' + escapeHtml(d.resolution_note) + '</span>' : '') +
+                    '</p>';
+            }).join('');
+        }
+
+        function orderCard(o, isPurchase) {
+            var st = orderStateLabel(o);
+            var u = user();
+            var mine = isPurchase && u && o.buyer_id === u.id;
+            var openDispute = disputesFor(o.id).some(function (d) { return d.status === 'Open'; });
+            var html =
+                '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
+                    '<div class="flex justify-between items-start gap-3">' +
+                        '<div>' +
+                            '<span class="text-[10px] font-bold text-slate-500 uppercase">' + escapeHtml(o.order_code) + ' • ' +
+                                escapeHtml(isPurchase ? shopName(o.shop_id) : 'Sale') +
+                                (o.created_at ? ' • ' + escapeHtml(fmtDate(o.created_at)) : '') + '</span>' +
+                            '<p class="text-xs font-bold text-slate-900 mt-0.5">' + escapeHtml(o.title_snapshot) + '</p>' +
+                            '<p class="text-[11px] text-slate-500">' + escapeHtml(o.payment_method) + ' • Price <span class="font-bold text-slate-700">' + money(o.price_usd) + '</span></p>' +
+                        '</div>' +
+                        '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ' + st.cls + '">' + st.label + '</span>' +
+                    '</div>' +
+                    disputeHtml(o);
+
+            if (mine && o.status === 'released_to_seller') {
+                html += '<button onclick="ABP2_completeOrder(\'' + o.id + '\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">' +
+                    '<i class="fa-solid fa-circle-check mr-1"></i> Confirm Receipt — Complete Order</button>' +
+                    '<p class="text-[11px] text-slate-400">Complete the order once you have received the vehicle/item. This unlocks your review.</p>';
+            }
+
+            if (mine && o.status === 'completed') {
+                var rev = P2.myReviewByOrder[o.id];
+                if (rev) {
+                    html += '<p class="text-[11px] font-semibold text-amber-600"><i class="fa-solid fa-star mr-1"></i> You reviewed this order: ' +
+                        (window.ABP2_stars ? window.ABP2_stars(rev.rating) : rev.rating + '/5') +
+                        (rev.body ? ' — <span class="text-slate-600 font-normal">' + escapeHtml(rev.body) + '</span>' : '') + '</p>';
+                } else {
+                    html += '<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">' +
+                        '<p class="text-[11px] font-bold text-slate-700 uppercase">Review ' + escapeHtml(shopName(o.shop_id)) + '</p>' +
+                        '<div class="flex flex-wrap items-center gap-2">' +
+                            '<select id="abp2-review-rating-' + o.id + '" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs">' +
+                                '<option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option>' +
+                                '<option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option>' +
+                                '<option value="1">★☆☆☆☆ (1)</option>' +
+                            '</select>' +
+                            '<input type="text" id="abp2-review-body-' + o.id + '" placeholder="How was the vehicle and the seller? (optional)" class="flex-1 min-w-[180px] px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs">' +
+                            '<button onclick="ABP2_submitReview(\'' + o.id + '\')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg">Submit Review</button>' +
+                        '</div></div>';
+                }
+            }
+
+            if (mine && !openDispute && (o.status === 'escrow_held' || o.status === 'released_to_seller')) {
+                html += '<div>' +
+                    '<button onclick="ABP2_toggleDisputeForm(\'' + o.id + '\')" class="bg-white border border-red-300 text-red-700 hover:bg-red-50 text-xs font-bold px-3 py-1.5 rounded-lg">' +
+                        '<i class="fa-solid fa-gavel mr-1"></i> Open a Dispute</button>' +
+                    '<div id="abp2-dispute-form-' + o.id + '" class="hidden mt-2 space-y-2">' +
+                        '<textarea id="abp2-dispute-issue-' + o.id + '" rows="2" placeholder="Describe the problem with this order…" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs"></textarea>' +
+                        '<button onclick="ABP2_submitDispute(\'' + o.id + '\')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Submit Dispute</button>' +
+                        '<p class="text-[11px] text-slate-400">A dispute flags this order for the admin team and blocks the seller payout release while it is open. It does not move money by itself.</p>' +
+                    '</div></div>';
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        window.ABP2_renderMyOrders = async function () {
+            var box = el('abp2-my-orders');
+            if (!box) return;
+            var sb = client(); var u = user();
+            if (!sb) {
+                box.innerHTML = '<p class="text-xs text-slate-400">Orders are recorded when the live backend is connected.</p>';
+                return;
+            }
+            if (!u) {
+                box.innerHTML = '<p class="text-xs text-slate-400">Sign in to see your orders.</p>';
+                return;
+            }
+            var ok = await loadMyOrdersData();
+            if (!ok) {
+                box.innerHTML = '<p class="text-xs text-red-600">Could not load your orders. Please try again.</p>';
+                return;
+            }
+            var mine = myShopIds();
+            var purchases = P2.orders.filter(function (o) { return o.buyer_id === u.id; });
+            var sales = P2.orders.filter(function (o) {
+                return o.buyer_id !== u.id && mine.indexOf(o.shop_id) >= 0;
+            });
+            if (!purchases.length && !sales.length) {
+                box.innerHTML = '<p class="text-xs text-slate-400">No orders yet. When you buy through escrow — or sell through one of your shops — the orders appear here with their real status.</p>';
+                return;
+            }
+            var html = '';
+            if (purchases.length) {
+                html += '<p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">My Purchases</p>' +
+                    purchases.map(function (o) { return orderCard(o, true); }).join('');
+            }
+            if (sales.length) {
+                html += '<p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide pt-2">My Shops' + "'" + ' Sales</p>' +
+                    sales.map(function (o) { return orderCard(o, false); }).join('');
+            }
+            box.innerHTML = html;
+        };
+
+        window.ABP2_completeOrder = async function (orderId) {
+            var sb = client(); var u = user();
+            if (!sb || !u) return;
+            var res = await sb.from('orders')
+                .update({ status: 'completed' })
+                .eq('id', orderId).eq('buyer_id', u.id).eq('status', 'released_to_seller');
+            if (res.error) { showToast('Could not complete order: ' + res.error.message); return; }
+            showToast('Order completed — thank you. You can now leave a review.');
+            window.ABP2_renderMyOrders();
+            if (typeof renderAll === 'function') renderAll();
+        };
+
+        window.ABP2_toggleDisputeForm = function (orderId) {
+            var f = el('abp2-dispute-form-' + orderId);
+            if (f) f.classList.toggle('hidden');
+        };
+
+        window.ABP2_submitDispute = async function (orderId) {
+            var sb = client(); var u = user();
+            if (!sb || !u) return;
+            var ta = el('abp2-dispute-issue-' + orderId);
+            var issue = ta ? ta.value.trim() : '';
+            if (!issue) { showToast('Please describe the problem first.'); return; }
+            var o = P2.orders.find(function (x) { return x.id === orderId; });
+            if (!o) { showToast('Order not found.'); return; }
+            var res = await sb.from('disputes').insert({
+                order_id: o.id, order_code: o.order_code, opened_by: u.id, issue: issue
+            });
+            if (res.error) { showToast('Could not open dispute: ' + res.error.message); return; }
+            showToast('Dispute opened on ' + o.order_code + '. The admin team can see it now, and the payout release for this order is blocked while it is open.');
+            window.ABP2_renderMyOrders();
+        };
+
+        window.ABP2_submitReview = async function (orderId) {
+            var sb = client(); var u = user();
+            if (!sb || !u) return;
+            var sel = el('abp2-review-rating-' + orderId);
+            var bodyEl = el('abp2-review-body-' + orderId);
+            var rating = sel ? parseInt(sel.value, 10) : 0;
+            if (!(rating >= 1 && rating <= 5)) { showToast('Please pick a star rating.'); return; }
+            var res = await sb.from('reviews').insert({
+                order_id: orderId, buyer_id: u.id,
+                rating: rating, body: bodyEl ? bodyEl.value.trim() : ''
+            });
+            if (res.error) { showToast('Could not save review: ' + res.error.message); return; }
+            showToast('Review saved — it now counts toward the seller' + "'" + 's real rating.');
+            // Refresh that shop's aggregate in the shared shops array so
+            // cards/strip re-render with the new real numbers.
+            var o = P2.orders.find(function (x) { return x.id === orderId; });
+            if (o) {
+                var sres = await sb.from('shops').select('rating, review_count, verified').eq('id', o.shop_id).single();
+                if (!sres.error && sres.data && typeof shops !== 'undefined') {
+                    var s = shops.find(function (x) { return x.id === o.shop_id; });
+                    if (s) {
+                        s.rating = Number(sres.data.rating) || 0;
+                        s.reviewCount = Number(sres.data.review_count) || 0;
+                        s.verified = !!sres.data.verified;
+                    }
+                }
+            }
+            window.ABP2_renderMyOrders();
+            if (typeof renderAll === 'function') renderAll();
+        };
+
+        /* ============ ADMIN: dispute resolution note + resolve ============ */
+        // Inject a note input into each Open dispute row of the existing
+        // Dispute Resolution Center after every admin render.
+        var PREV_renderAdmin = window.renderAdminDashboard;
+        if (typeof PREV_renderAdmin === 'function') {
+            window.renderAdminDashboard = function () {
+                var r = PREV_renderAdmin.apply(this, arguments);
+                var list = el('admin-disputes-list');
+                if (list) {
+                    list.querySelectorAll('button[onclick^="resolveDispute"]').forEach(function (btn) {
+                        var m = /resolveDispute\('([^']+)'\)/.exec(btn.getAttribute('onclick') || '');
+                        if (!m) return;
+                        var code = m[1];
+                        if (el('abp2-note-' + code)) return;
+                        var input = document.createElement('input');
+                        input.type = 'text';
+                        input.id = 'abp2-note-' + code;
+                        input.placeholder = 'Resolution note (shown to buyer & seller)';
+                        input.className = 'flex-1 min-w-[160px] px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white';
+                        btn.parentNode.insertBefore(input, btn);
+                    });
+                }
+                return r;
+            };
+        }
+
+        var PREV_resolveDispute = window.resolveDispute;
+        if (typeof PREV_resolveDispute === 'function') {
+            window.resolveDispute = async function (dispId) {
+                var sb = client();
+                var d = (typeof disputes !== 'undefined' && Array.isArray(disputes))
+                    ? disputes.find(function (item) { return item.id === dispId; }) : null;
+                if (!sb || !isAdmin() || !d || !d.dbId) {
+                    return PREV_resolveDispute.apply(this, arguments);
+                }
+                var noteEl = el('abp2-note-' + dispId);
+                var note = noteEl ? noteEl.value.trim() : (d.resolutionNote || '');
+                var res = await sb.from('disputes').update({
+                    status: 'Resolved', resolution_note: note,
+                    resolved_by: user().id, resolved_at: new Date().toISOString()
+                }).eq('id', d.dbId);
+                if (res.error) { showToast('Resolve failed: ' + res.error.message); return; }
+                d.status = 'Resolved';
+                d.resolutionNote = note;
+                if (typeof renderAdminDashboard === 'function') renderAdminDashboard();
+                showToast('Dispute ' + dispId + ' marked resolved. No funds were moved by this action — use the Escrow Payments panel for payouts.');
+            };
+        }
+
+        /* ============ escrow payout-release guard (open dispute) ============ */
+        async function openDisputeForOrder(orderId) {
+            var sb = client();
+            if (!sb) return null;
+            var res = await sb.from('disputes').select('dispute_code')
+                .eq('order_id', orderId).eq('status', 'Open').limit(1);
+            if (res.error || !res.data || !res.data.length) return null;
+            return res.data[0];
+        }
+
+        var PREV_releasePayout = window.ABP_releasePayout;
+        if (typeof PREV_releasePayout === 'function') {
+            window.ABP_releasePayout = async function (orderId) {
+                var d = await openDisputeForOrder(orderId);
+                if (d) {
+                    showToast('Payout blocked: dispute ' + d.dispute_code + ' is still open on this order. Resolve the dispute first.');
+                    return;
+                }
+                return PREV_releasePayout.apply(this, arguments);
+            };
+        }
+
+        // Also disable the rendered Release buttons for disputed orders
+        // so the block is visible before anyone clicks.
+        var PREV_renderPayments = window.ABP_renderAdminPayments;
+        if (typeof PREV_renderPayments === 'function') {
+            window.ABP_renderAdminPayments = async function () {
+                var r = PREV_renderPayments.apply(this, arguments);
+                if (r && typeof r.then === 'function') await r;
+                var sb = client();
+                var list = el('admin-payments-list');
+                if (!sb || !list || !isAdmin()) return;
+                var res = await sb.from('disputes').select('order_id').eq('status', 'Open');
+                if (res.error || !res.data) return;
+                var blocked = {};
+                res.data.forEach(function (d) { if (d.order_id) blocked[d.order_id] = true; });
+                list.querySelectorAll('button[onclick*="ABP_releasePayout"]').forEach(function (btn) {
+                    var m = /ABP_releasePayout\('([^']+)'\)/.exec(btn.getAttribute('onclick') || '');
+                    if (m && blocked[m[1]]) {
+                        btn.disabled = true;
+                        btn.className = 'bg-slate-300 text-slate-600 cursor-not-allowed text-xs font-bold px-3 py-1.5 rounded-lg';
+                        btn.textContent = 'Release Blocked — Dispute Open';
+                        btn.title = 'An open dispute blocks the payout release for this order.';
+                    }
+                });
+            };
+        }
+
+        /* ==================== SELLER VERIFICATION ==================== */
+        window.ABP2_renderVerifyPanel = async function () {
+            var statusBox = el('abp2-verify-status');
+            var sel = el('abp2-verify-shop');
+            if (!statusBox || !sel) return;
+            var sb = client(); var u = user();
+            if (!sb || !u) {
+                statusBox.innerHTML = '<p class="text-xs text-slate-400">Sign in with the account that owns your shop to request verification.</p>';
+                sel.innerHTML = '';
+                return;
+            }
+            var mine = (typeof shops !== 'undefined' && Array.isArray(shops))
+                ? shops.filter(function (s) { return s.ownerId === u.id; }) : [];
+            if (!mine.length) {
+                statusBox.innerHTML = '<p class="text-xs text-slate-400">You have no shops on this account yet. Register a shop first, then request verification here.</p>';
+                sel.innerHTML = '';
+                return;
+            }
+            var prevSel = sel.value;
+            sel.innerHTML = mine.map(function (s) {
+                return '<option value="' + s.id + '">' + escapeHtml(s.name) + '</option>';
+            }).join('');
+            if (prevSel && mine.some(function (s) { return s.id === prevSel; })) sel.value = prevSel;
+
+            var ids = mine.map(function (s) { return s.id; });
+            var res = await sb.from('verification_requests').select('*')
+                .in('shop_id', ids).order('created_at', { ascending: false });
+            var reqs = (!res.error && res.data) ? res.data : [];
+            statusBox.innerHTML = mine.map(function (s) {
+                var latest = reqs.find(function (r) { return r.shop_id === s.id; });
+                var badge;
+                if (s.verified) {
+                    badge = '<span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">VERIFIED</span>';
+                } else if (latest && latest.status === 'pending') {
+                    badge = '<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">PENDING REVIEW</span>';
+                } else if (latest && latest.status === 'rejected') {
+                    badge = '<span class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded-full">REJECTED</span>';
+                } else {
+                    badge = '<span class="bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">NOT SUBMITTED</span>';
+                }
+                return '<div class="flex flex-wrap justify-between items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">' +
+                    '<div><p class="text-xs font-bold text-slate-900">' + escapeHtml(s.name) + '</p>' +
+                    (latest && latest.status === 'rejected' && latest.admin_note
+                        ? '<p class="text-[11px] text-red-600 mt-0.5">Admin note: ' + escapeHtml(latest.admin_note) + '</p>' : '') +
+                    (latest ? '<p class="text-[11px] text-slate-400">Last request: ' + escapeHtml(fmtDate(latest.created_at)) + '</p>' : '') +
+                    '</div>' + badge + '</div>';
+            }).join('');
+        };
+
+        window.ABP2_submitVerification = async function () {
+            var sb = client(); var u = user();
+            if (!sb || !u) { showToast('Sign in first.'); return; }
+            var shopId = el('abp2-verify-shop') ? el('abp2-verify-shop').value : '';
+            var business = el('abp2-verify-business') ? el('abp2-verify-business').value.trim() : '';
+            var reg = el('abp2-verify-reg') ? el('abp2-verify-reg').value.trim() : '';
+            var contact = el('abp2-verify-contact') ? el('abp2-verify-contact').value.trim() : '';
+            var notes = el('abp2-verify-notes') ? el('abp2-verify-notes').value.trim() : '';
+            if (!shopId) { showToast('Choose your storefront first.'); return; }
+            if (!business || !reg || !contact) {
+                showToast('Business name, registration details and contact details are all required.');
+                return;
+            }
+            var res = await sb.from('verification_requests').insert({
+                shop_id: shopId, submitted_by: u.id, business_name: business,
+                registration_details: reg, contact_details: contact, notes: notes
+            });
+            if (res.error) {
+                if (/uq_verification_one_pending|duplicate key/i.test(res.error.message || '')) {
+                    showToast('A verification request for this shop is already pending review.');
+                } else {
+                    showToast('Could not submit verification: ' + res.error.message);
+                }
+                return;
+            }
+            showToast('Verification request submitted. An admin reviews it manually — the badge appears only after approval.');
+            window.ABP2_renderVerifyPanel();
+        };
+
+        /* ==================== ADMIN VERIFICATION ==================== */
+        window.ABP2_renderAdminVerify = async function () {
+            var list = el('abp2-admin-verify-list');
+            if (!list) return;
+            var sb = client();
+            if (!sb || !isAdmin()) {
+                list.innerHTML = '<p class="text-xs text-slate-400">Sign in as admin to review verification requests.</p>';
+                return;
+            }
+            var res = await sb.from('verification_requests').select('*')
+                .order('created_at', { ascending: false });
+            if (res.error) {
+                list.innerHTML = '<p class="text-xs text-red-600">Could not load verification requests: ' + escapeHtml(res.error.message) + '</p>';
+                return;
+            }
+            var rows = res.data || [];
+            if (!rows.length) {
+                list.innerHTML = '<p class="text-xs text-slate-400">No verification requests yet.</p>';
+                return;
+            }
+            var statusBadge = function (st) {
+                if (st === 'approved') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 bg-emerald-100 text-emerald-800">Approved</span>';
+                if (st === 'rejected') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 bg-red-100 text-red-700">Rejected</span>';
+                return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 bg-amber-100 text-amber-800">Pending</span>';
+            };
+            list.innerHTML = rows.map(function (r) {
+                var html =
+                    '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
+                        '<div class="flex justify-between items-start gap-3">' +
+                            '<div>' +
+                                '<span class="text-[10px] font-bold text-slate-500 uppercase">' + escapeHtml(shopName(r.shop_id)) +
+                                    (r.created_at ? ' • ' + escapeHtml(fmtDate(r.created_at)) : '') + '</span>' +
+                                '<p class="text-xs font-bold text-slate-900 mt-0.5">' + escapeHtml(r.business_name) + '</p>' +
+                                '<p class="text-[11px] text-slate-500">Registration: ' + escapeHtml(r.registration_details) + '</p>' +
+                                '<p class="text-[11px] text-slate-500">Contact: ' + escapeHtml(r.contact_details) + '</p>' +
+                                (r.notes ? '<p class="text-[11px] text-slate-500">Seller notes: ' + escapeHtml(r.notes) + '</p>' : '') +
+                                (r.status !== 'pending' && r.admin_note
+                                    ? '<p class="text-[11px] text-slate-500">Admin note: ' + escapeHtml(r.admin_note) + '</p>' : '') +
+                            '</div>' + statusBadge(r.status) +
+                        '</div>';
+                if (r.status === 'pending') {
+                    html += '<div class="flex flex-wrap gap-2 items-center">' +
+                        '<input type="text" id="abp2-vnote-' + r.id + '" placeholder="Admin note (optional, shown to the seller)" class="flex-1 min-w-[180px] px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">' +
+                        '<button onclick="ABP2_decideVerification(\'' + r.id + '\', \'approved\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Approve — Badge On</button>' +
+                        '<button onclick="ABP2_decideVerification(\'' + r.id + '\', \'rejected\')" class="bg-white border border-red-300 text-red-700 hover:bg-red-50 text-xs font-bold px-3 py-1.5 rounded-lg">Reject</button>' +
+                    '</div>';
+                }
+                html += '</div>';
+                return html;
+            }).join('');
+        };
+
+        window.ABP2_decideVerification = async function (reqId, decision) {
+            var sb = client();
+            if (!sb || !isAdmin()) return;
+            var noteEl = el('abp2-vnote-' + reqId);
+            var res = await sb.from('verification_requests').update({
+                status: decision, admin_note: noteEl ? noteEl.value.trim() : '',
+                reviewed_by: user().id, reviewed_at: new Date().toISOString()
+            }).eq('id', reqId);
+            if (res.error) { showToast('Could not save decision: ' + res.error.message); return; }
+            showToast(decision === 'approved'
+                ? 'Verification approved — the shop' + "'" + 's Verified badge is now on.'
+                : 'Verification rejected.');
+            // The DB trigger has already synced shops.verified; refresh
+            // the shared shops array so badges re-render correctly.
+            var reqRes = await sb.from('verification_requests').select('shop_id').eq('id', reqId).single();
+            if (!reqRes.error && reqRes.data && typeof shops !== 'undefined') {
+                var sres = await sb.from('shops').select('verified').eq('id', reqRes.data.shop_id).single();
+                if (!sres.error && sres.data) {
+                    var s = shops.find(function (x) { return x.id === reqRes.data.shop_id; });
+                    if (s) s.verified = !!sres.data.verified;
+                }
+            }
+            window.ABP2_renderAdminVerify();
+            if (typeof renderAll === 'function') renderAll();
+        };
+
+        /* ==================== panel triggers ==================== */
+        function watchView(viewId, fn) {
+            var view = el(viewId);
+            if (view && window.MutationObserver) {
+                var obs = new MutationObserver(function () {
+                    if (!view.classList.contains('hidden')) fn();
+                });
+                obs.observe(view, { attributes: true, attributeFilter: ['class'] });
+            }
+            window.addEventListener('load', function () {
+                if (view && !view.classList.contains('hidden')) fn();
+            });
+        }
+        watchView('view-buyer', window.ABP2_renderMyOrders);
+        watchView('view-seller', window.ABP2_renderVerifyPanel);
+        watchView('view-admin', window.ABP2_renderAdminVerify);
+        var sb0 = client();
+        if (sb0 && sb0.auth && sb0.auth.onAuthStateChange) {
+            sb0.auth.onAuthStateChange(function () {
+                setTimeout(function () {
+                    window.ABP2_renderMyOrders();
+                    window.ABP2_renderVerifyPanel();
+                }, 400);
+            });
+        }
+    })();
+    </script>
+    <!-- ABP2-INSERT-5 END -->
 </body>
 </html>
