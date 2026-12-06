@@ -201,6 +201,24 @@
                         <span class="text-[11px] text-slate-300">Save the current filters and re-run them anytime.</span>
                     </div>
                     <!-- ABP1-INSERT-1 END -->
+                    <!-- ABP3-INSERT-1 BEGIN: smart search (plain-words → real filters) + support entry point (P3) -->
+                    <div class="mt-3 bg-white/10 border border-white/20 rounded-2xl p-3">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="flex items-center px-3 bg-white rounded-xl border border-slate-200 flex-1 text-slate-800">
+                                <i class="fa-solid fa-wand-magic-sparkles text-blue-500 mr-2"></i>
+                                <input type="text" id="abp3-nl-input" placeholder="Describe it in plain words — e.g. &quot;used diesel truck under 25000&quot; or &quot;brake parts for Toyota&quot;" class="w-full py-2.5 bg-transparent focus:outline-none text-xs sm:text-sm" onkeydown="if(event.key==='Enter'){event.preventDefault();ABP3_smartSearch();}">
+                            </div>
+                            <button onclick="ABP3_smartSearch()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-4 rounded-xl transition text-xs sm:text-sm shadow whitespace-nowrap">
+                                Smart Search
+                            </button>
+                            <button onclick="ABP3_openSupport()" class="bg-white hover:bg-slate-100 text-slate-800 font-bold py-2.5 px-4 rounded-xl transition text-xs sm:text-sm shadow whitespace-nowrap border border-slate-200">
+                                <i class="fa-solid fa-circle-question text-blue-600 mr-1.5"></i> Help &amp; Support
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-300 mt-2">Smart Search is a plain-words helper: it turns your words into the normal filters above and searches only real AutoBay listings. Exactly what it understood is shown below — tap a chip to remove that filter.</p>
+                        <div id="abp3-nl-chips" class="mt-2 flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <!-- ABP3-INSERT-1 END -->
                 </div>
             </div>
 
@@ -571,6 +589,23 @@
                 </div>
             </div>
             <!-- ABP2-INSERT-3 END -->
+            <!-- ABP3-INSERT-3 BEGIN: rule-based risk flags admin panel (rows rendered by ABP3 script) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-flag text-red-500 mr-1.5"></i> Risk Flags — Rule-Based Review</h3>
+                    <button onclick="ABP3_renderFraudFlags()" class="text-[11px] font-bold text-blue-600 hover:underline"><i class="fa-solid fa-rotate mr-1"></i> Refresh flags</button>
+                </div>
+                <div class="p-4 space-y-3">
+                    <p class="text-[11px] text-slate-500">These flags are computed live from real AutoBay rows by three fixed rules — they are signals for a human admin to review, <strong>not</strong> verdicts. Nothing is banned, hidden or changed automatically.
+                        <span class="block mt-1"><strong>Rule 1 — Dispute rate:</strong> a shop with 2 or more disputes AND at least 4 orders AND disputes on at least 25% of its orders.
+                        <strong>Rule 2 — Far below market:</strong> a live (unsold) listing priced under 50% of the average of at least 3 other live listings in the same category.
+                        <strong>Rule 3 — Duplicates:</strong> the same shop with 2 or more live listings carrying the identical title.</span></p>
+                    <div id="abp3-fraud-list" class="space-y-2">
+                        <p class="text-xs text-slate-400">Sign in as admin to review risk flags.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- ABP3-INSERT-3 END -->
         </section>
 
     </main>
@@ -809,6 +844,13 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Title (Make, Model, Year)</label>
                     <input type="text" id="veh-title" required placeholder="e.g. Mercedes-Benz G63 AMG 2024" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    <!-- ABP3: title tidy-up (P3 Listing Assistant) — trims and
+                         re-cases the seller's OWN title text on click; the
+                         seller can keep editing it afterwards. -->
+                    <div class="flex items-center gap-2 mt-1">
+                        <button type="button" onclick="ABP3_cleanTitle()" class="text-[11px] font-bold text-blue-600 hover:underline"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Tidy up my title</button>
+                        <span id="abp3-title-hint" class="text-[11px] text-slate-400"></span>
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -908,6 +950,17 @@
                         <option>Other Service</option>
                     </select>
                 </div>
+                <!-- ABP3-INSERT-2 BEGIN: Listing Assistant + Price Advisor (P3) -->
+                <div class="border-t border-slate-100 pt-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-semibold text-slate-700">Description (shown to buyers)</label>
+                        <button type="button" onclick="ABP3_draftDescription()" class="text-[11px] font-bold text-blue-600 hover:underline whitespace-nowrap"><i class="fa-solid fa-pen-to-square mr-1"></i> Help me write this</button>
+                    </div>
+                    <textarea id="veh-desc" rows="4" placeholder="Describe the item in your own words — or tap &quot;Help me write this&quot; and edit the draft." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
+                    <p class="text-[11px] text-slate-400">Template assistant: the draft is built only from the details you entered in this form. Nothing is posted automatically — review and edit it before publishing.</p>
+                    <div id="abp3-price-advice" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900"></div>
+                </div>
+                <!-- ABP3-INSERT-2 END -->
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
                     Publish Listing
                 </button>
@@ -983,6 +1036,37 @@
         </div>
     </div>
     <!-- ABP1-INSERT-3 END -->
+
+    <!-- ABP3-INSERT-4 BEGIN: support assistant modal (P3) — answers come
+         only from AutoBay's real platform data (live platform_settings
+         values + the escrow / dispute / review / verification flows as
+         actually implemented); anything else gets an honest
+         "not covered" answer, never an invented policy. -->
+    <div id="support-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-circle-question text-blue-600 mr-1.5"></i> Help &amp; Support</h3>
+                <button onclick="toggleModal('support-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <p class="text-[11px] text-slate-400">This helper answers from AutoBay's actual platform information — live fee settings and the way escrow, disputes, reviews and verification really work here. If a question is outside those topics it will say so instead of guessing.</p>
+            <div class="flex flex-wrap gap-1.5">
+                <button onclick="ABP3_askSupport('How does escrow work?')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">How does escrow work?</button>
+                <button onclick="ABP3_askSupport('What commission do sellers pay?')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">Seller commission?</button>
+                <button onclick="ABP3_askSupport('How do I get the verified badge?')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">Getting verified</button>
+                <button onclick="ABP3_askSupport('How do disputes work?')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">Disputes</button>
+                <button onclick="ABP3_askSupport('How do reviews work?')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">Reviews</button>
+                <button onclick="ABP3_askSupport('What does a boost cost?')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">Boost cost</button>
+            </div>
+            <div class="flex gap-2">
+                <input type="text" id="abp3-support-q" placeholder="Ask about fees, escrow, disputes, reviews, verification…" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" onkeydown="if(event.key==='Enter'){event.preventDefault();ABP3_askSupport();}">
+                <button onclick="ABP3_askSupport()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Ask</button>
+            </div>
+            <div id="abp3-support-answer" class="text-sm text-slate-700 space-y-2">
+                <p class="text-xs text-slate-400">Pick a topic above or type your question.</p>
+            </div>
+        </div>
+    </div>
+    <!-- ABP3-INSERT-4 END -->
 
     <!-- Footer -->
     <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-12 py-8">
@@ -1543,6 +1627,9 @@
                 color: 'bg-blue-100 text-blue-600',
                 sold: false,
                 history: 'Dealer Verified • Inspection Report Attached',
+                // P3: seller description from the Listing Assistant block
+                // (ABP3-INSERT-2); empty string when the seller wrote none.
+                description: ((document.getElementById('veh-desc') || {}).value || '').trim(),
                 // P2: seller-supplied VIN / chassis number (optional)
                 vin: (document.getElementById('veh-vin') || {}).value || '',
                 // P1: unified taxonomy + part/service fields (guarded reads —
@@ -1856,7 +1943,7 @@
                      condition: r.condition, fuel: r.fuel, price: num(r.price_usd),
                      specs: r.specs || '', inspection: r.inspection_score,
                      featured: !!r.featured, icon: r.icon, color: r.color,
-                     sold: !!r.sold, history: r.history || '',
+                     sold: !!r.sold, history: r.history || '', description: r.description || '',
                      // P1: taxonomy group + service type (additive columns)
                      categoryGroup: r.category_group || null,
                      serviceType: r.service_type || '',
@@ -2184,7 +2271,10 @@
                 featured: false,
                 icon: iconMap[cat] || 'fa-car',
                 color: 'bg-blue-100 text-blue-600',
-                history: 'Dealer Verified • Inspection Report Attached'
+                history: 'Dealer Verified • Inspection Report Attached',
+                // P3: seller description (listings.description — P3
+                // migration); NULL when the seller wrote none.
+                description: ((document.getElementById('veh-desc') || {}).value || '').trim() || null
             }).select('id').single();
             if (res.error) { showToast('Could not publish listing: ' + res.error.message); return; }
             // P1: part fitment lives in listing_parts (1:1 with the
@@ -3317,7 +3407,7 @@
                      condition: r.condition, fuel: r.fuel, price: num(r.price_usd),
                      specs: r.specs || '', inspection: r.inspection_score,
                      featured: !!r.featured, icon: r.icon, color: r.color,
-                     sold: !!r.sold, history: r.history || '',
+                     sold: !!r.sold, history: r.history || '', description: r.description || '',
                      categoryGroup: r.category_group || null,
                      serviceType: r.service_type || '' };
         }
@@ -4773,5 +4863,635 @@
     })();
     </script>
     <!-- ABP2-INSERT-5 END -->
+
+    <!-- ABP3-INSERT-5 BEGIN =================================================
+         ADDITION — P3 AI WORKFORCE, HONEST REAL SLICE
+         (audit rows: "AI Workforce — Commander + 13 agents §9",
+         "Vehicle Price Intelligence §12", "Trust, Verification &
+         Anti-Fraud §19" — P3)
+         -------------------------------------------------------------------
+         There is NO language model behind any of this: AutoBay has no
+         server-side AI key configured, and this package invents none.
+         Every feature below is transparent client-side logic over REAL
+         AutoBay data, and the UI copy says so:
+         • Listing Assistant — a TEMPLATE composer: it builds a
+           description draft purely from the seller's own Post Listing
+           form entries (+ a title tidy-up of their own text). The
+           seller edits it in the form; nothing is auto-posted.
+         • Smart Search — a plain-words PARSER: it maps typed words to
+           the EXISTING filter set (live categories data, price
+           ceilings, fuel/condition words), runs the real search via
+           ABP1_applySearch, and shows every filter it applied as a
+           removable chip. No match = the grid's real empty state.
+         • Price Advisor — the P2-style comparison, in the form: real
+           average of OTHER live (unsold) listings in the chosen
+           category; renders nothing under 3 comparables.
+         • Support Assistant — a curated Q&A matcher whose answers are
+           built from LIVE platform_settings values and the escrow /
+           dispute / review / verification flows exactly as P0–P2
+           implemented them. Unmatched questions get an honest
+           "not covered" reply — no policy is ever invented.
+         • Risk flags (admin) — three fixed, published RULES computed
+           from real listings/orders/disputes rows. Informational
+           only: no automatic ban, hide or status change anywhere.
+         The detail view also gains the seller's description block
+         (listings.description, P3 migration) when one exists.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() {
+            var b = backend();
+            return (b && b.enabled && b.client) ? b.client : null;
+        }
+        function user() { var b = backend(); return (b && b.user) ? b.user : null; }
+        function isAdmin() {
+            var b = backend();
+            return !!(b && b.user && b.profile && b.profile.role === 'admin');
+        }
+        function money(v) { return '$' + (Number(v) || 0).toLocaleString(); }
+        function val(id) { var n = el(id); return n ? (n.value || '') : ''; }
+        function shopById(id) {
+            if (typeof shops !== 'undefined' && Array.isArray(shops)) {
+                return shops.find(function (s) { return s.id === id; }) || null;
+            }
+            return null;
+        }
+
+        var P3 = { settings: null, nl: null };
+
+        /* ================= A. LISTING ASSISTANT ================= */
+        /* Title tidy-up: trims, collapses extra spaces and re-cases
+           the seller's OWN words (acronyms and letter+digit model
+           badges upper-cased). Applied only when the seller clicks;
+           fully editable afterwards. */
+        var ACRONYMS = { amg: 1, suv: 1, ev: 1, bmw: 1, gmc: 1, atv: 1, rv: 1, awd: 1, fwd: 1, rwd: 1, abs: 1, led: 1, oem: 1, jcb: 1, usa: 1, uae: 1, uk: 1 };
+        window.ABP3_cleanTitle = function () {
+            var inp = el('veh-title'); if (!inp) return;
+            var hint = el('abp3-title-hint');
+            var raw = inp.value || '';
+            var t = raw.replace(/\s+/g, ' ').trim();
+            if (!t) { if (hint) hint.textContent = 'Type a title first.'; return; }
+            t = t.split(' ').map(function (w) {
+                var lw = w.toLowerCase();
+                if (ACRONYMS[lw]) return lw.toUpperCase();
+                /* Model-badge tokens (letters + digits: G63, V8, 4X4)
+                   are conventionally upper-case; pure numbers (years)
+                   are unaffected by upper-casing. */
+                if (/\d/.test(w) && /[a-z]/i.test(w)) return w.toUpperCase();
+                if (/\d/.test(w)) return w;
+                return lw.charAt(0).toUpperCase() + lw.slice(1);
+            }).join(' ');
+            inp.value = t;
+            if (hint) hint.textContent = (t === raw.trim()) ? 'Title already looks tidy.' : 'Title tidied — you can still edit it.';
+        };
+
+        /* Description composer: a transparent template over the
+           seller's own entries. Lines whose source field is empty are
+           omitted — nothing is embellished and no claim is added that
+           the seller did not type (the only fixed line states the real
+           checkout route). The result lands in the #veh-desc textarea
+           for the seller to edit; publishing stays the normal form
+           submit, exactly as before. */
+        window.ABP3_draftDescription = function () {
+            var ta = el('veh-desc'); if (!ta) return;
+            if ((ta.value || '').trim()) {
+                if (!window.confirm('Replace the description you already wrote with a new draft built from the form details above?')) return;
+            }
+            var title = val('veh-title').trim();
+            var catSel = el('veh-category');
+            var catName = catSel ? catSel.options[catSel.selectedIndex].text : '';
+            var group = val('veh-group');
+            var condition = val('veh-condition');
+            var fuel = val('veh-fuel');
+            var price = parseFloat(val('veh-price'));
+            var specs = val('veh-specs').trim();
+            var shop = shopById(val('veh-shop'));
+            var shopLine = shop ? (shop.name + (shop.location ? ' — ' + shop.location : '')) : '';
+            var partName = val('veh-part-name').trim();
+            var oem = val('veh-oem-number').trim();
+            var fits = [val('veh-part-make').trim(), val('veh-part-model').trim(), val('veh-part-year').trim()]
+                .filter(function (x) { return !!x; }).join(' ');
+            var svcType = val('veh-service-type');
+            var isParts = group === 'parts' || !!(partName || oem || fits);
+            var isService = !isParts && (group === 'services' || !!svcType);
+            var lines = [];
+            if (isParts) {
+                lines.push(partName || title);
+                if (oem) lines.push('OEM / part number: ' + oem);
+                if (fits) lines.push('Fits: ' + fits);
+                lines.push('Condition: ' + condition + (price > 0 ? ' • Price: ' + money(price) : ''));
+                if (specs) lines.push('Details: ' + specs);
+            } else if (isService) {
+                lines.push(title);
+                if (svcType) lines.push('Service type: ' + svcType);
+                if (price > 0) lines.push('Price: ' + money(price));
+                if (specs) lines.push('Details: ' + specs);
+                lines.push('Message the shop from this listing page to arrange the service.');
+            } else {
+                lines.push(title);
+                lines.push('Category: ' + catName + ' • Condition: ' + condition +
+                    (fuel && fuel !== 'N/A' ? ' • Fuel / Power: ' + fuel : '') +
+                    (price > 0 ? ' • Price: ' + money(price) : ''));
+                if (specs) lines.push('Key specifications: ' + specs);
+            }
+            if (shopLine) lines.push('Offered by ' + shopLine + '.');
+            lines.push('Sold through AutoBay\u2019s bank-wire escrow checkout.');
+            ta.value = lines.join('\n');
+            showToast('Description draft created from your form details — review and edit it before publishing.');
+        };
+
+        /* ================= C. PRICE ADVISOR (in the form) ================= */
+        /* Same honesty rule as P2's detail-view insight: real average
+           of OTHER live (unsold) listings in the selected category,
+           shown only with at least 3 comparables and a typed price. */
+        var adviceTimer = null;
+        async function refreshPriceAdvice() {
+            var box = el('abp3-price-advice'); if (!box) return;
+            var cat = val('veh-category');
+            var price = parseFloat(val('veh-price'));
+            var rows = null;
+            var sb = client();
+            if (sb) {
+                try {
+                    var res = await sb.from('listings').select('price_usd')
+                        .eq('category', cat).eq('sold', false);
+                    if (!res.error && res.data) {
+                        rows = res.data.map(function (r) { return Number(r.price_usd) || 0; });
+                    }
+                } catch (e) { /* fall through to the in-memory set */ }
+            }
+            if (rows === null && typeof vehicles !== 'undefined' && Array.isArray(vehicles)) {
+                rows = vehicles.filter(function (v) { return v.category === cat && !v.sold; })
+                               .map(function (v) { return Number(v.price) || 0; });
+            }
+            if (!rows || rows.length < 3 || !(price > 0)) {
+                box.classList.add('hidden'); box.innerHTML = ''; return;
+            }
+            var sum = 0; rows.forEach(function (p) { sum += p; });
+            var avg = sum / rows.length;
+            var diff = price - avg;
+            var pct = avg > 0 ? Math.abs(diff) / avg * 100 : 0;
+            var word = Math.abs(diff) < avg * 0.01 ? 'about the same as'
+                : (diff < 0 ? 'below' : 'above');
+            box.innerHTML =
+                '<p class="font-bold uppercase text-[11px]"><i class="fa-solid fa-chart-line mr-1"></i> Price Advisor — Real Listings Only</p>' +
+                '<p class="mt-1">There are <strong>' + rows.length + '</strong> other live ' +
+                escapeHtml(cat) + ' listings on AutoBay, averaging <strong>' + money(Math.round(avg)) +
+                '</strong>. At <strong>' + money(price) + '</strong> your price sits <strong>' +
+                money(Math.abs(Math.round(diff))) + ' (' + pct.toFixed(0) + '%) ' + word +
+                '</strong> that average. Computed live from current AutoBay listings only — no external market data.</p>';
+            box.classList.remove('hidden');
+        }
+        var catEl = el('veh-category'), priceEl = el('veh-price');
+        if (catEl) catEl.addEventListener('change', refreshPriceAdvice);
+        if (priceEl) priceEl.addEventListener('input', function () {
+            if (adviceTimer) clearTimeout(adviceTimer);
+            adviceTimer = setTimeout(refreshPriceAdvice, 500);
+        });
+
+        /* ================= B. SMART SEARCH ================= */
+        /* Plain-words parser → the EXISTING filter set, applied through
+           ABP1_applySearch (the same runner saved searches use). Every
+           filter it sets is shown as a removable chip. */
+        var NL_STOP = { 'for': 1, 'sale': 1, 'a': 1, 'an': 1, 'the': 1, 'in': 1, 'on': 1, 'me': 1,
+            'show': 1, 'find': 1, 'looking': 1, 'look': 1, 'want': 1, 'i': 1, 'need': 1, 'with': 1,
+            'and': 1, 'or': 1, 'buy': 1, 'get': 1, 'please': 1, 'near': 1, 'from': 1, 'to': 1,
+            'of': 1, 'my': 1, 'any': 1, 'some': 1,
+            /* generic category words: once a category matched, these
+               add nothing as keywords (the keyword filter matches ONE
+               literal string, so "parts toyota" would miss a listing
+               titled "Toyota Brake Pad" — the category chip already
+               carries the "parts" meaning). */
+            'parts': 1, 'part': 1, 'accessories': 1, 'accessory': 1, 'vehicles': 1,
+            'vehicle': 1, 'machinery': 1, 'listings': 1, 'listing': 1 };
+        function normName(s) { return (s || '').toLowerCase().replace(/&/g, ' ').replace(/\s+/g, ' ').trim(); }
+        function nlCategoryPool() {
+            var st = window.ABP1_state;
+            if (st && st.categories && st.categories.length) return st.categories;
+            /* Fallback mirror of the taxonomy's searchable rows (used
+               only until ABP1's live categories load). */
+            return [
+                { slug: 'vehicles', name: 'Vehicles', parent: null, cat: null },
+                { slug: 'machinery', name: 'Heavy Machinery', parent: null, cat: 'Heavy Machinery' },
+                { slug: 'parts', name: 'Auto Parts', parent: null, cat: 'Spare Parts & Accessories' },
+                { slug: 'services', name: 'Garage & Services', parent: null, cat: 'Garage & Services' },
+                { slug: 'rental', name: 'Rental & Leasing', parent: null, cat: null },
+                { slug: 'wholesale', name: 'B2B Wholesale', parent: null, cat: null },
+                { slug: 'cars', name: 'Cars', parent: 'vehicles', cat: 'Cars' },
+                { slug: 'motorcycles-scooters', name: 'Motorcycles & Scooters', parent: 'vehicles', cat: 'Motorcycles & Scooters' },
+                { slug: 'commercial-vehicles', name: 'Commercial Vehicles', parent: 'vehicles', cat: 'Commercial Vehicles' },
+                { slug: 'spare-parts', name: 'Spare Parts & Accessories', parent: 'parts', cat: 'Spare Parts & Accessories' },
+                { slug: 'garage-services', name: 'Garage & Services', parent: 'services', cat: 'Garage & Services' }
+            ];
+        }
+        /* Synonyms → taxonomy targets, for words buyers actually type
+           that are not category names themselves. */
+        var NL_SYNONYMS = [
+            { p: 'spare parts', name: 'Spare Parts & Accessories', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'tyres', name: 'Tyres & Wheels', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'tyre', name: 'Tyres & Wheels', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'tires', name: 'Tyres & Wheels', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'tire', name: 'Tyres & Wheels', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'engines', name: 'Engines & Transmissions', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'engine', name: 'Engines & Transmissions', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'gearbox', name: 'Engines & Transmissions', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'batteries', name: 'Batteries & Electrical', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'battery', name: 'Batteries & Electrical', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'brakes', name: 'Spare Parts & Accessories', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'brake', name: 'Spare Parts & Accessories', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'parts', name: 'Auto Parts', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'part', name: 'Auto Parts', cat: 'Spare Parts & Accessories', group: 'parts' },
+            { p: 'car wash', name: 'Detailing & Car Wash', cat: 'Garage & Services', group: 'services' },
+            { p: 'services', name: 'Garage & Services', cat: 'Garage & Services', group: 'services' },
+            { p: 'service', name: 'Garage & Services', cat: 'Garage & Services', group: 'services' },
+            { p: 'detailing', name: 'Detailing & Car Wash', cat: 'Garage & Services', group: 'services' },
+            { p: 'towing', name: 'Towing & Roadside Assistance', cat: 'Garage & Services', group: 'services' },
+            { p: 'repair', name: 'Repair & Maintenance', cat: 'Garage & Services', group: 'services' },
+            { p: 'repairs', name: 'Repair & Maintenance', cat: 'Garage & Services', group: 'services' },
+            { p: 'garage', name: 'Garage & Services', cat: 'Garage & Services', group: 'services' },
+            { p: 'garages', name: 'Garage & Services', cat: 'Garage & Services', group: 'services' },
+            { p: 'excavators', name: 'Excavators & Construction', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'excavator', name: 'Excavators & Construction', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'tractors', name: 'Tractors & Agricultural', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'tractor', name: 'Tractors & Agricultural', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'cranes', name: 'Cranes & Lifting', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'crane', name: 'Cranes & Lifting', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'forklifts', name: 'Forklifts & Industrial', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'forklift', name: 'Forklifts & Industrial', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'machinery', name: 'Heavy Machinery', cat: 'Heavy Machinery', group: 'machinery' },
+            { p: 'motorcycles', name: 'Motorcycles & Scooters', cat: 'Motorcycles & Scooters', group: 'vehicles' },
+            { p: 'motorcycle', name: 'Motorcycles & Scooters', cat: 'Motorcycles & Scooters', group: 'vehicles' },
+            { p: 'bikes', name: 'Motorcycles & Scooters', cat: 'Motorcycles & Scooters', group: 'vehicles' },
+            { p: 'bike', name: 'Motorcycles & Scooters', cat: 'Motorcycles & Scooters', group: 'vehicles' },
+            { p: 'scooters', name: 'Motorcycles & Scooters', cat: 'Motorcycles & Scooters', group: 'vehicles' },
+            { p: 'scooter', name: 'Motorcycles & Scooters', cat: 'Motorcycles & Scooters', group: 'vehicles' },
+            { p: 'rickshaws', name: 'Rickshaws & Three-Wheelers', cat: 'Motorcycles & Scooters', group: 'vehicles' },
+            { p: 'rickshaw', name: 'Rickshaws & Three-Wheelers', cat: 'Motorcycles & Scooters', group: 'vehicles' },
+            { p: 'trucks', name: 'Trucks', cat: 'Commercial Vehicles', group: 'vehicles' },
+            { p: 'truck', name: 'Trucks', cat: 'Commercial Vehicles', group: 'vehicles' },
+            { p: 'buses', name: 'Buses & Vans', cat: 'Commercial Vehicles', group: 'vehicles' },
+            { p: 'bus', name: 'Buses & Vans', cat: 'Commercial Vehicles', group: 'vehicles' },
+            { p: 'vans', name: 'Buses & Vans', cat: 'Commercial Vehicles', group: 'vehicles' },
+            { p: 'van', name: 'Buses & Vans', cat: 'Commercial Vehicles', group: 'vehicles' },
+            { p: 'suvs', name: 'SUVs & Crossovers', cat: 'Cars', group: 'vehicles' },
+            { p: 'suv', name: 'SUVs & Crossovers', cat: 'Cars', group: 'vehicles' },
+            { p: 'cars', name: 'Cars', cat: 'Cars', group: 'vehicles' },
+            { p: 'car', name: 'Cars', cat: 'Cars', group: 'vehicles' },
+            { p: 'rental', name: 'Rental & Leasing', cat: null, group: 'rental' },
+            { p: 'rentals', name: 'Rental & Leasing', cat: null, group: 'rental' },
+            { p: 'rent', name: 'Rental & Leasing', cat: null, group: 'rental' },
+            { p: 'leasing', name: 'Rental & Leasing', cat: null, group: 'rental' },
+            { p: 'lease', name: 'Rental & Leasing', cat: null, group: 'rental' },
+            { p: 'wholesale', name: 'B2B Wholesale', cat: null, group: 'wholesale' }
+        ];
+        function containsPhrase(work, phrase) {
+            return (' ' + work + ' ').indexOf(' ' + phrase + ' ') >= 0;
+        }
+        function parseNL(text) {
+            var work = ' ' + (text || '').toLowerCase().replace(/[^a-z0-9\s$,\.]/g, ' ').replace(/\s+/g, ' ') + ' ';
+            var out = { query_text: '', category: 'all', category_group: 'all',
+                        condition_value: 'all', fuel_value: 'all', max_price: null };
+            var applied = [];
+            /* price ceiling: a cue word + a number ("under 5000",
+               "below $2k", "max 25,000"). A bare number is never read
+               as a price — it is usually a year. */
+            var pm = work.match(/\b(under|below|less than|max|maximum|up to|budget)\s*\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/);
+            if (pm) {
+                var n = parseFloat(pm[2].replace(/,/g, ''));
+                if (pm[3]) n = n * 1000;
+                if (n > 0) {
+                    out.max_price = n;
+                    applied.push({ key: 'max_price', label: 'Max price ' + money(n) });
+                    work = work.replace(pm[0], ' ');
+                }
+            }
+            /* category: live taxonomy names first (children before
+               groups, longest first), then the synonym table. */
+            var matched = null;
+            var pool = nlCategoryPool().map(function (c) {
+                return { phrase: normName(c.name), name: c.name, cat: c.cat || null,
+                         group: c.parent || c.slug, child: !!c.parent };
+            }).filter(function (c) { return c.phrase.length > 2; });
+            pool.sort(function (a, b) {
+                if (a.child !== b.child) return a.child ? -1 : 1;
+                return b.phrase.length - a.phrase.length;
+            });
+            for (var i = 0; i < pool.length && !matched; i++) {
+                if (containsPhrase(work, pool[i].phrase)) {
+                    matched = pool[i];
+                    work = (' ' + work + ' ').replace(' ' + pool[i].phrase + ' ', ' ');
+                }
+            }
+            if (!matched) {
+                var syns = NL_SYNONYMS.slice().sort(function (a, b) { return b.p.length - a.p.length; });
+                for (var j = 0; j < syns.length && !matched; j++) {
+                    if (containsPhrase(work, syns[j].p)) {
+                        matched = syns[j];
+                        work = (' ' + work + ' ').replace(' ' + syns[j].p + ' ', ' ');
+                    }
+                }
+            }
+            if (matched) {
+                out.category = matched.cat || 'all';
+                out.category_group = matched.group || 'all';
+                applied.push({ key: 'category', label: 'Category: ' + matched.name });
+            }
+            /* fuel / power */
+            var fuels = [ ['petrol', 'Petrol'], ['gasoline', 'Petrol'], ['diesel', 'Diesel'],
+                          ['hybrid', 'Hybrid'], ['electric', 'Electric'], ['ev', 'Electric'] ];
+            for (var f = 0; f < fuels.length; f++) {
+                if (containsPhrase(work, fuels[f][0])) {
+                    out.fuel_value = fuels[f][1];
+                    applied.push({ key: 'fuel_value', label: 'Fuel: ' + fuels[f][1] });
+                    work = (' ' + work + ' ').replace(' ' + fuels[f][0] + ' ', ' ');
+                    break;
+                }
+            }
+            /* condition */
+            var conds = [ ['brand new', 'New'], ['second hand', 'Used'], ['pre owned', 'Used'],
+                          ['preowned', 'Used'], ['used', 'Used'], ['classic', 'Classic'],
+                          ['vintage', 'Classic'], ['new', 'New'] ];
+            for (var c = 0; c < conds.length; c++) {
+                if (containsPhrase(work, conds[c][0])) {
+                    out.condition_value = conds[c][1];
+                    applied.push({ key: 'condition_value', label: 'Condition: ' + conds[c][1] });
+                    work = (' ' + work + ' ').replace(' ' + conds[c][0] + ' ', ' ');
+                    break;
+                }
+            }
+            /* whatever words remain become the keyword search */
+            var rest = work.split(' ').filter(function (w) { return w && !NL_STOP[w]; }).join(' ').trim();
+            out.query_text = rest;
+            if (rest) applied.unshift({ key: 'query_text', label: 'Keyword: \u201C' + rest + '\u201D' });
+            return { filters: out, applied: applied };
+        }
+        function renderNlChips() {
+            var box = el('abp3-nl-chips'); if (!box) return;
+            if (!P3.nl || !P3.nl.applied.length) { box.innerHTML = ''; return; }
+            box.innerHTML = '<span class="text-[11px] text-slate-300 font-semibold mr-1">Understood as:</span>' +
+                P3.nl.applied.map(function (a) {
+                    return '<button onclick="ABP3_removeNlFilter(\'' + a.key + '\')" title="Remove this filter" class="bg-white text-slate-800 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm hover:bg-slate-100">' +
+                        escapeHtml(a.label) + ' <span class="text-slate-400 ml-0.5">\u00D7</span></button>';
+                }).join('') +
+                '<span class="text-[11px] text-slate-400 ml-1">No match? Remove a filter or try different words — results are never invented.</span>';
+        }
+        function applyNl() {
+            if (!P3.nl) return;
+            if (typeof window.ABP1_applySearch === 'function') {
+                window.ABP1_applySearch(P3.nl.filters);
+            } else {
+                /* Fallback if ABP1 failed to load: set the plain
+                   controls and run the base search. */
+                var si = el('search-input'); if (si) si.value = P3.nl.filters.query_text;
+                var fc = el('filter-condition'); if (fc) fc.value = P3.nl.filters.condition_value;
+                var ff = el('filter-fuel'); if (ff) ff.value = P3.nl.filters.fuel_value;
+                if (typeof filterVehicles === 'function') filterVehicles();
+            }
+            renderNlChips();
+        }
+        window.ABP3_smartSearch = function () {
+            var inp = el('abp3-nl-input'); if (!inp) return;
+            var text = (inp.value || '').trim();
+            if (!text) { showToast('Describe what you are looking for first — e.g. "used diesel truck under 25000".'); return; }
+            P3.nl = parseNL(text);
+            if (!P3.nl.applied.length) {
+                showToast('Smart Search could not pick out a category, price, fuel or condition from that. Try words like "diesel", "truck" or "under 5000" — or use the filters above.');
+                renderNlChips();
+                return;
+            }
+            applyNl();
+        };
+        window.ABP3_removeNlFilter = function (key) {
+            if (!P3.nl) return;
+            if (key === 'category') { P3.nl.filters.category = 'all'; P3.nl.filters.category_group = 'all'; }
+            else if (key === 'max_price') P3.nl.filters.max_price = null;
+            else if (key === 'query_text') P3.nl.filters.query_text = '';
+            else P3.nl.filters[key] = 'all';
+            P3.nl.applied = P3.nl.applied.filter(function (a) { return a.key !== key; });
+            applyNl();
+        };
+
+        /* ================= D. SUPPORT ASSISTANT ================= */
+        /* Answers are FUNCTIONS of the live platform_settings row and
+           the flows as implemented in P0–P2. If a needed live value
+           cannot be loaded, the answer says so instead of quoting a
+           number from memory. */
+        async function loadSettings() {
+            if (P3.settings) return P3.settings;
+            var sb = client();
+            if (sb) {
+                try {
+                    var res = await sb.from('platform_settings').select('*').eq('id', 1).single();
+                    if (!res.error && res.data) { P3.settings = res.data; return res.data; }
+                } catch (e) { /* handled by the caller copy */ }
+            }
+            return null;
+        }
+        var QA = [
+            { keys: ['escrow', 'how buying works', 'how to buy', 'buying', 'purchase process', 'checkout', 'safe buying'],
+              answer: function () {
+                  return 'Buying on AutoBay works through bank-wire escrow, in this order: (1) you place the order at checkout and send the payment by bank transfer to the platform bank details shown there; (2) an AutoBay admin verifies the transfer and marks the payment received — your money is then recorded as held in escrow; (3) the admin releases the payout to the seller; (4) you confirm receipt in <strong>My Orders</strong>, which completes the order and unlocks your review. The platform commission is deducted from the sale price at order time, so the price you see is the price you pay.';
+              } },
+            { keys: ['commission', 'fee', 'fees', 'charge', 'percentage', 'cut', 'cost to sell', 'selling cost', 'seller payout', 'get paid', 'paid as a seller'],
+              answer: function (s) {
+                  var rate = s ? (Number(s.commission_rate_pct) || 0) : null;
+                  return 'Sellers pay a commission of ' + (rate !== null ? '<strong>' + rate + '%</strong>' : 'the current platform rate (the live settings value could not be loaded just now)') +
+                      ' of the sale price, charged only when an item actually sells — listing itself is free on the Free plan. The commission is calculated by the platform when the order is placed, and the seller receives the price minus that commission once the admin releases the payout after verifying the buyer\u2019s bank transfer.';
+              } },
+            { keys: ['boost', 'featured', 'promote', 'advertise', 'top listing'],
+              answer: function (s) {
+                  var bp = s ? (Number(s.boost_price_usd) || 0) : null;
+                  return 'A Boost makes a listing Featured (shown first, with the amber ring) and costs ' + (bp !== null ? '<strong>' + money(bp) + '</strong>' : 'the current boost price (the live settings value could not be loaded just now)') +
+                      '. Requesting a boost does not activate it instantly: it is recorded as <strong>pending payment</strong>, and the listing becomes Featured only after an admin confirms your bank transfer in the Pending Payments panel.';
+              } },
+            { keys: ['card', 'credit', 'debit', 'crypto', 'usdt', 'payment method', 'pay by', 'bank wire', 'bank transfer'],
+              answer: function () {
+                  return 'Today the only live payment method is <strong>Bank Wire</strong> into AutoBay\u2019s escrow process. Credit/debit card and Crypto options are shown at checkout as <strong>coming soon</strong> and cannot complete a purchase — there is no card or crypto provider connected yet.';
+              } },
+            { keys: ['dispute', 'problem', 'scam', 'fraud', 'refund', 'not received', 'wrong item', 'complaint', 'never arrived'],
+              answer: function () {
+                  return 'If something goes wrong with an order, open a dispute from <strong>My Orders</strong> (possible while the order is in escrow or after its payout was released). Both you and the seller see the dispute and its status on the order, and an admin reviews it. While a dispute is <strong>Open</strong>, the admin cannot release that order\u2019s payout. When the admin resolves it, their resolution note is shown to both parties. There is no automatic refund button — the dispute is the route, and resolving a dispute by itself does not move money; the admin handles the outcome.';
+              } },
+            { keys: ['review', 'rating', 'stars', 'rate'],
+              answer: function () {
+                  return 'Reviews are tied to real orders: only the buyer of an order can review it, only after they confirm receipt and the order is <strong>Completed</strong>, and only once per order — the review form appears on the order in <strong>My Orders</strong>. A shop\u2019s star rating is the real average of those reviews; a shop with no completed-order reviews shows \u201CNo reviews yet\u201D.';
+              } },
+            { keys: ['verified', 'verification', 'verify', 'badge', 'kyc', 'trust'],
+              answer: function () {
+                  return 'The Verified badge is earned, not bought: in the Seller view, open the <strong>Shop Verification</strong> panel and submit your shop\u2019s business details (legal name, registration and contact details — typed text; there is no document upload). An admin reviews the submission manually and approves or rejects it; the badge appears on your shop and listings only after an approval, and a rejection note is shown back to you in the same panel.';
+              } },
+            { keys: ['plan', 'subscription', 'pro showroom', 'enterprise', 'listing limit', 'how many listings', 'sell on autobay', 'start selling'],
+              answer: function () {
+                  return 'Seller plans: <strong>Free</strong> (up to 2 active listings), <strong>Pro Showroom $99/mo</strong> and <strong>Enterprise Yard $299/mo</strong>. Requesting a paid plan records it as <strong>pending payment</strong> — it activates only after an admin confirms your bank transfer, and your current plan (and its listing limit) stays in force until then.';
+              } },
+            { keys: ['loan', 'finance', 'insurance', 'emi', 'installment', 'calculator'],
+              answer: function (s) {
+                  var fee = s ? (Number(s.finance_lead_fee_usd) || 0) : null;
+                  return 'The auto loan &amp; insurance calculator gives an <strong>estimate only</strong>. If you apply, your application is recorded on AutoBay as a finance lead — it is not sent to any bank automatically, and no partner bank receives it at that moment. The ' + (fee !== null ? money(fee) : '') + ' lead fee is booked only if and when an admin marks the lead as sent to a bank.';
+              } },
+            { keys: ['passport', 'history report', 'vin', 'chassis'],
+              answer: function () {
+                  return 'A listing\u2019s <strong>Vehicle Passport</strong> (in the listing detail view) shows only events AutoBay itself recorded — when the listing was created, price changes, the escrow sale and the order completion — with their real dates and prices. It does not contain external accident, service or recall data. A VIN shown on a listing is labelled <strong>seller-provided</strong>: it is the seller\u2019s entry, not a platform check.';
+              } }
+        ];
+        window.ABP3_openSupport = function () {
+            toggleModal('support-modal');
+            loadSettings();
+        };
+        window.ABP3_askSupport = async function (preset) {
+            var inp = el('abp3-support-q');
+            var box = el('abp3-support-answer'); if (!box) return;
+            var q = (typeof preset === 'string' && preset) ? preset : (inp ? inp.value : '');
+            q = (q || '').trim();
+            if (!q) { showToast('Type a question first — or tap one of the topic buttons.'); return; }
+            if (inp && typeof preset !== 'string') inp.value = '';
+            var s = await loadSettings();
+            var ql = q.toLowerCase();
+            var best = null, bestScore = 0;
+            QA.forEach(function (item) {
+                var score = 0;
+                item.keys.forEach(function (k) { if (ql.indexOf(k) >= 0) score += k.length; });
+                if (score > bestScore) { bestScore = score; best = item; }
+            });
+            var head = '<p class="text-xs font-bold text-slate-500">You asked: ' + escapeHtml(q) + '</p>';
+            if (!best) {
+                box.innerHTML = head + '<p class="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">That topic isn\u2019t covered by the help topics I can answer from AutoBay\u2019s live platform information, and I won\u2019t guess at policies. I can answer questions about: seller commission, boosts, escrow steps, payment methods, disputes, reviews, verification, seller plans, the Vehicle Passport, and the loan calculator. For anything else, please contact the platform admin through the channels you already use for your account.</p>';
+                return;
+            }
+            box.innerHTML = head + '<div class="text-sm text-slate-700 bg-blue-50/60 border border-blue-100 rounded-xl p-3">' + best.answer(s) + '</div>';
+        };
+
+        /* ============ detail view: seller's description ============ */
+        var PREV_detail3 = window.openDetailModal;
+        if (typeof PREV_detail3 === 'function') {
+            window.openDetailModal = async function (id) {
+                var r = PREV_detail3.apply(this, arguments);
+                if (r && typeof r.then === 'function') await r;
+                var body = el('detail-modal-body'); if (!body) return;
+                var v = (typeof vehicles !== 'undefined' && Array.isArray(vehicles))
+                    ? vehicles.find(function (x) { return x.id === id; }) : null;
+                if (v && v.description) {
+                    var wrap = document.createElement('div');
+                    wrap.className = 'space-y-3';
+                    wrap.innerHTML = '<div class="bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-700">' +
+                        '<p class="font-bold uppercase text-[11px] text-slate-900"><i class="fa-solid fa-align-left mr-1"></i> Seller\u2019s Description</p>' +
+                        '<p class="mt-1 whitespace-pre-line text-slate-600">' + escapeHtml(v.description) + '</p></div>';
+                    body.appendChild(wrap);
+                }
+            };
+        }
+
+        /* ================= E. ADMIN RISK FLAGS ================= */
+        /* Three fixed rules over real rows (stated in the panel copy
+           and in P3-CHANGES.md). Informational only. */
+        window.ABP3_renderFraudFlags = async function () {
+            var list = el('abp3-fraud-list'); if (!list) return;
+            var sb = client();
+            if (!sb || !isAdmin()) {
+                list.innerHTML = '<p class="text-xs text-slate-400">Sign in as admin to review risk flags.</p>';
+                return;
+            }
+            list.innerHTML = '<p class="text-xs text-slate-400">Computing flags from live data\u2026</p>';
+            try {
+                var lres = await sb.from('listings').select('id, title, price_usd, category, shop_id, sold');
+                if (lres.error) throw new Error(lres.error.message);
+                var ores = await sb.from('orders').select('id, shop_id');
+                if (ores.error) throw new Error(ores.error.message);
+                var dres = await sb.from('disputes').select('id, order_id, status');
+                if (dres.error) throw new Error(dres.error.message);
+                var sres = await sb.from('shops').select('id, name');
+                var listings = lres.data || [], orders = ores.data || [],
+                    disputes = dres.data || [], shopRows = (!sres.error && sres.data) ? sres.data : [];
+                var nameOf = function (id) {
+                    var s = shopRows.find(function (x) { return x.id === id; });
+                    if (s) return s.name;
+                    var m = shopById(id);
+                    return m ? m.name : 'Shop';
+                };
+                var flags = [];
+                /* Rule 1 — dispute rate per shop */
+                var orderShop = {}, ordersPerShop = {}, disputesPerShop = {}, openPerShop = {};
+                orders.forEach(function (o) {
+                    orderShop[o.id] = o.shop_id;
+                    ordersPerShop[o.shop_id] = (ordersPerShop[o.shop_id] || 0) + 1;
+                });
+                disputes.forEach(function (d) {
+                    var sid = d.order_id ? orderShop[d.order_id] : null;
+                    if (!sid) return;
+                    disputesPerShop[sid] = (disputesPerShop[sid] || 0) + 1;
+                    if (d.status === 'Open') openPerShop[sid] = (openPerShop[sid] || 0) + 1;
+                });
+                Object.keys(disputesPerShop).forEach(function (sid) {
+                    var dc = disputesPerShop[sid], oc = ordersPerShop[sid] || 0;
+                    if (dc >= 2 && oc >= 4 && (dc / oc) >= 0.25) {
+                        flags.push({ rule: 'Rule 1 — Dispute rate', cls: 'bg-red-100 text-red-700',
+                            text: '<strong>' + escapeHtml(nameOf(sid)) + '</strong> has ' + dc + ' dispute(s) across ' + oc +
+                                ' orders (' + Math.round(dc / oc * 100) + '%), ' + (openPerShop[sid] || 0) + ' still open.' });
+                    }
+                });
+                /* Rule 2 — far below the category average */
+                var live = listings.filter(function (l) { return !l.sold; });
+                var byCat = {};
+                live.forEach(function (l) { (byCat[l.category] = byCat[l.category] || []).push(l); });
+                live.forEach(function (l) {
+                    var others = (byCat[l.category] || []).filter(function (x) { return x.id !== l.id; });
+                    if (others.length < 3) return;
+                    var sum = 0; others.forEach(function (x) { sum += Number(x.price_usd) || 0; });
+                    var avg = sum / others.length;
+                    var price = Number(l.price_usd) || 0;
+                    if (avg > 0 && price < avg * 0.5) {
+                        flags.push({ rule: 'Rule 2 — Far below market', cls: 'bg-amber-100 text-amber-800',
+                            text: '<strong>' + escapeHtml(l.title) + '</strong> (' + escapeHtml(nameOf(l.shop_id)) + ') is priced at ' +
+                                money(price) + ' — under half of the ' + money(Math.round(avg)) + ' average of ' + others.length +
+                                ' other live ' + escapeHtml(l.category) + ' listings.' });
+                    }
+                });
+                /* Rule 3 — duplicate live listings (same shop + title) */
+                var seen = {};
+                live.forEach(function (l) {
+                    var key = l.shop_id + '|' + (l.title || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                    (seen[key] = seen[key] || []).push(l);
+                });
+                Object.keys(seen).forEach(function (key) {
+                    var rows = seen[key];
+                    if (rows.length >= 2) {
+                        flags.push({ rule: 'Rule 3 — Duplicate listings', cls: 'bg-blue-100 text-blue-800',
+                            text: '<strong>' + escapeHtml(nameOf(rows[0].shop_id)) + '</strong> has ' + rows.length +
+                                ' live listings with the identical title \u201C' + escapeHtml(rows[0].title) + '\u201D.' });
+                    }
+                });
+                if (!flags.length) {
+                    list.innerHTML = '<p class="text-xs text-slate-400">No flags raised by the three rules on the current data.</p>';
+                    return;
+                }
+                list.innerHTML = flags.map(function (f) {
+                    return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex gap-3 items-start">' +
+                        '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ' + f.cls + '">' + escapeHtml(f.rule) + '</span>' +
+                        '<p class="text-xs text-slate-700">' + f.text + '</p></div>';
+                }).join('');
+            } catch (e) {
+                list.innerHTML = '<p class="text-xs text-red-600">Could not compute risk flags: ' + escapeHtml((e && e.message) || 'unknown error') + '</p>';
+            }
+        };
+        function watchView(viewId, fn) {
+            var view = el(viewId);
+            if (view && window.MutationObserver) {
+                var obs = new MutationObserver(function () {
+                    if (!view.classList.contains('hidden')) fn();
+                });
+                obs.observe(view, { attributes: true, attributeFilter: ['class'] });
+            }
+            window.addEventListener('load', function () {
+                if (view && !view.classList.contains('hidden')) fn();
+            });
+        }
+        watchView('view-admin', window.ABP3_renderFraudFlags);
+    })();
+    </script>
+    <!-- ABP3-INSERT-5 END -->
 </body>
 </html>
