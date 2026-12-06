@@ -1,8 +1,10 @@
 /* ============================================================================
-   Global AutoBay — service worker (PWA app shell)
+   AutoBay — service worker (PWA app shell)
    Strategy:
-     • App shell (HTML, manifest, config, icons, CDN CSS/JS/fonts):
-       cache-first, filled at runtime on first successful fetch.
+     • Page navigations / shell HTML: NETWORK-FIRST (fresh page always wins;
+       cache is only the offline fallback) so deploys reach users at once.
+     • Static assets (manifest, config, icons): cache-first, filled at
+       runtime on first successful fetch.
      • Supabase traffic (REST / Auth / Realtime / Storage): ALWAYS network.
        API responses contain live marketplace + account data and are never
        cached.
@@ -10,12 +12,13 @@
    Bump SHELL_CACHE whenever the shell files change to force an update.
    ============================================================================ */
 
-const SHELL_CACHE = 'autobay-shell-v1';
+const SHELL_CACHE = 'autobay-shell-v2';
 const SHELL_FILES = [
     './',
     './index.html',
     './manifest.json',
     './supabase-config.js',
+    './logo.png',
     './icon-192.png',
     './icon-512.png'
 ];
@@ -55,7 +58,23 @@ self.addEventListener('fetch', (event) => {
         return; // let the browser handle it normally
     }
 
-    // App shell + static assets — cache-first, then network (and cache it).
+    // Page navigations and the shell HTML — network-first, so a fresh
+    // deploy always reaches the user; the cached shell is only the
+    // offline fallback.
+    if (request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+        event.respondWith(
+            fetch(request).then((response) => {
+                if (response && response.status === 200) {
+                    const copy = response.clone();
+                    caches.open(SHELL_CACHE).then((cache) => cache.put('./index.html', copy));
+                }
+                return response;
+            }).catch(() => caches.match('./index.html', { ignoreSearch: true }))
+        );
+        return;
+    }
+
+    // Static assets — cache-first, then network (and cache it).
     event.respondWith(
         caches.match(request, { ignoreSearch: true }).then((cached) => {
             if (cached) return cached;
