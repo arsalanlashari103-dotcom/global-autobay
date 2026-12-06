@@ -193,6 +193,14 @@
                             Search Vehicles
                         </button>
                     </div>
+                    <!-- ABP1-INSERT-1 BEGIN: saved searches entry point (P1) -->
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <button onclick="ABP1_openSavedSearches()" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-bookmark mr-1.5"></i> Saved Searches
+                        </button>
+                        <span class="text-[11px] text-slate-300">Save the current filters and re-run them anytime.</span>
+                    </div>
+                    <!-- ABP1-INSERT-1 END -->
                 </div>
             </div>
 
@@ -220,6 +228,9 @@
                     <i class="fa-solid fa-wrench mr-1.5 text-purple-600"></i> 6. Garages & Car Wash
                 </button>
             </div>
+            <!-- ABP1: child categories of the selected group — rendered by
+                 ABP1-INSERT-4 from the public.categories table (P1) -->
+            <div class="flex overflow-x-auto gap-2 pb-1 no-scrollbar hidden" id="category-subfilters"></div>
 
             <!-- Partner Sponsor Ad Banner (Revenue Stream #5: Platform Advertising) -->
             <div class="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border border-amber-300/60 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -252,6 +263,8 @@
                         Marketplace Listings (<span id="listing-count">0</span>)
                     </h3>
                     <div class="flex items-center gap-3 text-xs text-slate-500">
+                        <!-- ABP1: favourites-only filter toggle (P1) -->
+                        <button id="fav-filter-btn" onclick="ABP1_toggleFavFilter()" class="font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 transition"><i class="fa-solid fa-heart mr-1"></i> Favourites</button>
                         <span><i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Featured Boosts Shown First</span>
                         <span>•</span>
                         <span><i class="fa-solid fa-lock text-emerald-600 mr-1"></i> Bank Wire Escrow Protected</span>
@@ -346,6 +359,37 @@
                     <div id="staff-list" class="space-y-2.5"></div>
                 </div>
             </div>
+
+            <!-- ABP1-INSERT-2 BEGIN: bulk inventory CSV import (P1) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-file-csv text-emerald-600 mr-1.5"></i> Bulk Inventory Import (CSV)</h3>
+                    <span class="text-[11px] text-slate-500">Imported rows go through the exact same insert path — and the same live state — as listings created with “Post Vehicle / Service” (this app has no draft state; normal creates are live immediately, and so are imports).</span>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Storefront</label>
+                            <select id="csv-shop" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">CSV file</label>
+                            <input type="file" id="csv-file" accept=".csv,text/csv" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white">
+                        </div>
+                    </div>
+                    <details class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <summary class="font-bold cursor-pointer text-slate-800">CSV format — click to view</summary>
+                        <p class="mt-2">The first row must be this header:</p>
+                        <p class="mt-1 font-mono text-[11px] break-all bg-white border border-slate-200 rounded-lg p-2">title,category,price,specs,condition,fuel,inspection_score,category_group,service_type,part_name,oem_number,fits_make,fits_model,fits_year</p>
+                        <p class="mt-2">Required per row: <strong>title</strong>, <strong>category</strong> (exactly one of: Cars, Motorcycles &amp; Scooters, Commercial Vehicles, Heavy Machinery, Spare Parts &amp; Accessories, Garage &amp; Services — case-insensitive) and <strong>price</strong> (a number, USD). Everything else is optional: condition defaults to Used, fuel to N/A, inspection_score to 95, and category_group is derived from the category when blank (one of: vehicles, machinery, parts, services, rental, wholesale). Quote any field that contains a comma. Every row is reported below — a failed row is skipped with its reason, never silently dropped.</p>
+                    </details>
+                    <button onclick="ABP1_importCsv()" id="csv-import-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                        <i class="fa-solid fa-upload mr-1.5"></i> Import Listings
+                    </button>
+                    <div id="csv-results" class="space-y-1.5"></div>
+                </div>
+            </div>
+            <!-- ABP1-INSERT-2 END -->
         </section>
 
         <!-- ============================================================== -->
@@ -674,7 +718,7 @@
 
     <!-- 7. Post Vehicle / Service Modal -->
     <div id="vehicle-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-bold text-slate-900">List Vehicle, Part or Service</h3>
                 <button onclick="toggleModal('vehicle-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -684,6 +728,22 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Select Storefront</label>
                     <select id="veh-shop" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></select>
                 </div>
+                <!-- ABP1: top-level category group (P1 unified taxonomy).
+                     Options mirror the groups seeded in public.categories;
+                     ABP1-INSERT-4 keeps this select and the Category select
+                     below in sync (picking a category pre-selects its group;
+                     the seller can still override, e.g. a car under Rental). -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Category Group</label>
+                    <select id="veh-group" onchange="ABP1_onGroupChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        <option value="vehicles">Vehicles</option>
+                        <option value="machinery">Heavy Machinery</option>
+                        <option value="parts">Auto Parts</option>
+                        <option value="services">Garage &amp; Services</option>
+                        <option value="rental">Rental &amp; Leasing</option>
+                        <option value="wholesale">B2B Wholesale</option>
+                    </select>
+                </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Title (Make, Model, Year)</label>
                     <input type="text" id="veh-title" required placeholder="e.g. Mercedes-Benz G63 AMG 2024" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
@@ -691,7 +751,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
-                        <select id="veh-category" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        <select id="veh-category" onchange="ABP1_onCategoryChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
                             <option value="Cars">1. Cars</option>
                             <option value="Motorcycles & Scooters">2. Bikes & Rickshaws</option>
                             <option value="Commercial Vehicles">3. Trucks, Buses & Vans</option>
@@ -733,6 +793,50 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Key Specifications</label>
                     <input type="text" id="veh-specs" required placeholder="0 km • V8 Bi-Turbo • Full Warranty" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <!-- ABP1: part fitment fields — shown for Auto Parts listings;
+                     stored in public.listing_parts by the create path (P1) -->
+                <div id="veh-part-fields" class="hidden space-y-3 border-t border-slate-100 pt-3">
+                    <p class="text-xs font-bold text-slate-800"><i class="fa-solid fa-gears text-indigo-600 mr-1"></i> Part Details &amp; Fitment</p>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Part Name</label>
+                        <input type="text" id="veh-part-name" placeholder="e.g. Brake Pad Set (Front)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">OEM / Part Number</label>
+                            <input type="text" id="veh-oem-number" placeholder="e.g. 04465-0K010" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fits Make</label>
+                            <input type="text" id="veh-part-make" placeholder="e.g. Toyota" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fits Model</label>
+                            <input type="text" id="veh-part-model" placeholder="e.g. Hilux" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fits Year</label>
+                            <input type="text" id="veh-part-year" placeholder="e.g. 2015–2020" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+                </div>
+                <!-- ABP1: service type — shown for Garage & Services listings;
+                     stored in listings.service_type by the create path (P1) -->
+                <div id="veh-service-fields" class="hidden border-t border-slate-100 pt-3">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Service Type</label>
+                    <select id="veh-service-type" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        <option value="">Select service type…</option>
+                        <option>Repair &amp; Maintenance</option>
+                        <option>Detailing &amp; Car Wash</option>
+                        <option>Denting &amp; Painting</option>
+                        <option>Vehicle Inspection</option>
+                        <option>Tyre &amp; Battery Service</option>
+                        <option>Towing &amp; Roadside Assistance</option>
+                        <option>Other Service</option>
+                    </select>
                 </div>
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
                     Publish Listing
@@ -789,6 +893,26 @@
             </div>
         </div>
     </div>
+
+    <!-- ABP1-INSERT-3 BEGIN: saved searches modal (P1) -->
+    <div id="saved-search-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-bookmark text-blue-600 mr-1.5"></i> Saved Searches</h3>
+                <button onclick="toggleModal('saved-search-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Save the current Buyer Market filters as</label>
+                <div class="flex gap-2">
+                    <input type="text" id="saved-search-name" placeholder="e.g. Toyota parts under $500" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    <button onclick="ABP1_saveCurrentSearch()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Save</button>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1.5">Saved searches are stored on your account and can be re-run anytime. Search alerts / email notifications are not available yet — nothing is sent automatically.</p>
+            </div>
+            <div id="saved-search-list" class="space-y-2"></div>
+        </div>
+    </div>
+    <!-- ABP1-INSERT-3 END -->
 
     <!-- Footer -->
     <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-12 py-8">
@@ -1033,6 +1157,9 @@
                             <span class="text-lg font-extrabold text-slate-900">$${v.price.toLocaleString()}</span>
                         </div>
                         <div class="flex items-center gap-1.5">
+                            <button data-fav-id="${escapeHtml(v.id)}" title="Save to favourites" class="fav-btn p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-400 text-xs">
+                                <i class="fa-solid fa-heart"></i>
+                            </button>
                             <button data-chat-shop="${escapeHtml(shop.name)}" title="Chat with Seller" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs">
                                 <i class="fa-solid fa-comment-dots"></i>
                             </button>
@@ -1330,7 +1457,16 @@
                 icon: iconMap[cat] || 'fa-car',
                 color: 'bg-blue-100 text-blue-600',
                 sold: false,
-                history: 'Dealer Verified • Inspection Report Attached'
+                history: 'Dealer Verified • Inspection Report Attached',
+                // P1: unified taxonomy + part/service fields (guarded reads —
+                // the form fields come from the P1 markup; absent = unset)
+                categoryGroup: (document.getElementById('veh-group') || {}).value || undefined,
+                serviceType: (document.getElementById('veh-service-type') || {}).value || '',
+                partName: (document.getElementById('veh-part-name') || {}).value || '',
+                oemNumber: (document.getElementById('veh-oem-number') || {}).value || '',
+                fitsMake: (document.getElementById('veh-part-make') || {}).value || '',
+                fitsModel: (document.getElementById('veh-part-model') || {}).value || '',
+                fitsYear: (document.getElementById('veh-part-year') || {}).value || ''
             });
 
             e.target.reset();
@@ -1629,7 +1765,10 @@
                      condition: r.condition, fuel: r.fuel, price: num(r.price_usd),
                      specs: r.specs || '', inspection: r.inspection_score,
                      featured: !!r.featured, icon: r.icon, color: r.color,
-                     sold: !!r.sold, history: r.history || '' };
+                     sold: !!r.sold, history: r.history || '',
+                     // P1: taxonomy group + service type (additive columns)
+                     categoryGroup: r.category_group || null,
+                     serviceType: r.service_type || '' };
         }
         function mapOrder(r) {
             return { orderId: r.order_code, title: r.title_snapshot, method: r.payment_method,
@@ -1912,10 +2051,23 @@
                 'Spare Parts & Accessories': 'fa-gears',
                 'Garage & Services': 'fa-wrench'
             };
+            // P1: category_group + service_type come from the new form
+            // fields (guarded — absent element = group derived from the
+            // category / no service type). Part fitment fields are read
+            // now, BEFORE e.target.reset() clears the form.
+            var groupEl = document.getElementById('veh-group');
+            var svcEl = document.getElementById('veh-service-type');
+            var partName = (document.getElementById('veh-part-name') || {}).value || '';
+            var oemNumber = (document.getElementById('veh-oem-number') || {}).value || '';
+            var fitsMake = (document.getElementById('veh-part-make') || {}).value || '';
+            var fitsModel = (document.getElementById('veh-part-model') || {}).value || '';
+            var fitsYear = (document.getElementById('veh-part-year') || {}).value || '';
             var res = await sb.from('listings').insert({
                 shop_id: document.getElementById('veh-shop').value,
                 title: document.getElementById('veh-title').value,
                 category: cat,
+                category_group: (groupEl && groupEl.value) || (window.ABP1_groupForCategory ? window.ABP1_groupForCategory(cat) : 'vehicles'),
+                service_type: (svcEl && svcEl.value) ? svcEl.value : null,
                 condition: document.getElementById('veh-condition').value,
                 fuel: document.getElementById('veh-fuel').value,
                 price_usd: parseFloat(document.getElementById('veh-price').value),
@@ -1925,13 +2077,29 @@
                 icon: iconMap[cat] || 'fa-car',
                 color: 'bg-blue-100 text-blue-600',
                 history: 'Dealer Verified • Inspection Report Attached'
-            });
+            }).select('id').single();
             if (res.error) { showToast('Could not publish listing: ' + res.error.message); return; }
+            // P1: part fitment lives in listing_parts (1:1 with the
+            // listing). A failure here must not lose the listing — the
+            // seller is told plainly instead.
+            var partError = null;
+            if (partName || oemNumber || fitsMake || fitsModel || fitsYear) {
+                var pRes = await sb.from('listing_parts').insert({
+                    listing_id: res.data.id,
+                    part_name: partName, oem_number: oemNumber,
+                    fits_make: fitsMake, fits_model: fitsModel, fits_year: fitsYear
+                });
+                if (pRes.error) partError = pRes.error.message;
+            }
             e.target.reset();
             toggleModal('vehicle-modal');
             await loadListings();
             renderAll();
-            showToast('Vehicle / Service published to Global Marketplace!');
+            if (partError) {
+                showToast('Listing published, but part details failed to save: ' + partError);
+            } else {
+                showToast('Vehicle / Service published to Global Marketplace!');
+            }
         };
 
         /* Phase B — boost: a boost_purchases row. P0 FIX: the client no
@@ -2807,5 +2975,929 @@
     })();
     </script>
     <!-- ABP-INSERT-6 END -->
+
+    <!-- ABP1-INSERT-4 BEGIN =================================================
+         ADDITION — P1 MARKETPLACE CORE: unified categories, parts &
+         service listing data, favourites
+         (audit rows: "Marketplace category taxonomy §4", "Buyer search &
+         filters §6", "Favorites / saved searches §6", "Garage & Service
+         Booking §14" — P1)
+         -------------------------------------------------------------------
+         • Categories: public.categories is the source of truth (seeded
+           by p1-marketplace-core.sql). The homepage nav (group chips +
+           child chips) and the listing form's category options are
+           rendered from it. Each child category maps to one of the six
+           existing listing_category enum values, so listings / checkout /
+           orders / P0 behaviour are untouched. If the table cannot be
+           loaded (demo mode / offline), a built-in mirror of the same
+           seed is used so the nav still renders.
+         • Listings carry category_group (P1 column) + service_type;
+           part fitment lives in public.listing_parts (1:1).
+         • filterVehicles is replaced by a superset of the data-layer
+           version: same PostgREST filters + category_group + favourites
+           + part-field search (title / specs / category / service_type
+           and listing_parts.part_name / oem_number / fits_*). On any
+           query error it falls back to the previous implementation.
+         • Favourites are real rows in public.favourites (own-rows RLS).
+           Signed-out visitors are asked to sign in — nothing is faked
+           into local storage. Demo mode keeps them in memory only, like
+           every other demo feature.
+         • Service enquiry: the button in the detail view posts ONE real
+           buyer message ("Service enquiry — …") into the existing
+           (buyer, shop) conversation and opens that chat. No separate
+           booking system is simulated.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() { var b = backend(); return (b && b.enabled && b.client) ? b.client : null; }
+        function num(v) { return (v === null || v === undefined) ? 0 : Number(v); }
+
+        /* Category-enum → group map. MUST mirror the backfill CASE in
+           p1-marketplace-core.sql exactly. */
+        var GROUP_FOR_CATEGORY = {
+            'Cars': 'vehicles',
+            'Motorcycles & Scooters': 'vehicles',
+            'Commercial Vehicles': 'vehicles',
+            'Heavy Machinery': 'machinery',
+            'Spare Parts & Accessories': 'parts',
+            'Garage & Services': 'services'
+        };
+        window.ABP1_groupForCategory = function (cat) {
+            return GROUP_FOR_CATEGORY[cat] || 'vehicles';
+        };
+        function groupOf(v) { return v.categoryGroup || GROUP_FOR_CATEGORY[v.category] || 'vehicles'; }
+
+        /* Built-in mirror of the categories seed (same rows as
+           p1-marketplace-core.sql). Used only when the table cannot be
+           read; the table wins whenever it loads. */
+        var TAXONOMY = [
+            { slug: 'vehicles',  name: 'Vehicles',          parent: null, cat: null, icon: 'fa-car',           sort: 1 },
+            { slug: 'machinery', name: 'Heavy Machinery',   parent: null, cat: null, icon: 'fa-tractor',       sort: 2 },
+            { slug: 'parts',     name: 'Auto Parts',        parent: null, cat: null, icon: 'fa-gears',         sort: 3 },
+            { slug: 'services',  name: 'Garage & Services', parent: null, cat: null, icon: 'fa-wrench',        sort: 4 },
+            { slug: 'rental',    name: 'Rental & Leasing',  parent: null, cat: null, icon: 'fa-key',           sort: 5 },
+            { slug: 'wholesale', name: 'B2B Wholesale',     parent: null, cat: null, icon: 'fa-boxes-stacked', sort: 6 },
+            { slug: 'cars',                   name: 'Cars',                        parent: 'vehicles',  cat: 'Cars',                        icon: 'fa-car-side',        sort: 1 },
+            { slug: 'electric-vehicles',      name: 'Electric Vehicles',           parent: 'vehicles',  cat: 'Cars',                        icon: 'fa-charging-station', sort: 2 },
+            { slug: 'hybrid-vehicles',        name: 'Hybrid Vehicles',             parent: 'vehicles',  cat: 'Cars',                        icon: 'fa-leaf',            sort: 3 },
+            { slug: 'classic-vehicles',       name: 'Classic Vehicles',            parent: 'vehicles',  cat: 'Cars',                        icon: 'fa-star',            sort: 4 },
+            { slug: 'suvs-crossovers',        name: 'SUVs & Crossovers',           parent: 'vehicles',  cat: 'Cars',                        icon: 'fa-truck-pickup',    sort: 5 },
+            { slug: 'motorcycles-scooters',   name: 'Motorcycles & Scooters',      parent: 'vehicles',  cat: 'Motorcycles & Scooters',      icon: 'fa-motorcycle',      sort: 6 },
+            { slug: 'rickshaws',              name: 'Rickshaws & Three-Wheelers',  parent: 'vehicles',  cat: 'Motorcycles & Scooters',      icon: 'fa-motorcycle',      sort: 7 },
+            { slug: 'commercial-vehicles',    name: 'Commercial Vehicles',         parent: 'vehicles',  cat: 'Commercial Vehicles',         icon: 'fa-truck',           sort: 8 },
+            { slug: 'trucks',                 name: 'Trucks',                      parent: 'vehicles',  cat: 'Commercial Vehicles',         icon: 'fa-truck',           sort: 9 },
+            { slug: 'buses-vans',             name: 'Buses & Vans',                parent: 'vehicles',  cat: 'Commercial Vehicles',         icon: 'fa-bus',             sort: 10 },
+            { slug: 'heavy-machinery',         name: 'Heavy Machinery',           parent: 'machinery', cat: 'Heavy Machinery', icon: 'fa-tractor',        sort: 1 },
+            { slug: 'tractors-agricultural',   name: 'Tractors & Agricultural',   parent: 'machinery', cat: 'Heavy Machinery', icon: 'fa-tractor',        sort: 2 },
+            { slug: 'excavators-construction', name: 'Excavators & Construction', parent: 'machinery', cat: 'Heavy Machinery', icon: 'fa-person-digging', sort: 3 },
+            { slug: 'cranes-lifting',          name: 'Cranes & Lifting',          parent: 'machinery', cat: 'Heavy Machinery', icon: 'fa-weight-hanging', sort: 4 },
+            { slug: 'forklifts-industrial',    name: 'Forklifts & Industrial',    parent: 'machinery', cat: 'Heavy Machinery', icon: 'fa-dolly',          sort: 5 },
+            { slug: 'spare-parts',          name: 'Spare Parts & Accessories', parent: 'parts', cat: 'Spare Parts & Accessories', icon: 'fa-gears',       sort: 1 },
+            { slug: 'engines-transmissions', name: 'Engines & Transmissions',  parent: 'parts', cat: 'Spare Parts & Accessories', icon: 'fa-gear',        sort: 2 },
+            { slug: 'tyres-wheels',         name: 'Tyres & Wheels',            parent: 'parts', cat: 'Spare Parts & Accessories', icon: 'fa-life-ring',   sort: 3 },
+            { slug: 'batteries-electrical', name: 'Batteries & Electrical',    parent: 'parts', cat: 'Spare Parts & Accessories', icon: 'fa-car-battery', sort: 4 },
+            { slug: 'body-interior',        name: 'Body & Interior Parts',     parent: 'parts', cat: 'Spare Parts & Accessories', icon: 'fa-car',         sort: 5 },
+            { slug: 'oils-fluids',          name: 'Oils & Fluids',             parent: 'parts', cat: 'Spare Parts & Accessories', icon: 'fa-oil-can',     sort: 6 },
+            { slug: 'garage-services',    name: 'Garage & Services',          parent: 'services', cat: 'Garage & Services', icon: 'fa-wrench',            sort: 1 },
+            { slug: 'repair-maintenance', name: 'Repair & Maintenance',       parent: 'services', cat: 'Garage & Services', icon: 'fa-screwdriver-wrench', sort: 2 },
+            { slug: 'detailing-car-wash', name: 'Detailing & Car Wash',       parent: 'services', cat: 'Garage & Services', icon: 'fa-spray-can',         sort: 3 },
+            { slug: 'denting-painting',   name: 'Denting & Painting',         parent: 'services', cat: 'Garage & Services', icon: 'fa-paint-roller',      sort: 4 },
+            { slug: 'vehicle-inspection', name: 'Vehicle Inspection',         parent: 'services', cat: 'Garage & Services', icon: 'fa-clipboard-check',   sort: 5 },
+            { slug: 'towing-roadside',    name: 'Towing & Roadside Assistance', parent: 'services', cat: 'Garage & Services', icon: 'fa-truck',            sort: 6 },
+            { slug: 'vehicle-rental',   name: 'Vehicle Rental',   parent: 'rental', cat: 'Cars',            icon: 'fa-key',           sort: 1 },
+            { slug: 'machinery-rental', name: 'Machinery Rental', parent: 'rental', cat: 'Heavy Machinery', icon: 'fa-key',           sort: 2 },
+            { slug: 'vehicle-leasing',  name: 'Vehicle Leasing',  parent: 'rental', cat: 'Cars',            icon: 'fa-file-contract', sort: 3 },
+            { slug: 'wholesale-vehicles', name: 'Wholesale Vehicles', parent: 'wholesale', cat: 'Commercial Vehicles',       icon: 'fa-boxes-stacked', sort: 1 },
+            { slug: 'wholesale-parts',    name: 'Wholesale Parts',    parent: 'wholesale', cat: 'Spare Parts & Accessories', icon: 'fa-boxes-stacked', sort: 2 },
+            { slug: 'fleet-procurement',  name: 'Fleet Procurement',  parent: 'wholesale', cat: 'Commercial Vehicles',       icon: 'fa-truck',         sort: 3 }
+        ];
+
+        var P1 = {
+            group: 'all',          // active top-level group filter ('all' = none)
+            favOnly: false,        // favourites-only grid filter
+            priceOverride: null,   // exact max_price from a saved search whose
+                                   // value is not one of the select's buckets
+            categories: null,      // loaded taxonomy rows (DB or mirror)
+            favs: {}               // listing_id -> true for the signed-in user
+        };
+        window.ABP1_state = P1;
+
+        /* ---------------- categories: load + render ---------------- */
+        async function loadCategories() {
+            var sb = client();
+            if (sb) {
+                try {
+                    var res = await sb.from('categories').select('*')
+                        .eq('is_active', true).order('sort_order', { ascending: true });
+                    if (!res.error && res.data && res.data.length) {
+                        P1.categories = res.data.map(function (r) {
+                            return { slug: r.slug, name: r.name, parent: r.parent_slug,
+                                     cat: r.listing_category, icon: r.icon || 'fa-tag',
+                                     sort: r.sort_order || 0 };
+                        });
+                        return;
+                    }
+                } catch (e) { /* fall through to the mirror */ }
+            }
+            P1.categories = TAXONOMY.slice();
+        }
+        function groups() { return P1.categories.filter(function (c) { return !c.parent; }); }
+        function childrenOf(slug) { return P1.categories.filter(function (c) { return c.parent === slug; }); }
+        function groupName(slug) {
+            var g = groups().filter(function (x) { return x.slug === slug; })[0];
+            return g ? g.name : slug;
+        }
+
+        function chipCls(active) {
+            return 'cat-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shadow-sm transition ' +
+                (active ? 'bg-slate-900 text-white'
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200');
+        }
+        function renderNav() {
+            var nav = el('category-filters');
+            if (!nav || !P1.categories) return;
+            var html = '<button onclick="ABP1_setGroup(\'all\')" class="' + chipCls(P1.group === 'all') + '">' +
+                '<i class="fa-solid fa-layer-group mr-1.5"></i> All Categories</button>';
+            html += groups().map(function (g) {
+                return '<button onclick="ABP1_setGroup(\'' + g.slug + '\')" class="' + chipCls(P1.group === g.slug) + '">' +
+                    '<i class="fa-solid ' + escapeHtml(g.icon) + ' mr-1.5"></i> ' + escapeHtml(g.name) + '</button>';
+            }).join('');
+            nav.innerHTML = html;
+
+            var sub = el('category-subfilters');
+            if (!sub) return;
+            if (P1.group === 'all') { sub.classList.add('hidden'); sub.innerHTML = ''; return; }
+            var html2 = '<button onclick="ABP1_setChild(\'all\')" class="' + chipCls(currentCategory === 'all') + '">' +
+                'All ' + escapeHtml(groupName(P1.group)) + '</button>';
+            html2 += childrenOf(P1.group).map(function (c) {
+                return '<button onclick="ABP1_setChild(\'' + escapeHtml(c.cat) + '\')" class="' + chipCls(currentCategory === c.cat) + '">' +
+                    '<i class="fa-solid ' + escapeHtml(c.icon) + ' mr-1.5"></i> ' + escapeHtml(c.name) + '</button>';
+            }).join('');
+            sub.innerHTML = html2;
+            sub.classList.remove('hidden');
+        }
+        window.ABP1_setGroup = function (slug) {
+            P1.group = slug;
+            currentCategory = 'all';
+            renderNav();
+            filterVehicles();
+        };
+        window.ABP1_setChild = function (cat) {
+            currentCategory = cat;
+            renderNav();
+            filterVehicles();
+        };
+
+        /* ------------- listing form: options + field sync ------------- */
+        function buildCategoryOptions() {
+            var sel = el('veh-category');
+            if (!sel || !P1.categories) return;
+            var cur = sel.value;
+            sel.innerHTML = groups().map(function (g) {
+                var kids = childrenOf(g.slug);
+                if (!kids.length) return '';
+                return '<optgroup label="' + escapeHtml(g.name) + '">' + kids.map(function (c) {
+                    return '<option value="' + escapeHtml(c.cat) + '" data-group="' + escapeHtml(g.slug) + '">' +
+                        escapeHtml(c.name) + '</option>';
+                }).join('') + '</optgroup>';
+            }).join('');
+            for (var i = 0; i < sel.options.length; i++) {
+                if (sel.options[i].value === cur) { sel.selectedIndex = i; break; }
+            }
+            window.ABP1_onCategoryChange();
+        }
+        function syncFormFields() {
+            var grp = el('veh-group'); var cat = el('veh-category');
+            var g = grp ? grp.value : '';
+            var c = cat ? cat.value : '';
+            var pf = el('veh-part-fields');
+            if (pf) pf.classList.toggle('hidden', !(g === 'parts' || c === 'Spare Parts & Accessories'));
+            var sf = el('veh-service-fields');
+            if (sf) sf.classList.toggle('hidden', !(g === 'services' || c === 'Garage & Services'));
+        }
+        window.ABP1_onCategoryChange = function () {
+            var sel = el('veh-category'); var grp = el('veh-group');
+            if (sel && grp) {
+                var opt = sel.options[sel.selectedIndex];
+                var g = opt ? opt.getAttribute('data-group') : null;
+                grp.value = g || window.ABP1_groupForCategory(sel.value);
+            }
+            syncFormFields();
+        };
+        window.ABP1_onGroupChange = function () { syncFormFields(); };
+
+        var PREV_openAdd = window.openAddVehicleModal;
+        if (typeof PREV_openAdd === 'function') {
+            window.openAddVehicleModal = function () {
+                var r = PREV_openAdd.apply(this, arguments);
+                if (r && typeof r.then === 'function') {
+                    return r.then(function () { syncFormFields(); });
+                }
+                syncFormFields();
+                return r;
+            };
+        }
+
+        /* ------------- search/filter: superset replacement ------------- */
+        var PREV_filterVehicles = window.filterVehicles;
+        function ABP1_mapListing(r) {
+            return { id: r.id, shopId: r.shop_id, title: r.title, category: r.category,
+                     condition: r.condition, fuel: r.fuel, price: num(r.price_usd),
+                     specs: r.specs || '', inspection: r.inspection_score,
+                     featured: !!r.featured, icon: r.icon, color: r.color,
+                     sold: !!r.sold, history: r.history || '',
+                     categoryGroup: r.category_group || null,
+                     serviceType: r.service_type || '' };
+        }
+        function mergeRows(rows) {
+            rows.forEach(function (row) {
+                var i = vehicles.findIndex(function (x) { return x.id === row.id; });
+                if (i >= 0) vehicles[i] = row; else vehicles.push(row);
+            });
+        }
+        function demoFilter() {
+            var q = el('search-input').value.toLowerCase();
+            var cond = el('filter-condition').value;
+            var fuel = el('filter-fuel').value;
+            var maxPrice = (P1.priceOverride !== null) ? String(P1.priceOverride) : el('filter-price').value;
+            var filtered = vehicles.filter(function (v) {
+                var matchGroup = P1.group === 'all' || groupOf(v) === P1.group;
+                var matchCat = currentCategory === 'all' || v.category === currentCategory;
+                var matchCond = cond === 'all' || v.condition === cond;
+                var matchFuel = fuel === 'all' || v.fuel === fuel;
+                var matchPrice = maxPrice === 'all' || v.price <= parseFloat(maxPrice);
+                var matchFav = !P1.favOnly || !!P1.favs[v.id];
+                var hay = (v.title + ' ' + v.specs + ' ' + v.category + ' ' +
+                           (v.serviceType || '') + ' ' + (v.partName || '') + ' ' +
+                           (v.oemNumber || '') + ' ' + (v.fitsMake || '') + ' ' +
+                           (v.fitsModel || '') + ' ' + (v.fitsYear || '')).toLowerCase();
+                return matchGroup && matchCat && matchCond && matchFuel &&
+                       matchPrice && matchFav && hay.indexOf(q) !== -1;
+            });
+            filtered.sort(function (a, b) { return (b.featured === true) - (a.featured === true); });
+            renderVehiclesGrid(filtered);
+        }
+
+        window.filterVehicles = async function () {
+            var sb = client();
+            if (!sb) { demoFilter(); return; }
+            try {
+                var q = el('search-input').value.trim();
+                var cond = el('filter-condition').value;
+                var fuel = el('filter-fuel').value;
+                var maxPrice = (P1.priceOverride !== null) ? String(P1.priceOverride) : el('filter-price').value;
+
+                function applyFilters(query) {
+                    if (P1.group !== 'all') query = query.eq('category_group', P1.group);
+                    if (currentCategory !== 'all') query = query.eq('category', currentCategory);
+                    if (cond !== 'all') query = query.eq('condition', cond);
+                    if (fuel !== 'all') query = query.eq('fuel', fuel);
+                    if (maxPrice !== 'all') query = query.lte('price_usd', parseFloat(maxPrice));
+                    if (P1.favOnly) {
+                        var ids = Object.keys(P1.favs);
+                        query = query.in('id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
+                    }
+                    return query;
+                }
+
+                var main = applyFilters(sb.from('listings').select('*'));
+                if (q) {
+                    var like = '%' + q + '%';
+                    main = main.or('title.ilike.' + like + ',specs.ilike.' + like +
+                                   ',category.ilike.' + like + ',service_type.ilike.' + like);
+                }
+                main = main.order('featured', { ascending: false })
+                           .order('created_at', { ascending: false });
+                var res = await main;
+                if (res.error) throw res.error;
+                var rows = res.data.map(ABP1_mapListing);
+
+                /* Part-field search: match the keyword against
+                   listing_parts, then pull those listings through the
+                   SAME filters and merge. */
+                if (q) {
+                    var plike = '%' + q + '%';
+                    var pres = await sb.from('listing_parts').select('listing_id')
+                        .or('part_name.ilike.' + plike + ',oem_number.ilike.' + plike +
+                            ',fits_make.ilike.' + plike + ',fits_model.ilike.' + plike +
+                            ',fits_year.ilike.' + plike);
+                    if (!pres.error && pres.data && pres.data.length) {
+                        var have = {};
+                        rows.forEach(function (r) { have[r.id] = true; });
+                        var want = pres.data.map(function (p) { return p.listing_id; })
+                                            .filter(function (id) { return !have[id]; });
+                        if (want.length) {
+                            var extra = await applyFilters(sb.from('listings').select('*').in('id', want));
+                            if (!extra.error && extra.data) {
+                                rows = rows.concat(extra.data.map(ABP1_mapListing));
+                                rows.sort(function (a, b) { return (b.featured === true) - (a.featured === true); });
+                            }
+                        }
+                    }
+                }
+                mergeRows(rows);
+                renderVehiclesGrid(rows);
+            } catch (e) {
+                /* Degrade to the previous implementation rather than
+                   leaving the grid stale. */
+                if (typeof PREV_filterVehicles === 'function') PREV_filterVehicles();
+            }
+        };
+        var priceSel = el('filter-price');
+        if (priceSel) priceSel.addEventListener('change', function () { P1.priceOverride = null; });
+
+        /* Saved-search runner (used by ABP1-INSERT-5): applies a stored
+           filter set to the live controls, then re-runs the search. */
+        window.ABP1_applySearch = function (f) {
+            el('search-input').value = f.query_text || '';
+            el('filter-condition').value = f.condition_value || 'all';
+            el('filter-fuel').value = f.fuel_value || 'all';
+            P1.priceOverride = null;
+            var ps = el('filter-price');
+            if (f.max_price === null || f.max_price === undefined) {
+                ps.value = 'all';
+            } else {
+                var found = false;
+                for (var i = 0; i < ps.options.length; i++) {
+                    if (parseFloat(ps.options[i].value) === Number(f.max_price)) {
+                        ps.selectedIndex = i; found = true; break;
+                    }
+                }
+                if (!found) { ps.value = 'all'; P1.priceOverride = Number(f.max_price); }
+            }
+            P1.group = f.category_group || 'all';
+            currentCategory = f.category || 'all';
+            renderNav();
+            filterVehicles();
+        };
+
+        /* ------------------------- favourites ------------------------- */
+        function refreshFavButtons() {
+            var btns = document.querySelectorAll('[data-fav-id]');
+            for (var i = 0; i < btns.length; i++) {
+                var on = !!P1.favs[btns[i].getAttribute('data-fav-id')];
+                btns[i].classList.toggle('text-rose-500', on);
+                btns[i].classList.toggle('border-rose-300', on);
+                btns[i].classList.toggle('text-slate-400', !on);
+            }
+        }
+        async function loadFavourites() {
+            var sb = client(); var b = backend();
+            P1.favs = {};
+            if (sb && b && b.user) {
+                var res = await sb.from('favourites').select('listing_id').eq('user_id', b.user.id);
+                if (!res.error && res.data) {
+                    res.data.forEach(function (r) { P1.favs[r.listing_id] = true; });
+                }
+            }
+            refreshFavButtons();
+        }
+        var PREV_grid = window.renderVehiclesGrid;
+        if (typeof PREV_grid === 'function') {
+            window.renderVehiclesGrid = function () {
+                var r = PREV_grid.apply(this, arguments);
+                refreshFavButtons();
+                return r;
+            };
+        }
+        window.ABP1_toggleFavourite = async function (id) {
+            var sb = client(); var b = backend();
+            if (sb && (!b || !b.user)) { showToast('Sign in to save favourites.'); return; }
+            if (sb && b && b.user) {
+                if (P1.favs[id]) {
+                    var del = await sb.from('favourites').delete()
+                        .eq('user_id', b.user.id).eq('listing_id', id);
+                    if (del.error) { showToast('Could not remove favourite: ' + del.error.message); return; }
+                    delete P1.favs[id];
+                } else {
+                    var ins = await sb.from('favourites').insert({ user_id: b.user.id, listing_id: id });
+                    if (ins.error) { showToast('Could not save favourite: ' + ins.error.message); return; }
+                    P1.favs[id] = true;
+                }
+            } else {
+                /* Demo mode: in-memory only, like every other demo feature. */
+                if (P1.favs[id]) delete P1.favs[id]; else P1.favs[id] = true;
+            }
+            refreshFavButtons();
+            if (P1.favOnly) filterVehicles();
+        };
+        window.ABP1_toggleFavFilter = function () {
+            var sb = client(); var b = backend();
+            if (!P1.favOnly && sb && (!b || !b.user)) { showToast('Sign in to see your favourites.'); return; }
+            P1.favOnly = !P1.favOnly;
+            var btn = el('fav-filter-btn');
+            if (btn) {
+                btn.classList.toggle('bg-rose-50', P1.favOnly);
+                btn.classList.toggle('text-rose-600', P1.favOnly);
+                btn.classList.toggle('border-rose-300', P1.favOnly);
+            }
+            filterVehicles();
+        };
+
+        /* ------------- detail view: part / service / favourite ------------- */
+        var PREV_detail = window.openDetailModal;
+        if (typeof PREV_detail === 'function') {
+            window.openDetailModal = async function (id) {
+                var r = PREV_detail.apply(this, arguments);
+                if (r && typeof r.then === 'function') await r;
+                await augmentDetail(id);
+            };
+        }
+        async function augmentDetail(id) {
+            var body = el('detail-modal-body');
+            if (!body) return;
+            var v = vehicles.find(function (x) { return x.id === id; });
+            if (!v) return;
+            var html = '<p class="text-[11px] text-slate-400">Listed in <strong>' +
+                escapeHtml(P1.categories ? groupName(groupOf(v)) : groupOf(v)) + '</strong> &rarr; ' +
+                escapeHtml(v.category) + '</p>';
+
+            var part = null;
+            var sb = client();
+            if (sb) {
+                try {
+                    var pres = await sb.from('listing_parts').select('*')
+                        .eq('listing_id', id).maybeSingle();
+                    if (!pres.error) part = pres.data;
+                } catch (e) { /* no part row — nothing to show */ }
+            } else if (v.partName || v.oemNumber || v.fitsMake || v.fitsModel || v.fitsYear) {
+                part = { part_name: v.partName || '', oem_number: v.oemNumber || '',
+                         fits_make: v.fitsMake || '', fits_model: v.fitsModel || '',
+                         fits_year: v.fitsYear || '' };
+            }
+            if (part) {
+                var fits = [part.fits_make, part.fits_model, part.fits_year]
+                    .filter(function (x) { return !!x; }).join(' ');
+                html += '<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-1.5 text-xs text-indigo-900">' +
+                    '<p class="font-bold uppercase text-[11px]"><i class="fa-solid fa-gears mr-1"></i> Part Details &amp; Fitment</p>' +
+                    (part.part_name ? '<p><span class="font-semibold">Part:</span> ' + escapeHtml(part.part_name) + '</p>' : '') +
+                    (part.oem_number ? '<p><span class="font-semibold">OEM / Part #:</span> ' + escapeHtml(part.oem_number) + '</p>' : '') +
+                    (fits ? '<p><span class="font-semibold">Fits:</span> ' + escapeHtml(fits) + '</p>' : '') +
+                    '</div>';
+            }
+            if (v.serviceType) {
+                html += '<div class="bg-purple-50 border border-purple-200 rounded-xl p-4 space-y-2 text-xs text-purple-900">' +
+                    '<p class="font-bold uppercase text-[11px]"><i class="fa-solid fa-wrench mr-1"></i> Service: ' + escapeHtml(v.serviceType) + '</p>' +
+                    '<p>Send a booking enquiry to this garage — it is posted as a real message in your existing chat thread with them, labelled as a service enquiry.</p>' +
+                    '<button data-service-enquiry="' + escapeHtml(v.id) + '" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs">Send Service Enquiry</button>' +
+                    '</div>';
+            }
+            html += '<button data-fav-id="' + escapeHtml(v.id) + '" class="fav-btn w-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 font-bold py-2.5 rounded-xl text-xs">' +
+                '<i class="fa-solid fa-heart mr-1.5"></i> Save to Favourites</button>';
+
+            var wrap = document.createElement('div');
+            wrap.className = 'space-y-3';
+            wrap.innerHTML = html;
+            body.appendChild(wrap);
+            refreshFavButtons();
+        }
+
+        /* ------------- service enquiry → existing chat flow ------------- */
+        window.ABP1_serviceEnquiry = async function (id) {
+            var v = vehicles.find(function (x) { return x.id === id; });
+            if (!v) return;
+            var shop = shops.find(function (s) { return s.id === v.shopId; });
+            if (!shop) { showToast('Seller not found for this listing.'); return; }
+            var label = 'Service enquiry — ' + v.title +
+                (v.serviceType ? ' (' + v.serviceType + ')' : '') +
+                '. I would like to book this service.';
+            var sb = client(); var b = backend();
+            if (sb && (!b || !b.user)) { showToast('Sign in to send a service enquiry.'); return; }
+            if (sb && b && b.user) {
+                /* Find-or-create the SAME (buyer, shop) conversation the
+                   chat UI uses; the listing link is set at creation
+                   (buyers have no UPDATE policy on conversations). The
+                   enquiry itself is a real buyer message in that thread. */
+                var conv = await sb.from('conversations').select('*')
+                    .eq('buyer_id', b.user.id).eq('shop_id', shop.id).maybeSingle();
+                var convo = (!conv.error && conv.data) ? conv.data : null;
+                if (!convo) {
+                    var ins = await sb.from('conversations')
+                        .insert({ buyer_id: b.user.id, shop_id: shop.id, listing_id: id })
+                        .select().single();
+                    if (ins.error) { showToast('Enquiry failed: ' + ins.error.message); return; }
+                    convo = ins.data;
+                }
+                var msg = await sb.from('messages').insert({
+                    conversation_id: convo.id, sender_id: b.user.id,
+                    sender_role: 'buyer', body: label
+                });
+                if (msg.error) { showToast('Enquiry failed: ' + msg.error.message); return; }
+                showToast('Service enquiry sent to ' + shop.name);
+            }
+            var detail = el('detail-modal');
+            if (detail && !detail.classList.contains('hidden')) toggleModal('detail-modal');
+            window.openChat(shop.name);
+            if (!sb) {
+                /* Demo mode: the thread is the in-memory chatHistory. */
+                chatHistory.push({ sender: 'buyer', text: label });
+                if (typeof renderChat === 'function') renderChat();
+                showToast('Service enquiry sent to ' + shop.name);
+            }
+        };
+
+        /* One delegated listener for the P1 data-attribute buttons
+           (same pattern as P0's [data-chat-shop] delegation). */
+        document.addEventListener('click', function (e) {
+            if (!e.target || !e.target.closest) return;
+            var fav = e.target.closest('[data-fav-id]');
+            if (fav) { window.ABP1_toggleFavourite(fav.getAttribute('data-fav-id')); return; }
+            var svc = e.target.closest('[data-service-enquiry]');
+            if (svc) { window.ABP1_serviceEnquiry(svc.getAttribute('data-service-enquiry')); }
+        });
+
+        /* ----------------------------- boot ----------------------------- */
+        async function bootP1() {
+            await loadCategories();
+            renderNav();
+            buildCategoryOptions();
+            syncFormFields();
+            await loadFavourites();
+        }
+        window.addEventListener('load', function () { bootP1(); });
+        var sb0 = client();
+        if (sb0 && sb0.auth && sb0.auth.onAuthStateChange) {
+            sb0.auth.onAuthStateChange(function () {
+                setTimeout(function () { loadFavourites(); }, 300);
+            });
+        }
+    })();
+    </script>
+    <!-- ABP1-INSERT-4 END -->
+
+    <!-- ABP1-INSERT-5 BEGIN =================================================
+         ADDITION — P1 MARKETPLACE CORE: saved searches + seller CSV
+         bulk inventory import
+         (audit rows: "Favorites / saved searches §6", "Seller / Shop OS
+         §7 — bulk upload" — P1)
+         -------------------------------------------------------------------
+         • Saved searches are real rows in public.saved_searches
+           (own-rows RLS): the CURRENT hero filter set (keyword, category
+           group, category, condition, fuel, max price) is stored and can
+           be re-run or deleted. ALERTS ARE NOT BUILT — no email/push is
+           ever sent for a saved search; the UI says so. Demo mode keeps
+           searches in memory only.
+         • CSV import parses the documented format client-side and
+           inserts each row through the same listings insert path as the
+           Post Listing form (same columns, same history string, same
+           Free-plan gate). Listings have NO draft/pending state in this
+           schema — a normal create is live immediately, so an imported
+           row is too; the panel copy says exactly that. Every row is
+           reported: imported, or skipped/failed with the reason.
+         Depends on ABP1-INSERT-4 (window.ABP1_state / ABP1_applySearch /
+         ABP1_groupForCategory).
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() { var b = backend(); return (b && b.enabled && b.client) ? b.client : null; }
+
+        /* ======================= saved searches ======================= */
+        var SS = { rows: [] };
+
+        window.ABP1_openSavedSearches = async function () {
+            toggleModal('saved-search-modal');
+            await loadSavedSearches();
+            renderSavedSearches();
+        };
+        async function loadSavedSearches() {
+            var sb = client(); var b = backend();
+            if (sb && b && b.user) {
+                var res = await sb.from('saved_searches').select('*')
+                    .eq('user_id', b.user.id).order('created_at', { ascending: false });
+                SS.rows = (!res.error && res.data) ? res.data : [];
+            }
+            /* Signed-out / demo: SS.rows keeps whatever this session saved
+               in memory (empty until the visitor saves one in demo mode;
+               signed-out live visitors are told to sign in on save). */
+        }
+        function renderSavedSearches() {
+            var list = el('saved-search-list');
+            if (!list) return;
+            if (!SS.rows.length) {
+                list.innerHTML = '<p class="text-xs text-slate-400">No saved searches yet. Set the filters on the Buyer Market, then save them here.</p>';
+                return;
+            }
+            list.innerHTML = SS.rows.map(function (s) {
+                var bits = [];
+                if (s.query_text) bits.push('"' + s.query_text + '"');
+                if (s.category_group && s.category_group !== 'all') bits.push(s.category_group);
+                if (s.category && s.category !== 'all') bits.push(s.category);
+                if (s.max_price !== null && s.max_price !== undefined) bits.push('under $' + Number(s.max_price).toLocaleString());
+                return '<div class="flex justify-between items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">' +
+                    '<div class="overflow-hidden">' +
+                    '<p class="font-bold text-xs text-slate-900 truncate">' + escapeHtml(s.name) + '</p>' +
+                    '<p class="text-[11px] text-slate-500 truncate">' + escapeHtml(bits.join(' • ') || 'All listings') + '</p>' +
+                    '</div>' +
+                    '<div class="flex gap-1.5 shrink-0">' +
+                    '<button onclick="ABP1_runSavedSearch(\'' + s.id + '\')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Run</button>' +
+                    '<button onclick="ABP1_deleteSavedSearch(\'' + s.id + '\')" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1.5 rounded-lg">Delete</button>' +
+                    '</div></div>';
+            }).join('');
+        }
+        window.ABP1_saveCurrentSearch = async function () {
+            var nameEl = el('saved-search-name');
+            var name = nameEl ? nameEl.value.trim() : '';
+            if (!name) { showToast('Give the search a name first.'); return; }
+            var st = window.ABP1_state || { group: 'all', priceOverride: null };
+            var priceVal = el('filter-price').value;
+            var row = {
+                name: name,
+                query_text: el('search-input').value.trim(),
+                category: currentCategory,
+                category_group: st.group || 'all',
+                condition_value: el('filter-condition').value,
+                fuel_value: el('filter-fuel').value,
+                max_price: (st.priceOverride !== null && st.priceOverride !== undefined)
+                    ? st.priceOverride
+                    : (priceVal === 'all' ? null : parseFloat(priceVal))
+            };
+            var sb = client(); var b = backend();
+            if (sb && (!b || !b.user)) { showToast('Sign in to save searches.'); return; }
+            if (sb && b && b.user) {
+                var res = await sb.from('saved_searches').insert({
+                    user_id: b.user.id, name: row.name, query_text: row.query_text,
+                    category: row.category, category_group: row.category_group,
+                    condition_value: row.condition_value, fuel_value: row.fuel_value,
+                    max_price: row.max_price
+                }).select().single();
+                if (res.error) { showToast('Could not save search: ' + res.error.message); return; }
+                SS.rows.unshift(res.data);
+            } else {
+                row.id = 'ss-' + Date.now();
+                SS.rows.unshift(row);
+            }
+            nameEl.value = '';
+            renderSavedSearches();
+            showToast('Search "' + name + '" saved.');
+        };
+        window.ABP1_runSavedSearch = function (id) {
+            var s = SS.rows.filter(function (x) { return x.id === id; })[0];
+            if (!s) return;
+            var modal = el('saved-search-modal');
+            if (modal && !modal.classList.contains('hidden')) toggleModal('saved-search-modal');
+            if (window.ABP1_applySearch) window.ABP1_applySearch(s);
+            if (typeof switchRole === 'function') switchRole('buyer');
+        };
+        window.ABP1_deleteSavedSearch = async function (id) {
+            var sb = client(); var b = backend();
+            if (sb && b && b.user) {
+                var res = await sb.from('saved_searches').delete()
+                    .eq('id', id).eq('user_id', b.user.id);
+                if (res.error) { showToast('Could not delete search: ' + res.error.message); return; }
+            }
+            SS.rows = SS.rows.filter(function (x) { return x.id !== id; });
+            renderSavedSearches();
+        };
+
+        /* ========================= CSV import ========================= */
+        var CSV_CATEGORIES = ['Cars', 'Motorcycles & Scooters', 'Commercial Vehicles',
+                              'Heavy Machinery', 'Spare Parts & Accessories', 'Garage & Services'];
+        var CSV_CONDITIONS = ['New', 'Used', 'Classic', 'Electric'];
+        var CSV_FUELS = ['Petrol', 'Diesel', 'Hybrid', 'Electric', 'N/A'];
+        var CSV_GROUPS = ['vehicles', 'machinery', 'parts', 'services', 'rental', 'wholesale'];
+        var csvBusy = false;
+
+        /* Minimal RFC-4180-style parser: quoted fields, embedded commas,
+           doubled quotes and newlines inside quotes are handled. */
+        function parseCsv(text) {
+            var rows = []; var row = []; var field = ''; var inQ = false;
+            text = String(text || '');
+            if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1); // BOM
+            for (var i = 0; i < text.length; i++) {
+                var c = text[i];
+                if (inQ) {
+                    if (c === '"') {
+                        if (text[i + 1] === '"') { field += '"'; i++; }
+                        else inQ = false;
+                    } else field += c;
+                } else if (c === '"') { inQ = true; }
+                else if (c === ',') { row.push(field); field = ''; }
+                else if (c === '\n') { row.push(field); field = ''; rows.push(row); row = []; }
+                else if (c === '\r') { /* handled by the \n branch */ }
+                else field += c;
+            }
+            if (field.length || row.length) { row.push(field); rows.push(row); }
+            return rows;
+        }
+
+        window.ABP1_populateCsvShops = function () {
+            var sel = el('csv-shop');
+            if (!sel) return;
+            var b = backend();
+            var mine = (typeof shops !== 'undefined' && Array.isArray(shops)) ? shops.slice() : [];
+            if (b && b.user) mine = mine.filter(function (s) { return s.ownerId === b.user.id; });
+            if (!mine.length) {
+                sel.innerHTML = '<option value="">No shop yet — register one first</option>';
+                return;
+            }
+            sel.innerHTML = mine.map(function (s) {
+                return '<option value="' + s.id + '">' + escapeHtml(s.name) + '</option>';
+            }).join('');
+        };
+
+        window.ABP1_importCsv = async function () {
+            if (csvBusy) return;
+            var results = el('csv-results');
+            var fileInput = el('csv-file');
+            function line(html) { if (results) results.innerHTML += html; }
+            function errLine(msg) { line('<p class="text-xs text-red-600">' + escapeHtml(msg) + '</p>'); }
+            if (results) results.innerHTML = '';
+            window.ABP1_populateCsvShops();
+            var shopSel = el('csv-shop');
+            var shopId = shopSel ? shopSel.value : '';
+            if (!shopId) { errLine('No storefront selected — register a shop first.'); return; }
+            if (!fileInput || !fileInput.files || !fileInput.files.length) {
+                errLine('Choose a CSV file first.');
+                return;
+            }
+            var sb = client(); var b = backend();
+            if (sb && (!b || !b.user)) { errLine('Sign in as the shop owner to import inventory.'); return; }
+
+            csvBusy = true;
+            var btn = el('csv-import-btn');
+            if (btn) { btn.disabled = true; btn.classList.add('opacity-50'); }
+            try {
+                var text = await fileInput.files[0].text();
+                var table = parseCsv(text).filter(function (r) {
+                    return r.length && r.join('').trim() !== '';
+                });
+                if (table.length < 2) {
+                    errLine('The file has no data rows (a header row plus at least one listing is required).');
+                    return;
+                }
+                var header = table[0].map(function (h) { return String(h).trim().toLowerCase(); });
+                function col(name) { return header.indexOf(name); }
+                var ci = {
+                    title: col('title'), category: col('category'), price: col('price'),
+                    specs: col('specs'), condition: col('condition'), fuel: col('fuel'),
+                    score: col('inspection_score'), group: col('category_group'),
+                    service: col('service_type'), partName: col('part_name'),
+                    oem: col('oem_number'), make: col('fits_make'),
+                    model: col('fits_model'), year: col('fits_year')
+                };
+                if (ci.title < 0 || ci.category < 0 || ci.price < 0) {
+                    errLine('Header must include at least: title, category, price.');
+                    return;
+                }
+                function get(r, idx) { return idx < 0 ? '' : String(r[idx] === undefined ? '' : r[idx]).trim(); }
+                function matchEnum(list, raw, fallback) {
+                    var hit = list.filter(function (x) { return x.toLowerCase() === String(raw).toLowerCase(); })[0];
+                    return hit || fallback;
+                }
+
+                /* Free-plan allowance — the same rule the Post Listing
+                   modal enforces (plans.max_listings vs real count). */
+                var allowance = Infinity;
+                if (typeof sellerPlan !== 'undefined' && sellerPlan === 'Free') {
+                    if (sb && b && b.user) {
+                        var planRes = await sb.from('plans').select('max_listings').eq('name', 'Free').single();
+                        var maxL = (!planRes.error && planRes.data) ? planRes.data.max_listings : 2;
+                        if (maxL !== null && maxL !== undefined) {
+                            var mineIds = shops.filter(function (s) { return s.ownerId === b.user.id; })
+                                               .map(function (s) { return s.id; });
+                            var cnt = await sb.from('listings').select('id', { count: 'exact', head: true })
+                                              .in('shop_id', mineIds);
+                            allowance = Math.max(0, maxL - (cnt.error ? 0 : (cnt.count || 0)));
+                        }
+                    } else {
+                        allowance = Math.max(0, 2 - vehicles.filter(function (v) { return v.shopId === shopId; }).length);
+                    }
+                }
+
+                var iconMap = {
+                    'Cars': 'fa-car-side', 'Motorcycles & Scooters': 'fa-motorcycle',
+                    'Commercial Vehicles': 'fa-truck', 'Heavy Machinery': 'fa-tractor',
+                    'Spare Parts & Accessories': 'fa-gears', 'Garage & Services': 'fa-wrench'
+                };
+                var ok = 0, failed = 0;
+                for (var r = 1; r < table.length; r++) {
+                    var row = table[r]; var rowNo = r + 1;
+                    var title = get(row, ci.title);
+                    var catRaw = get(row, ci.category);
+                    var cat = matchEnum(CSV_CATEGORIES, catRaw, '');
+                    var price = parseFloat(get(row, ci.price));
+                    var problem = '';
+                    if (!title) problem = 'missing title';
+                    else if (!cat) problem = 'unknown category "' + catRaw + '"';
+                    else if (isNaN(price) || price < 0) problem = 'invalid price "' + get(row, ci.price) + '"';
+                    else if (ok >= allowance) problem = 'Free plan listing limit reached — upgrade the plan to import more';
+                    if (problem) {
+                        failed++;
+                        line('<p class="text-xs text-red-600">Row ' + rowNo + ': skipped — ' + escapeHtml(problem) + '.</p>');
+                        continue;
+                    }
+                    var condition = matchEnum(CSV_CONDITIONS, get(row, ci.condition), 'Used');
+                    var fuel = matchEnum(CSV_FUELS, get(row, ci.fuel), 'N/A');
+                    var score = parseInt(get(row, ci.score), 10);
+                    if (isNaN(score)) score = 95;
+                    score = Math.max(0, Math.min(100, score));
+                    var grpRaw = get(row, ci.group).toLowerCase();
+                    var group = CSV_GROUPS.indexOf(grpRaw) >= 0 ? grpRaw : window.ABP1_groupForCategory(cat);
+                    var svc = get(row, ci.service);
+                    var part = {
+                        part_name: get(row, ci.partName), oem_number: get(row, ci.oem),
+                        fits_make: get(row, ci.make), fits_model: get(row, ci.model),
+                        fits_year: get(row, ci.year)
+                    };
+                    var hasPart = !!(part.part_name || part.oem_number || part.fits_make || part.fits_model || part.fits_year);
+                    try {
+                        if (sb && b && b.user) {
+                            var ins = await sb.from('listings').insert({
+                                shop_id: shopId, title: title, category: cat,
+                                category_group: group, service_type: svc || null,
+                                condition: condition, fuel: fuel, price_usd: price,
+                                inspection_score: score, specs: get(row, ci.specs),
+                                featured: false, icon: iconMap[cat] || 'fa-car',
+                                color: 'bg-blue-100 text-blue-600',
+                                history: 'Dealer Verified • Inspection Report Attached'
+                            }).select('id').single();
+                            if (ins.error) throw new Error(ins.error.message);
+                            if (hasPart) {
+                                var pins = await sb.from('listing_parts').insert({
+                                    listing_id: ins.data.id, part_name: part.part_name,
+                                    oem_number: part.oem_number, fits_make: part.fits_make,
+                                    fits_model: part.fits_model, fits_year: part.fits_year
+                                });
+                                if (pins.error) throw new Error('listing saved, but part details failed: ' + pins.error.message);
+                            }
+                        } else {
+                            vehicles.unshift({
+                                id: 'veh-' + Date.now() + '-' + r, shopId: shopId,
+                                title: title, category: cat, categoryGroup: group,
+                                serviceType: svc, condition: condition, fuel: fuel,
+                                price: price, inspection: score, specs: get(row, ci.specs),
+                                featured: false, icon: iconMap[cat] || 'fa-car',
+                                color: 'bg-blue-100 text-blue-600', sold: false,
+                                history: 'Dealer Verified • Inspection Report Attached',
+                                partName: part.part_name, oemNumber: part.oem_number,
+                                fitsMake: part.fits_make, fitsModel: part.fits_model,
+                                fitsYear: part.fits_year
+                            });
+                        }
+                        ok++;
+                        line('<p class="text-xs text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Row ' + rowNo + ': &quot;' + escapeHtml(title) + '&quot; imported.</p>');
+                    } catch (e2) {
+                        failed++;
+                        line('<p class="text-xs text-red-600">Row ' + rowNo + ' (&quot;' + escapeHtml(title) + '&quot;): failed — ' + escapeHtml((e2 && e2.message) || 'unknown error') + '.</p>');
+                    }
+                }
+                line('<p class="text-xs font-bold text-slate-800 pt-1">Import finished: ' + ok + ' imported, ' + failed + ' skipped/failed.</p>');
+
+                /* Refresh the seller inventory + buyer grid from the DB
+                   (backend mode) so the import is visible immediately. */
+                if (sb && b && b.user) {
+                    var all = await sb.from('listings').select('*')
+                        .order('featured', { ascending: false })
+                        .order('created_at', { ascending: false });
+                    if (!all.error && all.data) {
+                        vehicles = all.data.map(function (r2) {
+                            return { id: r2.id, shopId: r2.shop_id, title: r2.title,
+                                     category: r2.category, condition: r2.condition,
+                                     fuel: r2.fuel, price: Number(r2.price_usd) || 0,
+                                     specs: r2.specs || '', inspection: r2.inspection_score,
+                                     featured: !!r2.featured, icon: r2.icon, color: r2.color,
+                                     sold: !!r2.sold, history: r2.history || '',
+                                     categoryGroup: r2.category_group || null,
+                                     serviceType: r2.service_type || '' };
+                        });
+                    }
+                }
+                if (typeof renderAll === 'function') renderAll();
+            } catch (e) {
+                errLine('Import failed: ' + ((e && e.message) || 'could not read the file.'));
+            } finally {
+                csvBusy = false;
+                var btn2 = el('csv-import-btn');
+                if (btn2) { btn2.disabled = false; btn2.classList.remove('opacity-50'); }
+            }
+        };
+
+        /* Populate the shop select when the seller view opens (same
+           MutationObserver pattern ABP-INSERT-4/6 use for #view-admin). */
+        window.addEventListener('load', function () { window.ABP1_populateCsvShops(); });
+        var sellerView = el('view-seller');
+        if (sellerView && window.MutationObserver) {
+            var csvObs = new MutationObserver(function () {
+                if (!sellerView.classList.contains('hidden')) window.ABP1_populateCsvShops();
+            });
+            csvObs.observe(sellerView, { attributes: true, attributeFilter: ['class'] });
+        }
+        var sb0 = client();
+        if (sb0 && sb0.auth && sb0.auth.onAuthStateChange) {
+            sb0.auth.onAuthStateChange(function () {
+                setTimeout(function () { window.ABP1_populateCsvShops(); }, 300);
+            });
+        }
+    })();
+    </script>
+    <!-- ABP1-INSERT-5 END -->
 </body>
 </html>
