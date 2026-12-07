@@ -12,13 +12,13 @@
    Bump SHELL_CACHE whenever the shell files change to force an update.
    ============================================================================ */
 
-const SHELL_CACHE = 'autobay-shell-v2';
+const SHELL_CACHE = 'autobay-shell-v3';
 const SHELL_FILES = [
     './',
     './index.html',
     './manifest.json',
     './supabase-config.js',
-    './logo.png',
+    './logo-header.png',
     './icon-192.png',
     './icon-512.png'
 ];

@@ -8,7 +8,7 @@
     <meta name="description" content="AutoBay — buy and sell cars, bikes, trucks, heavy machinery, spare parts and garage services from verified showrooms worldwide, with escrow-safe checkout.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://global-autobay.vercel.app/">
-    <link rel="icon" href="logo.png">
+    <link rel="icon" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AutoBay">
@@ -64,15 +64,24 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         @keyframes spin-slow { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
         .animate-360 { animation: spin-slow 8s linear infinite; }
+        /* P5 mobile pass: (1) iOS Safari auto-zooms any form control under
+           16px on focus, shifting the whole layout on phones — force 16px
+           on small screens. (2) Minimum touch-target heights for the main
+           small-screen controls (portal switcher, category chips). */
+        @media (max-width: 767px) {
+            input, select, textarea { font-size: 16px !important; }
+            #btn-role-buyer, #btn-role-seller, #btn-role-admin { min-height: 44px; }
+            .cat-btn { min-height: 42px; }
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen">
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+    <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col gap-2"></div>
 
     <!-- Floating Compare Bar (Appears when vehicles selected for comparison) -->
-    <div id="compare-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 hidden items-center gap-4">
+    <div id="compare-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 hidden items-center gap-4 max-w-[calc(100vw-1.5rem)] flex-wrap justify-center">
         <div class="flex items-center gap-2 text-xs sm:text-sm">
             <i class="fa-solid fa-scale-balanced text-blue-400"></i>
             <span>Compare (<span id="compare-count" class="font-bold text-blue-400">0</span>/3)</span>
@@ -82,13 +91,13 @@
     </div>
 
     <!-- Top Navigation & Ecosystem Portal Switcher -->
-    <header class="bg-slate-950 text-white sticky top-0 z-40 shadow-xl border-b border-slate-800">
+    <header class="bg-slate-950 text-white lg:sticky lg:top-0 z-40 shadow-xl border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col lg:flex-row justify-between items-center py-3 gap-3">
                 <!-- Brand Logo -->
                 <div class="flex items-center justify-between w-full lg:w-auto">
                     <div class="flex items-center gap-3 cursor-pointer" onclick="switchRole('buyer')">
-                        <img src="logo.png" alt="AutoBay logo" class="h-11 w-11 rounded-xl shadow-lg object-cover">
+                        <img src="logo-header.png" alt="AutoBay logo" decoding="async" class="h-11 w-11 rounded-xl shadow-lg object-cover">
                         <div>
                             <h1 class="text-xl font-extrabold tracking-tight flex items-center gap-1.5">
                                 <span class="text-blue-400">AutoBay</span>
@@ -152,7 +161,7 @@
                 <div class="relative z-10">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <span class="inline-flex items-center bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full">
-                            <i class="fa-solid fa-shield-check mr-1.5"></i> Govt-Verified Showrooms • Escrow Safe • History Reports
+                            <i class="fa-solid fa-shield-check mr-1.5"></i> Admin-Approved Showrooms • Escrow Safe • History Reports
                         </span>
                         <button onclick="openFinanceModal()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1 rounded-full transition shadow">
                             <i class="fa-solid fa-building-columns mr-1"></i> Instant Auto Loan & Insurance Calculator
@@ -219,6 +228,25 @@
                         <div id="abp3-nl-chips" class="mt-2 flex flex-wrap gap-1.5"></div>
                     </div>
                     <!-- ABP3-INSERT-1 END -->
+                    <!-- ABP5-INSERT-1 BEGIN: display currency selector (P5).
+                         Display only: listings are priced in USD in the
+                         database and checkout always charges the USD
+                         amount. Other currencies are STATIC approximate
+                         conversions (config in ABP5-INSERT-0) — the note
+                         under the select says so, and a rate note appears
+                         next to converted prices. -->
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <label for="abp5-currency" class="text-[11px] font-bold text-slate-200 uppercase tracking-wider"><i class="fa-solid fa-globe mr-1"></i> Display currency</label>
+                        <select id="abp5-currency" onchange="ABP5_setCurrency(this.value)" class="bg-white text-slate-800 text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 focus:outline-none">
+                            <option value="USD">USD — US Dollar</option>
+                            <option value="PKR">PKR — Pakistani Rupee</option>
+                            <option value="AED">AED — UAE Dirham</option>
+                            <option value="GBP">GBP — British Pound</option>
+                            <option value="EUR">EUR — Euro</option>
+                        </select>
+                        <span class="text-[11px] text-slate-300">Listings are priced in USD. Other currencies are approximate display conversions only — checkout is always charged in USD.</span>
+                    </div>
+                    <!-- ABP5-INSERT-1 END -->
                 </div>
             </div>
 
@@ -250,24 +278,17 @@
                  ABP1-INSERT-4 from the public.categories table (P1) -->
             <div class="flex overflow-x-auto gap-2 pb-1 no-scrollbar hidden" id="category-subfilters"></div>
 
-            <!-- Partner Sponsor Ad Banner (Revenue Stream #5: Platform Advertising) -->
-            <div class="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border border-amber-300/60 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <span class="bg-amber-500 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Sponsored Partner</span>
-                    <p class="text-xs sm:text-sm font-semibold text-slate-800">
-                        <i class="fa-solid fa-oil-can text-amber-600 mr-1"></i> <strong>Shell Helix & Michelin Global:</strong> Get 20% OFF Synthetic Oils & All-Terrain Tyres on Verified Garages!
-                    </p>
-                </div>
-                <button onclick="openFinanceModal()" class="text-xs font-bold text-blue-700 hover:underline whitespace-nowrap">
-                    Check Auto Loan Rates →
-                </button>
-            </div>
+            <!-- P5: the hardcoded "Sponsored Partner" banner that used to sit
+                 here was REMOVED (audit §2, dead/misleading control #8): it
+                 advertised a Shell Helix / Michelin 20%-off deal that does
+                 not exist. No advertiser, no deal, no banner. The finance
+                 calculator it linked to is still in the hero above. -->
 
             <!-- Verified Showrooms & Garages Strip -->
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex justify-between items-center mb-3">
                     <h3 class="font-bold text-slate-800 text-xs sm:text-sm uppercase tracking-wider">
-                        <i class="fa-solid fa-certificate text-blue-600 mr-1.5"></i> Govt-Verified Showrooms, Dealers & Workshops
+                        <i class="fa-solid fa-certificate text-blue-600 mr-1.5"></i> Approved Showrooms, Dealers & Workshops
                     </h3>
                     <button onclick="switchRole('seller')" class="text-xs font-bold text-blue-600 hover:underline">+ Register Your Shop/Garage</button>
                 </div>
@@ -282,12 +303,16 @@
                     </h3>
                     <div class="flex items-center gap-3 text-xs text-slate-500">
                         <!-- ABP1: favourites-only filter toggle (P1) -->
-                        <button id="fav-filter-btn" onclick="ABP1_toggleFavFilter()" class="font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 transition"><i class="fa-solid fa-heart mr-1"></i> Favourites</button>
+                        <button id="fav-filter-btn" onclick="ABP1_toggleFavFilter()" class="font-bold px-2.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 transition"><i class="fa-solid fa-heart mr-1"></i> Favourites</button>
                         <span><i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Featured Boosts Shown First</span>
                         <span>•</span>
                         <span><i class="fa-solid fa-lock text-emerald-600 mr-1"></i> Bank Wire Escrow Protected</span>
                     </div>
                 </div>
+                <!-- ABP5-INSERT-2 BEGIN: approximate-rate note, shown only
+                     while a non-USD display currency is selected (P5) -->
+                <p class="abp5-fx-note hidden text-[11px] text-slate-500 mb-3"><i class="fa-solid fa-circle-info mr-1"></i><span class="abp5-fx-note-text"></span></p>
+                <!-- ABP5-INSERT-2 END -->
                 <div id="vehicles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
             </div>
 
@@ -302,6 +327,68 @@
                 </div>
             </div>
             <!-- ABP2-INSERT-1 END -->
+
+            <!-- ABP4-INSERT-1 BEGIN: import/export board + my rental requests (P4) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-ship text-blue-600 mr-1.5"></i> Import / Export Board</h3>
+                    <span class="text-[11px] text-slate-500">Trade requests between AutoBay members — the board only connects the two sides</span>
+                </div>
+                <div class="p-4 space-y-4">
+                    <p class="text-[11px] text-slate-500">Post what you want to import or export and other members respond here, on AutoBay. AutoBay does <strong>not</strong> arrange shipping, customs or payment for board deals — agree those directly with the other side, and keep contact on AutoBay (do not post phone numbers or emails).</p>
+                    <div id="abp4-board-list" class="space-y-3">
+                        <p class="text-xs text-slate-400">Loading the board…</p>
+                    </div>
+                    <div class="border-t border-slate-100 pt-3 space-y-3">
+                        <p class="text-xs font-bold text-slate-800">Post a Trade Request</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
+                                <select id="abp4-trade-type" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                                    <option value="import">I want to IMPORT</option>
+                                    <option value="export">I want to EXPORT</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Title</label>
+                                <input type="text" id="abp4-trade-title" placeholder="e.g. Toyota Land Cruiser 2022 — Japan to UAE" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">What exactly do you need / offer?</label>
+                            <textarea id="abp4-trade-desc" rows="2" placeholder="Vehicle or part, year, condition, quantity — the details the other side needs." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">From Country</label>
+                                <input type="text" id="abp4-trade-from" placeholder="e.g. Japan" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">To Country</label>
+                                <input type="text" id="abp4-trade-to" placeholder="e.g. UAE" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Budget (USD, optional)</label>
+                                <input type="number" id="abp4-trade-budget" min="0" placeholder="e.g. 25000" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                        </div>
+                        <button onclick="ABP4_postTrade()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i> Post to the Board
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-key text-amber-600 mr-1.5"></i> My Rental Requests</h3>
+                    <span class="text-[11px] text-slate-500">Requests you sent from rental listings — the shop approves or rejects each one</span>
+                </div>
+                <div id="abp4-my-rentals" class="p-4 space-y-3">
+                    <p class="text-xs text-slate-400">Sign in to see your rental requests.</p>
+                </div>
+            </div>
+            <!-- ABP4-INSERT-1 END -->
         </section>
 
         <!-- ============================================================== -->
@@ -363,6 +450,9 @@
                         <h3 class="font-bold text-slate-800 text-sm">Inventory & Featured Boost Manager</h3>
                         <span class="text-xs text-slate-500">Boost ads for $50 to pin at top</span>
                     </div>
+                    <!-- ABP5: approximate-rate note for converted prices in
+                         the inventory table (shown only for non-USD) -->
+                    <p class="abp5-fx-note hidden px-4 pt-3 text-[11px] text-slate-500"><span class="abp5-fx-note-text"></span></p>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -459,6 +549,28 @@
                 </div>
             </div>
             <!-- ABP2-INSERT-2 END -->
+
+            <!-- ABP4-INSERT-2 BEGIN: your auctions + rental requests for your shops (P4) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-gavel text-rose-600 mr-1.5"></i> Your Auctions</h3>
+                    <span class="text-[11px] text-slate-500">When an auction ends, accept the winning bid — a normal bank-wire escrow order is created at that price</span>
+                </div>
+                <div id="abp4-seller-auctions" class="p-4 space-y-3">
+                    <p class="text-xs text-slate-400">Sign in to see your auctions.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-key text-amber-600 mr-1.5"></i> Rental Requests for Your Shops</h3>
+                    <span class="text-[11px] text-slate-500">Approve or reject each request — AutoBay does not check date availability, so check your own calendar first</span>
+                </div>
+                <div id="abp4-seller-rentals" class="p-4 space-y-3">
+                    <p class="text-xs text-slate-400">Sign in to see rental requests.</p>
+                </div>
+            </div>
+            <!-- ABP4-INSERT-2 END -->
         </section>
 
         <!-- ============================================================== -->
@@ -517,7 +629,7 @@
                 <!-- Vendor Approval Queue -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
-                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-user-check text-blue-600 mr-1.5"></i> Vendor Verification Queue (KYC/Govt Reg)</h3>
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-user-check text-blue-600 mr-1.5"></i> Vendor Verification Queue (Registrations)</h3>
                     </div>
                     <div id="admin-vendor-queue" class="divide-y divide-slate-200 p-4 space-y-3"></div>
                 </div>
@@ -618,7 +730,7 @@
     <div id="detail-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
             <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
-                <span class="text-xs font-bold uppercase tracking-wider text-blue-400"><i class="fa-solid fa-file-shield mr-1"></i> Certified Vehicle History & 360° Inspection</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-400"><i class="fa-solid fa-file-shield mr-1"></i> Vehicle History & Seller-Reported Inspection</span>
                 <button onclick="toggleModal('detail-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div class="p-6 overflow-y-auto space-y-5" id="detail-modal-body"></div>
@@ -627,11 +739,11 @@
 
     <!-- 2. Direct Seller Chat Modal -->
     <div id="chat-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
                 <div>
                     <h4 class="font-bold text-sm" id="chat-shop-name">Showroom Chat</h4>
-                    <span class="text-[11px] text-emerald-400"><i class="fa-solid fa-circle text-[8px] mr-1"></i> Online • Verified Dealer</span>
+                    <span class="text-[11px] text-emerald-400"><i class="fa-solid fa-circle text-[8px] mr-1"></i> Showroom Chat on AutoBay</span>
                 </div>
                 <button onclick="toggleModal('chat-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
@@ -650,18 +762,18 @@
                 <h3 class="font-bold text-base"><i class="fa-solid fa-scale-balanced text-blue-400 mr-2"></i> Side-by-Side Vehicle Comparison</h3>
                 <button onclick="toggleModal('compare-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <div class="p-6 overflow-x-auto" id="compare-modal-body"></div>
+            <div class="p-6 overflow-auto" id="compare-modal-body"></div>
         </div>
     </div>
 
     <!-- 4. Auto Financing & Insurance Calculator (Lead Gen Revenue Stream) -->
     <div id="finance-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center">
                 <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-building-columns text-blue-600 mr-1.5"></i> Bank Loan & Insurance</h3>
                 <button onclick="toggleModal('finance-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <p class="text-xs text-slate-500">Calculate monthly installments & apply with our partner banks & insurance providers.</p>
+            <p class="text-xs text-slate-500">Calculate monthly installments and record a finance request. AutoBay has no partner bank yet — a request is recorded for review; it is not sent to any bank.</p>
             <div class="space-y-3 text-sm">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Vehicle Price ($)</label>
@@ -700,7 +812,7 @@
 
     <!-- 5. Escrow Multi-Currency Checkout Modal -->
     <div id="checkout-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center">
                 <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i> AutoBay Escrow</span>
                 <button onclick="toggleModal('checkout-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -748,6 +860,11 @@
                     <span class="text-blue-600" id="checkout-total">$0</span>
                 </div>
             </div>
+            <!-- ABP5-INSERT-3 BEGIN: checkout currency note (P5) — checkout
+                 amounts are ALWAYS the real USD escrow amounts; display
+                 conversion elsewhere never changes what is charged. -->
+            <p class="text-[11px] text-slate-500">All checkout amounts are in USD — AutoBay escrow only ever holds and releases the USD amount shown here. Prices displayed in other currencies elsewhere on AutoBay are approximate conversions for guidance only.</p>
+            <!-- ABP5-INSERT-3 END -->
             <button onclick="confirmPurchase()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition shadow-lg">
                 Deposit Funds to Escrow
             </button>
@@ -756,7 +873,7 @@
 
     <!-- 6. Register Showroom / Garage Modal -->
     <div id="shop-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-bold text-slate-900">Register Business Storefront</h3>
                 <button onclick="toggleModal('shop-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -782,7 +899,7 @@
                         <input type="text" id="shop-location" required placeholder="Dubai, UAE" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Govt Tax / Reg ID</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Business Tax / Reg ID</label>
                         <input type="text" id="shop-reg" required placeholder="REG-984321" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
                     </div>
                 </div>
@@ -961,6 +1078,65 @@
                     <div id="abp3-price-advice" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900"></div>
                 </div>
                 <!-- ABP3-INSERT-2 END -->
+                <!-- ABP4-INSERT-3 BEGIN: sale type / auction, rental rate, wholesale tiers (P4) -->
+                <div class="border-t border-slate-100 pt-3 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sale Type</label>
+                        <select id="veh-sale-type" onchange="ABP4_syncFormFields()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            <option value="fixed">Fixed Price — buyers check out at the Price above</option>
+                            <option value="auction">Auction — buyers bid; the highest bid wins</option>
+                        </select>
+                    </div>
+                    <div id="veh-auction-fields" class="hidden space-y-2 bg-rose-50 border border-rose-200 rounded-xl p-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Auction End Date &amp; Time</label>
+                            <input type="datetime-local" id="veh-auction-ends" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                        </div>
+                        <p class="text-[11px] text-rose-900">The <strong>Price ($)</strong> above is the starting price — the first bid must be at least that much, and every later bid must beat the current highest. Bids are final rows in the database and cannot be edited. When the auction ends, you accept the winning bid here in Vendor Central and a normal bank-wire escrow order is created at the winning price. While an auction exists, the listing cannot be bought through checkout.</p>
+                    </div>
+                    <div id="veh-rental-fields" class="hidden space-y-2 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Rental Price (per day, $)</label>
+                            <input type="number" id="veh-rental-price" min="0" step="0.01" placeholder="e.g. 75" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                        </div>
+                        <p class="text-[11px] text-amber-900">Shown on the listing. Buyers send a rental request with their dates and you approve or reject it in Vendor Central. AutoBay does <strong>not</strong> check date availability and does not take rental payments — the rental itself is arranged between you and the renter.</p>
+                    </div>
+                    <div id="veh-wholesale-fields" class="hidden space-y-2 bg-sky-50 border border-sky-200 rounded-xl p-3">
+                        <p class="text-xs font-bold text-slate-800"><i class="fa-solid fa-boxes-stacked text-sky-600 mr-1"></i> Wholesale — Minimum Order &amp; Quantity Tiers</p>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Minimum Order Quantity (MOQ)</label>
+                            <input type="number" id="veh-ws-moq" min="1" step="1" placeholder="e.g. 10" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tier 1 — Qty from</label>
+                                <input type="number" id="veh-ws-t1-qty" min="1" step="1" placeholder="10" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tier 1 — Price each ($)</label>
+                                <input type="number" id="veh-ws-t1-price" min="0" step="0.01" placeholder="900" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tier 2 — Qty from</label>
+                                <input type="number" id="veh-ws-t2-qty" min="1" step="1" placeholder="50" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tier 2 — Price each ($)</label>
+                                <input type="number" id="veh-ws-t2-price" min="0" step="0.01" placeholder="820" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tier 3 — Qty from</label>
+                                <input type="number" id="veh-ws-t3-qty" min="1" step="1" placeholder="100" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tier 3 — Price each ($)</label>
+                                <input type="number" id="veh-ws-t3-price" min="0" step="0.01" placeholder="750" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-sky-900">Your MOQ and tiers are shown on the listing exactly as you enter them. Bulk deals start as a chat enquiry with the buyer — no order is created from a tier automatically.</p>
+                    </div>
+                </div>
+                <!-- ABP4-INSERT-3 END -->
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">
                     Publish Listing
                 </button>
@@ -970,7 +1146,7 @@
 
     <!-- 8. Seller Subscription Plan Modal (Shopify Model) -->
     <div id="plan-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center">
                 <h3 class="text-lg font-bold text-slate-900">Shopify-Style Dealer Subscription Plans</h3>
                 <button onclick="toggleModal('plan-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -996,7 +1172,7 @@
                         <ul class="text-xs text-slate-700 space-y-2 mt-3">
                             <li>✓ Unlimited Vehicle Listings</li>
                             <li>✓ 5 Staff Accounts</li>
-                            <li>✓ 360° Inspection Badge</li>
+                            <li>✓ Seller-Reported Inspection Badge</li>
                         </ul>
                     </div>
                     <button onclick="selectPlan('Pro Showroom', 99)" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs">Request Pro ($99)</button>
@@ -1084,6 +1260,38 @@
          The data layer that uses them is the marked block at the end of <body>. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
+    <!-- ABP5-INSERT-0 BEGIN: display-currency config + formatter (P5).
+         Defined BEFORE the app script because the listing templates call
+         window.ABP5_fmtPrice() when they render. Prices are stored in the
+         database in USD (listings.price_usd) and checkout always charges
+         the USD amount — this block only changes how LISTING prices are
+         DISPLAYED. Rates are STATIC approximations (Dec 2026) held in this
+         one config object; they are NOT live FX rates, and the UI says so
+         wherever a converted price appears (hero note, .abp5-fx-note
+         elements, modal notes). -->
+    <script>
+        window.ABP5_FX = {
+            USD: { code: 'USD', symbol: '$',    rate: 1,     label: 'US Dollar' },
+            PKR: { code: 'PKR', symbol: 'Rs ',  rate: 278.5, label: 'Pakistani Rupee' },
+            AED: { code: 'AED', symbol: 'AED ', rate: 3.67,  label: 'UAE Dirham' },
+            GBP: { code: 'GBP', symbol: '£',    rate: 0.79,  label: 'British Pound' },
+            EUR: { code: 'EUR', symbol: '€',    rate: 0.92,  label: 'Euro' }
+        };
+        window.ABP5_currency = 'USD';
+        try {
+            var ABP5_savedCurrency = window.localStorage.getItem('abp5_currency');
+            if (ABP5_savedCurrency && window.ABP5_FX[ABP5_savedCurrency]) {
+                window.ABP5_currency = ABP5_savedCurrency;
+            }
+        } catch (e) { /* storage unavailable — USD default stands */ }
+        window.ABP5_fmtPrice = function (usd) {
+            var n = Number(usd) || 0;
+            var c = window.ABP5_FX[window.ABP5_currency] || window.ABP5_FX.USD;
+            if (c.code === 'USD') return '$' + n.toLocaleString('en-US');
+            return '≈ ' + c.symbol + Math.round(n * c.rate).toLocaleString('en-US');
+        };
+    </script>
+    <!-- ABP5-INSERT-0 END -->
 
     <!-- Application Logic -->
     <script>
@@ -1125,7 +1333,7 @@
         // Staff Accounts for Seller Dashboard
         let staffMembers = [
             { name: 'Ahmed Raza', role: 'Inventory Manager', access: 'Upload & Edit Stock' },
-            { name: 'Sara Khan', role: 'Inspection Engineer', access: 'Upload 360° Reports' }
+            { name: 'Sara Khan', role: 'Inspection Engineer', access: 'Upload Inspection Reports' }
         ];
 
         // Active Escrow Disputes for Super Admin
@@ -1294,7 +1502,7 @@
                             <span class="absolute top-2.5 right-2.5 bg-slate-900/80 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md">${escapeHtml(v.fuel)}</span>
                             <i class="fa-solid ${escapeHtml(v.icon)} text-5xl opacity-85"></i>
                             <span class="absolute bottom-2 right-2.5 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                <i class="fa-solid fa-clipboard-check mr-0.5"></i> ${escapeHtml(v.inspection)}% Inspected
+                                <i class="fa-solid fa-clipboard-check mr-0.5"></i> Seller-Reported ${escapeHtml(v.inspection)}%
                             </span>
                         </div>
                         <div class="p-4">
@@ -1302,7 +1510,7 @@
                                 <span class="text-blue-600 font-bold truncate">${shop.verified ? '<i class="fa-solid fa-circle-check mr-1" title="Verified seller — identity checked by AutoBay admin"></i>' : ''}${escapeHtml(shop.name)}</span>
                                 ${window.ABP2_ratingHtml ? window.ABP2_ratingHtml(shop) : ''}
                             </div>
-                            <h4 onclick="openDetailModal('${v.id}')" class="font-bold text-slate-900 text-base leading-snug mb-1 cursor-pointer hover:text-blue-600">${escapeHtml(v.title)}</h4>
+                            <h4 onclick="openDetailModal('${v.id}')" class="font-bold text-slate-900 text-base leading-snug mb-1 cursor-pointer hover:text-blue-600 break-words">${escapeHtml(v.title)}</h4>
                             <p class="text-xs text-slate-500 mb-2">${escapeHtml(v.specs)}</p>
                             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
                                 <span><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(shop.location)}</span>
@@ -1315,7 +1523,7 @@
                     <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
                         <div>
                             <span class="text-[10px] text-slate-400 uppercase block">Price</span>
-                            <span class="text-lg font-extrabold text-slate-900">$${v.price.toLocaleString()}</span>
+                            <span class="text-lg font-extrabold text-slate-900">${window.ABP5_fmtPrice(v.price)}</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button data-fav-id="${escapeHtml(v.id)}" title="Save to favourites" class="fav-btn p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-400 text-xs">
@@ -1325,7 +1533,7 @@
                                 <i class="fa-solid fa-comment-dots"></i>
                             </button>
                             <button onclick="openDetailModal('${v.id}')" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold">
-                                360° Report
+                                Full Report
                             </button>
                             ${v.sold 
                                 ? `<span class="bg-slate-200 text-slate-600 text-xs font-bold px-3 py-2.5 rounded-xl">SOLD</span>`
@@ -1365,32 +1573,32 @@
 
             document.getElementById('detail-modal-body').innerHTML = `
                 <div class="bg-slate-900 text-white rounded-2xl p-6 text-center relative overflow-hidden">
-                    <span class="absolute top-3 left-3 bg-blue-600 text-[10px] font-bold px-2.5 py-1 rounded-full">Interactive 360° Exterior & Interior View</span>
+                    <span class="absolute top-3 left-3 bg-blue-600 text-[10px] font-bold px-2.5 py-1 rounded-full">Vehicle Overview</span>
                     <div class="py-6">
                         <i class="fa-solid ${escapeHtml(v.icon)} text-6xl text-blue-400 animate-360"></i>
                     </div>
-                    <p class="text-xs text-slate-400"><i class="fa-solid fa-rotate mr-1"></i> 360-Degree Showroom Turntable Active</p>
+                    <p class="text-xs text-slate-400"><i class="fa-solid fa-circle-info mr-1"></i> No photos for this listing yet — details below are seller-provided</p>
                 </div>
                 <div class="flex flex-wrap justify-between items-start gap-2">
                     <div>
                         <h3 class="text-xl font-extrabold text-slate-900">${escapeHtml(v.title)}</h3>
                         <p class="text-xs text-slate-500">${escapeHtml(v.specs)} • Sold by <strong>${escapeHtml(shop.name)}</strong></p>
                     </div>
-                    <span class="text-2xl font-extrabold text-blue-600">$${v.price.toLocaleString()}</span>
+                    <span class="text-2xl font-extrabold text-blue-600">${window.ABP5_fmtPrice(v.price)}</span>
                 </div>
                 <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
                     <div class="flex justify-between items-center">
-                        <span class="text-xs font-bold text-emerald-900 uppercase"><i class="fa-solid fa-file-circle-check mr-1"></i> Carfax / Global Inspection Score</span>
+                        <span class="text-xs font-bold text-emerald-900 uppercase"><i class="fa-solid fa-file-circle-check mr-1"></i> Seller-Reported Inspection Score</span>
                         <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">${escapeHtml(v.inspection)} / 100</span>
                     </div>
                     <p class="text-xs text-emerald-800">${escapeHtml(v.history)}</p>
                 </div>
                 <div class="flex gap-2 pt-2">
                     <button data-chat-shop="${escapeHtml(shop.name)}" data-close-first="detail-modal" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-xl text-xs sm:text-sm">
-                        <i class="fa-solid fa-comment mr-1.5"></i> Chat / Call Showroom
+                        <i class="fa-solid fa-comment mr-1.5"></i> Chat with Showroom
                     </button>
                     ${!v.sold ? `<button onclick="toggleModal('detail-modal'); openCheckout('${v.id}')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs sm:text-sm">
-                        Buy via Escrow ($${v.price.toLocaleString()})
+                        Buy via Escrow (${window.ABP5_fmtPrice(v.price)})
                     </button>` : ''}
                 </div>
             `;
@@ -1475,7 +1683,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
-                        <tr><td class="p-3 font-semibold text-slate-500">Price</td>${items.map(i => `<td class="p-3 font-extrabold text-blue-600">$${i.price.toLocaleString()}</td>`).join('')}</tr>
+                        <tr><td class="p-3 font-semibold text-slate-500">Price</td>${items.map(i => `<td class="p-3 font-extrabold text-blue-600">${window.ABP5_fmtPrice(i.price)}</td>`).join('')}</tr>
                         <tr><td class="p-3 font-semibold text-slate-500">Category</td>${items.map(i => `<td class="p-3">${escapeHtml(i.category)}</td>`).join('')}</tr>
                         <tr><td class="p-3 font-semibold text-slate-500">Condition</td>${items.map(i => `<td class="p-3">${escapeHtml(i.condition)}</td>`).join('')}</tr>
                         <tr><td class="p-3 font-semibold text-slate-500">Fuel / Power</td>${items.map(i => `<td class="p-3">${escapeHtml(i.fuel)}</td>`).join('')}</tr>
@@ -1640,7 +1848,21 @@
                 oemNumber: (document.getElementById('veh-oem-number') || {}).value || '',
                 fitsMake: (document.getElementById('veh-part-make') || {}).value || '',
                 fitsModel: (document.getElementById('veh-part-model') || {}).value || '',
-                fitsYear: (document.getElementById('veh-part-year') || {}).value || ''
+                fitsYear: (document.getElementById('veh-part-year') || {}).value || '',
+                // P4: sale type / auction end, rental per-day rate and the
+                // wholesale MOQ + tiers (guarded reads — the fields come
+                // from the ABP4-INSERT-3 markup; absent = unset). Demo
+                // mode only CARRIES these seller-entered terms so the
+                // detail view can display them; bids, rental requests
+                // and orders are live-backend actions (see ABP4-INSERT-4).
+                saleType: (document.getElementById('veh-sale-type') || {}).value || 'fixed',
+                auctionEndsAt: (document.getElementById('veh-auction-ends') || {}).value || '',
+                rentalPricePerDay: (function () { var n = parseFloat((document.getElementById('veh-rental-price') || {}).value); return isNaN(n) ? null : n; })(),
+                wsMoq: (document.getElementById('veh-ws-moq') || {}).value || '',
+                wsTiers: [1, 2, 3].map(function (i) {
+                    return { qty: (document.getElementById('veh-ws-t' + i + '-qty') || {}).value || '',
+                             price: (document.getElementById('veh-ws-t' + i + '-price') || {}).value || '' };
+                })
             });
 
             e.target.reset();
@@ -1696,7 +1918,7 @@
                         ${v.featured ? '<span class="ml-1 bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded font-bold">BOOSTED</span>' : ''}
                     </td>
                     <td class="p-3.5 text-slate-600">${escapeHtml(v.category)}</td>
-                    <td class="p-3.5 font-bold">$${v.price.toLocaleString()}</td>
+                    <td class="p-3.5 font-bold">${window.ABP5_fmtPrice(v.price)}</td>
                     <td class="p-3.5">
                         ${v.sold ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-bold">Sold</span>' : '<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs font-bold">Live</span>'}
                     </td>
@@ -1814,7 +2036,7 @@
 
     <!-- 9. Sign In / Create Account Modal (ADDITION: auth UI for the admin gate) -->
     <div id="auth-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-right-to-bracket text-blue-600 mr-2"></i>Sign In</h3>
                 <button onclick="ABG_closeAuthModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -1948,7 +2170,10 @@
                      categoryGroup: r.category_group || null,
                      serviceType: r.service_type || '',
                      // P2 (additive): seller-supplied VIN / chassis number
-                     vin: r.vin || '' };
+                     vin: r.vin || '',
+                     // P4 (additive): per-day rental rate (NULL = not set)
+                     rentalPricePerDay: (r.rental_price_per_day === null || r.rental_price_per_day === undefined)
+                         ? null : num(r.rental_price_per_day) };
         }
         function mapOrder(r) {
             return { orderId: r.order_code, title: r.title_snapshot, method: r.payment_method,
@@ -2256,6 +2481,17 @@
             var fitsYear = (document.getElementById('veh-part-year') || {}).value || '';
             // P2: optional VIN / chassis number (seller-supplied).
             var vinVal = (document.getElementById('veh-vin') || {}).value || '';
+            // P4: sale type / auction end, rental per-day rate and the
+            // wholesale MOQ + tiers (ABP4-INSERT-3 fields; guarded reads,
+            // all captured BEFORE e.target.reset() clears the form).
+            var saleType = (document.getElementById('veh-sale-type') || {}).value || 'fixed';
+            var auctionEnds = (document.getElementById('veh-auction-ends') || {}).value || '';
+            var rentalPerDay = parseFloat((document.getElementById('veh-rental-price') || {}).value);
+            var wsMoq = parseInt((document.getElementById('veh-ws-moq') || {}).value, 10);
+            var wsTiers = [1, 2, 3].map(function (i) {
+                return { qty: parseInt((document.getElementById('veh-ws-t' + i + '-qty') || {}).value, 10),
+                         price: parseFloat((document.getElementById('veh-ws-t' + i + '-price') || {}).value) };
+            });
             var res = await sb.from('listings').insert({
                 shop_id: document.getElementById('veh-shop').value,
                 title: document.getElementById('veh-title').value,
@@ -2274,7 +2510,10 @@
                 history: 'Dealer Verified • Inspection Report Attached',
                 // P3: seller description (listings.description — P3
                 // migration); NULL when the seller wrote none.
-                description: ((document.getElementById('veh-desc') || {}).value || '').trim() || null
+                description: ((document.getElementById('veh-desc') || {}).value || '').trim() || null,
+                // P4: per-day rental rate (listings.rental_price_per_day
+                // — P4 migration); NULL unless the seller entered one.
+                rental_price_per_day: isNaN(rentalPerDay) ? null : rentalPerDay
             }).select('id').single();
             if (res.error) { showToast('Could not publish listing: ' + res.error.message); return; }
             // P1: part fitment lives in listing_parts (1:1 with the
@@ -2289,12 +2528,49 @@
                 });
                 if (pRes.error) partError = pRes.error.message;
             }
+            // P4: the marketplace-model rows (same pattern as parts —
+            // a failure never loses the listing; the seller is told
+            // plainly). An AUCTION is a 1:1 auctions row: the DB
+            // snapshots the starting price from the listing itself and
+            // validates the end time. WHOLESALE terms are a 1:1
+            // listing_wholesale row, inserted only when an MOQ was
+            // entered. The rental per-day rate already rode on the
+            // listing insert above (a plain column).
+            var p4Error = null;
+            if (saleType === 'auction') {
+                if (!auctionEnds) {
+                    p4Error = 'no auction end time was set, so the listing was published at a fixed price instead';
+                } else {
+                    var aRes = await sb.from('auctions').insert({
+                        listing_id: res.data.id,
+                        ends_at: new Date(auctionEnds).toISOString()
+                    });
+                    if (aRes.error) p4Error = 'the auction could not be started (' + aRes.error.message + '), so the listing was published at a fixed price instead';
+                }
+            }
+            if (!isNaN(wsMoq) && wsMoq >= 1) {
+                var wPayload = { listing_id: res.data.id, moq: wsMoq };
+                wsTiers.forEach(function (t, i) {
+                    if (!isNaN(t.qty) && t.qty >= 1 && !isNaN(t.price) && t.price >= 0) {
+                        wPayload['tier' + (i + 1) + '_qty'] = t.qty;
+                        wPayload['tier' + (i + 1) + '_price_usd'] = t.price;
+                    }
+                });
+                var wRes = await sb.from('listing_wholesale').insert(wPayload);
+                if (wRes.error) p4Error = (p4Error ? p4Error + '; also ' : '') + 'wholesale terms failed to save (' + wRes.error.message + ')';
+            }
             e.target.reset();
             toggleModal('vehicle-modal');
             await loadListings();
             renderAll();
-            if (partError) {
-                showToast('Listing published, but part details failed to save: ' + partError);
+            // P4: refresh the auction/wholesale caches so the new
+            // listing's grid pill and checkout guard apply immediately.
+            if (window.ABP4_loadCaches) window.ABP4_loadCaches();
+            var extraErrors = [];
+            if (partError) extraErrors.push('part details failed to save: ' + partError);
+            if (p4Error) extraErrors.push(p4Error);
+            if (extraErrors.length) {
+                showToast('Listing published, but ' + extraErrors.join('; ') + '.');
             } else {
                 showToast('Vehicle / Service published to Global Marketplace!');
             }
@@ -3409,7 +3685,10 @@
                      featured: !!r.featured, icon: r.icon, color: r.color,
                      sold: !!r.sold, history: r.history || '', description: r.description || '',
                      categoryGroup: r.category_group || null,
-                     serviceType: r.service_type || '' };
+                     serviceType: r.service_type || '',
+                     // P4 (additive): per-day rental rate (NULL = not set)
+                     rentalPricePerDay: (r.rental_price_per_day === null || r.rental_price_per_day === undefined)
+                         ? null : num(r.rental_price_per_day) };
         }
         function mergeRows(rows) {
             rows.forEach(function (row) {
@@ -5493,5 +5772,1001 @@
     })();
     </script>
     <!-- ABP3-INSERT-5 END -->
+    <!-- ABP4-INSERT-4 BEGIN =================================================
+         ADDITION — P4 MARKETPLACE MODELS: auctions & bids, rental
+         requests, wholesale MOQ/tiers, import/export board
+         (audit rows: "Auctions §16", "B2B Wholesale §16", "Vehicle
+         Rental & Leasing §17", "Global Import / Export §15" — P4)
+         -------------------------------------------------------------------
+         • AUCTIONS are real rows: public.auctions (1:1 with the
+           listing; the listing's price IS the starting price) +
+           public.bids. The DATABASE validates every bid
+           (prepare_bid: beats the current highest, auction still
+           running, listing unsold, no self-bidding) — this UI only
+           displays real rows and surfaces the DB's own error text.
+           The countdown is recomputed from the stored ends_at on
+           every tick; nothing counts down from a local guess.
+         • ACCEPT creates the sale through the EXISTING order path:
+           the accept_auction_winner() RPC records the winning bid and
+           inserts a standard orders row (Bank Wire Escrow), so
+           prepare_order / on_order_created compute the commission on
+           the WINNING price, mark the listing sold and write the
+           ledger entry — identical lifecycle to a checkout purchase.
+           prepare_order also REJECTS direct order inserts against
+           auction listings, and this block hides/guards checkout for
+           auction and rental listings, so neither can be bypassed.
+         • RENTALS: listings.rental_price_per_day (display) +
+           public.rental_requests decided by the shop. There is NO
+           availability calendar and NO overlap check, and the copy
+           says so — the shop checks its own calendar.
+         • WHOLESALE: public.listing_wholesale holds the seller's OWN
+           MOQ + up to 3 tiers, displayed exactly as entered. A
+           wholesale enquiry reuses the P1 chat-enquiry pattern (a
+           real labelled message in the existing conversation). No
+           order is ever created from a tier.
+         • IMPORT/EXPORT: public.import_export_requests board +
+           public.import_export_responses rows (on-platform contact —
+           conversations require a shop, and a poster may have none;
+           where the poster owns an Approved shop the board ALSO
+           offers the existing chat). The board connects the sides
+           only: no shipping, customs or logistics features exist.
+         • Demo mode (no backend): the create form still carries the
+           seller's terms onto the in-memory listing (see the demo
+           handleAddVehicle), and the detail view displays them —
+           but bids, rental requests, trade posts and orders are
+           live-backend actions and say so instead of simulating.
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        function el(id) { return document.getElementById(id); }
+        function backend() { return window.AUTOBAY_BACKEND || null; }
+        function client() {
+            var b = backend();
+            return (b && b.enabled && b.client) ? b.client : null;
+        }
+        function user() { var b = backend(); return (b && b.user) ? b.user : null; }
+        function isAdmin() {
+            var b = backend();
+            return !!(b && b.user && b.profile && b.profile.role === 'admin');
+        }
+        function money(v) { return '$' + (Number(v) || 0).toLocaleString(); }
+        function fmtDate(v) {
+            var d = v ? new Date(v) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function fmtDateTime(v) {
+            var d = v ? new Date(v) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+        function listingById(id) {
+            if (typeof vehicles === 'undefined' || !Array.isArray(vehicles)) return null;
+            return vehicles.find(function (x) { return x.id === id; }) || null;
+        }
+        function shopById(id) {
+            if (typeof shops === 'undefined' || !Array.isArray(shops)) return null;
+            return shops.find(function (s) { return s.id === id; }) || null;
+        }
+        function myShopIds() {
+            var u = user();
+            if (!u || typeof shops === 'undefined' || !Array.isArray(shops)) return [];
+            return shops.filter(function (s) { return s.ownerId === u.id; })
+                        .map(function (s) { return s.id; });
+        }
+        function groupOf(v) {
+            if (v.categoryGroup) return v.categoryGroup;
+            return window.ABP1_groupForCategory ? window.ABP1_groupForCategory(v.category) : 'vehicles';
+        }
+        function isMine(v) {
+            var u = user();
+            if (!u || !v) return false;
+            var s = shopById(v.shopId);
+            return !!(s && s.ownerId === u.id);
+        }
+
+        var P4 = {
+            auctions: {},      // listing_id -> auctions row (cache for grid/guard)
+            wholesale: {},     // listing_id -> listing_wholesale row (cache)
+            detailId: null,    // listing currently open in the detail modal
+            countdownTimer: null,
+            boardResponses: {} // trade request id -> responses array (loaded)
+        };
+        window.ABP4_state = P4;
+
+        /* ------------- countdown text (computed from ends_at) ------------- */
+        function timeLeftText(endsAt, nowMs) {
+            var end = endsAt ? new Date(endsAt).getTime() : NaN;
+            if (isNaN(end)) return '';
+            var diff = end - (typeof nowMs === 'number' ? nowMs : Date.now());
+            if (diff <= 0) return 'Ended';
+            var s = Math.floor(diff / 1000);
+            var d = Math.floor(s / 86400); s -= d * 86400;
+            var h = Math.floor(s / 3600); s -= h * 3600;
+            var m = Math.floor(s / 60); var sec = s - m * 60;
+            if (d > 0) return d + 'd ' + h + 'h ' + m + 'm left';
+            if (h > 0) return h + 'h ' + m + 'm ' + sec + 's left';
+            if (m > 0) return m + 'm ' + sec + 's left';
+            return sec + 's left';
+        }
+        window.ABP4_timeLeftText = timeLeftText; // exposed for smoke tests
+
+        function stopCountdown() {
+            if (P4.countdownTimer) { clearInterval(P4.countdownTimer); P4.countdownTimer = null; }
+        }
+        function startCountdown(endsAt, listingId) {
+            stopCountdown();
+            P4.countdownTimer = setInterval(function () {
+                var node = el('abp4-countdown');
+                var modal = el('detail-modal');
+                if (!node || !modal || modal.classList.contains('hidden')) { stopCountdown(); return; }
+                var t = timeLeftText(endsAt);
+                node.textContent = t;
+                if (t === 'Ended') { stopCountdown(); augmentDetail4(listingId); }
+            }, 1000);
+        }
+
+        /* ------------------- form: P4 field visibility ------------------- */
+        window.ABP4_syncFormFields = function () {
+            var grp = el('veh-group');
+            var g = grp ? grp.value : '';
+            var st = el('veh-sale-type');
+            var af = el('veh-auction-fields');
+            if (af) af.classList.toggle('hidden', !(st && st.value === 'auction'));
+            var rf = el('veh-rental-fields');
+            if (rf) rf.classList.toggle('hidden', g !== 'rental');
+            var wf = el('veh-wholesale-fields');
+            if (wf) wf.classList.toggle('hidden', g !== 'wholesale');
+        };
+        ['veh-group', 'veh-category'].forEach(function (id) {
+            var n = el(id);
+            if (n) n.addEventListener('change', function () { window.ABP4_syncFormFields(); });
+        });
+        var PREV_openAdd4 = window.openAddVehicleModal;
+        if (typeof PREV_openAdd4 === 'function') {
+            window.openAddVehicleModal = function () {
+                var r = PREV_openAdd4.apply(this, arguments);
+                if (r && typeof r.then === 'function') {
+                    return r.then(function () { window.ABP4_syncFormFields(); });
+                }
+                window.ABP4_syncFormFields();
+                return r;
+            };
+        }
+
+        /* ------------- caches: auctions + wholesale by listing ------------- */
+        window.ABP4_loadCaches = async function () {
+            var sb = client();
+            if (!sb) return;
+            try {
+                var ares = await sb.from('auctions').select('*');
+                if (!ares.error && ares.data) {
+                    P4.auctions = {};
+                    ares.data.forEach(function (a) { P4.auctions[a.listing_id] = a; });
+                }
+                var wres = await sb.from('listing_wholesale').select('*');
+                if (!wres.error && wres.data) {
+                    P4.wholesale = {};
+                    wres.data.forEach(function (w) { P4.wholesale[w.listing_id] = w; });
+                }
+            } catch (e) { /* caches stay as they are; detail fetches live */ }
+            decorateGrid();
+        };
+
+        /* ------------- grid: auction pill on the card image ------------- */
+        function decorateGrid() {
+            var grid = el('vehicles-grid');
+            if (!grid) return;
+            var nodes = grid.querySelectorAll('[onclick*="openDetailModal"]');
+            var seen = {};
+            nodes.forEach(function (n) {
+                var m = /openDetailModal\('([^']+)'\)/.exec(n.getAttribute('onclick') || '');
+                if (!m || seen[m[1]]) return;
+                if (!n.classList.contains('h-40')) return;
+                seen[m[1]] = true;
+                var a = P4.auctions[m[1]];
+                if (!a || n.querySelector('[data-abp4-auction-pill]')) return;
+                var ended = new Date(a.ends_at).getTime() <= Date.now();
+                var pill = document.createElement('span');
+                pill.setAttribute('data-abp4-auction-pill', '1');
+                pill.className = 'absolute bottom-2 left-2.5 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow';
+                pill.innerHTML = '<i class="fa-solid fa-gavel mr-0.5"></i> ' +
+                    (a.order_id ? 'AUCTION — SOLD' : (ended ? 'AUCTION — ENDED' : 'AUCTION'));
+                n.appendChild(pill);
+            });
+        }
+        var PREV_grid4 = window.renderVehiclesGrid;
+        if (typeof PREV_grid4 === 'function') {
+            window.renderVehiclesGrid = function () {
+                var r = PREV_grid4.apply(this, arguments);
+                decorateGrid();
+                return r;
+            };
+        }
+
+        /* ------------- checkout guard: auctions + rentals ------------- */
+        var PREV_checkout4 = window.openCheckout;
+        if (typeof PREV_checkout4 === 'function') {
+            window.openCheckout = function (id) {
+                var v = listingById(id);
+                if (v) {
+                    var a = P4.auctions[id];
+                    if (a && a.order_id) {
+                        showToast('This auction has ended and the listing is sold.');
+                        return;
+                    }
+                    if (a || v.saleType === 'auction') {
+                        showToast('This listing is sold by auction — open it to see the bidding.');
+                        window.openDetailModal(id);
+                        return;
+                    }
+                    if (groupOf(v) === 'rental') {
+                        showToast('Rentals are arranged by request, not checkout — open the listing to send a rental request.');
+                        window.openDetailModal(id);
+                        return;
+                    }
+                }
+                return PREV_checkout4.apply(this, arguments);
+            };
+        }
+
+        /* ================= detail view: auction / rental / wholesale ================= */
+        var PREV_detail4 = window.openDetailModal;
+        if (typeof PREV_detail4 === 'function') {
+            window.openDetailModal = async function (id) {
+                var r = PREV_detail4.apply(this, arguments);
+                if (r && typeof r.then === 'function') await r;
+                await augmentDetail4(id);
+            };
+        }
+
+        function hideBuyButton(body) {
+            if (!body) return;
+            body.querySelectorAll('button[onclick*="openCheckout"]').forEach(function (b) {
+                b.style.display = 'none';
+            });
+        }
+
+        async function augmentDetail4(id) {
+            var body = el('detail-modal-body');
+            if (!body) return;
+            var v = listingById(id);
+            if (!v) return;
+            P4.detailId = id;
+            stopCountdown();
+            var old = el('abp4-detail-wrap');
+            if (old) old.remove();
+
+            var sb = client();
+            var u = user();
+            var html = '';
+
+            /* ------------------------------ AUCTION ------------------------------ */
+            var auction = null;
+            var bids = [];
+            if (sb) {
+                try {
+                    var ares = await sb.from('auctions').select('*').eq('listing_id', id).maybeSingle();
+                    if (!ares.error) auction = ares.data;
+                    if (auction) {
+                        P4.auctions[id] = auction;
+                        var bres = await sb.from('bids').select('*')
+                            .eq('listing_id', id)
+                            .order('amount_usd', { ascending: false })
+                            .order('created_at', { ascending: true });
+                        if (!bres.error && bres.data) bids = bres.data;
+                    }
+                } catch (e) { /* no auction — nothing to show */ }
+            } else if (v.saleType === 'auction') {
+                auction = { demo: true, starting_price_usd: v.price, ends_at: v.auctionEndsAt || null, order_id: null };
+            }
+            if (auction) {
+                hideBuyButton(body);
+                var ended = auction.ends_at ? (new Date(auction.ends_at).getTime() <= Date.now()) : false;
+                var soldViaAuction = !!auction.order_id;
+                var top = bids.length ? bids[0] : null;
+                html += '<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 space-y-2 text-xs text-rose-900">';
+                html += '<p class="font-bold uppercase text-[11px]"><i class="fa-solid fa-gavel mr-1"></i> Auction</p>';
+                html += '<p><span class="font-semibold">Starting price:</span> ' + money(auction.starting_price_usd) + '</p>';
+                if (soldViaAuction) {
+                    html += '<p class="font-bold">Sold — the winning bid was accepted and a bank-wire escrow order was created' +
+                        (top ? ' at ' + money(top.amount_usd) : '') + '.</p>';
+                } else if (ended) {
+                    html += '<p><span class="font-semibold">Ended:</span> ' + escapeHtml(fmtDateTime(auction.ends_at)) + '</p>';
+                } else {
+                    html += '<p><span class="font-semibold">Ends:</span> ' + escapeHtml(fmtDateTime(auction.ends_at)) +
+                        ' — <span id="abp4-countdown" class="font-bold">' + escapeHtml(timeLeftText(auction.ends_at)) + '</span></p>';
+                }
+                html += '<p><span class="font-semibold">Current highest bid:</span> ' +
+                    (top ? money(top.amount_usd) + ' (' + bids.length + (bids.length === 1 ? ' bid' : ' bids') + ')'
+                         : 'No bids yet (' + '0 bids)') + '</p>';
+                if (auction.demo) {
+                    html += '<p>Bidding is a live-marketplace action — sign in on the live site to bid. (You are viewing demo data.)</p>';
+                } else if (soldViaAuction) {
+                    /* nothing further */
+                } else if (!ended) {
+                    if (!u) {
+                        html += '<p>Sign in to place a bid.</p>';
+                    } else if (isMine(v)) {
+                        html += '<p>This is your shop\u2019s auction — the selling shop cannot bid on it (the database rejects it too).</p>';
+                    } else {
+                        html += '<div class="flex gap-2 pt-1">' +
+                            '<input type="number" id="abp4-bid-amount" min="1" step="0.01" placeholder="Your bid (USD) — must beat ' +
+                                escapeHtml(top ? money(top.amount_usd) : money(auction.starting_price_usd)) + '" class="flex-1 px-3 py-2 border border-rose-300 rounded-xl text-sm bg-white">' +
+                            '<button onclick="ABP4_placeBid()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs whitespace-nowrap">Place Bid</button></div>' +
+                            '<p class="text-[11px]">Bids are recorded in the database and cannot be edited or withdrawn. The database rejects any bid that does not beat the current highest.</p>';
+                    }
+                } else {
+                    /* ended, not yet accepted */
+                    if (isMine(v) || isAdmin()) {
+                        if (top) {
+                            html += '<p class="font-bold">Winning bid: ' + money(top.amount_usd) + '</p>' +
+                                '<button data-abp4-accept="' + escapeHtml(id) + '" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs">Accept Winning Bid — Create Escrow Order</button>' +
+                                '<p class="text-[11px]">Accepting creates a normal AutoBay escrow order for the winning bidder at the winning price (bank wire, standard commission). Nothing is charged automatically.</p>';
+                        } else {
+                            html += '<p>This auction ended with no bids.</p>' +
+                                '<button data-abp4-cancel-auction="' + escapeHtml(id) + '" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs">Convert to Fixed-Price Listing</button>' +
+                                '<p class="text-[11px]">With no bids and no order, the auction can be removed and the listing sells at its listed price instead.</p>';
+                        }
+                    } else {
+                        html += '<p>This auction has ended. The seller has not accepted the winning bid yet.</p>';
+                    }
+                }
+                if (bids.length) {
+                    html += '<div class="border-t border-rose-200 pt-2 space-y-1"><p class="font-bold text-[11px] uppercase">Bid history</p>' +
+                        bids.slice(0, 10).map(function (b) {
+                            var mine = u && b.bidder_id === u.id;
+                            return '<p class="flex justify-between gap-2"><span>' + money(b.amount_usd) +
+                                (mine ? ' <span class="font-bold">(your bid)</span>' : '') +
+                                '</span><span class="text-rose-700">' + escapeHtml(fmtDateTime(b.created_at)) + '</span></p>';
+                        }).join('') + '</div>';
+                }
+                html += '</div>';
+            }
+
+            /* ------------------------------ RENTAL ------------------------------ */
+            if (groupOf(v) === 'rental') {
+                hideBuyButton(body);
+                html += '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2 text-xs text-amber-900">';
+                html += '<p class="font-bold uppercase text-[11px]"><i class="fa-solid fa-key mr-1"></i> Rental</p>';
+                html += '<p><span class="font-semibold">Rate:</span> ' +
+                    (v.rentalPricePerDay ? money(v.rentalPricePerDay) + ' per day' : 'Ask the shop for the daily rate') +
+                    ' — the listing price above is the shop\u2019s reference price, not a rental total.</p>';
+                html += '<p>Send a rental request with your dates; the shop approves or rejects it. AutoBay does <strong>not</strong> check whether the vehicle is free on those dates and does not take rental payments — the rental itself is arranged between you and the shop.</p>';
+                if (!sb) {
+                    html += '<p>Rental requests are a live-marketplace action — sign in on the live site to send one.</p>';
+                } else if (!u) {
+                    html += '<p>Sign in to send a rental request.</p>';
+                } else if (isMine(v)) {
+                    html += '<p>This is your shop\u2019s listing — requests for it appear in Vendor Central.</p>';
+                } else if (!v.sold) {
+                    html += '<div class="grid grid-cols-2 gap-2 pt-1">' +
+                        '<div><label class="block font-semibold mb-1">Start date</label><input type="date" id="abp4-rental-start" class="w-full px-3 py-2 border border-amber-300 rounded-xl text-sm bg-white"></div>' +
+                        '<div><label class="block font-semibold mb-1">End date</label><input type="date" id="abp4-rental-end" class="w-full px-3 py-2 border border-amber-300 rounded-xl text-sm bg-white"></div></div>' +
+                        '<input type="text" id="abp4-rental-msg" placeholder="Message for the shop (optional)" class="w-full px-3 py-2 border border-amber-300 rounded-xl text-sm bg-white">' +
+                        '<button onclick="ABP4_submitRental()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">Send Rental Request</button>';
+                }
+                html += '</div>';
+            }
+
+            /* ----------------------------- WHOLESALE ----------------------------- */
+            var ws = null;
+            if (sb) {
+                ws = P4.wholesale[id] || null;
+                if (!ws) {
+                    try {
+                        var wres = await sb.from('listing_wholesale').select('*').eq('listing_id', id).maybeSingle();
+                        if (!wres.error && wres.data) { ws = wres.data; P4.wholesale[id] = ws; }
+                    } catch (e) { /* no wholesale row */ }
+                }
+            } else if (v.wsMoq) {
+                ws = { demo: true, moq: parseInt(v.wsMoq, 10) || null,
+                       tiers: (v.wsTiers || []).map(function (t) {
+                           return { qty: parseInt(t.qty, 10), price: parseFloat(t.price) };
+                       }).filter(function (t) { return !isNaN(t.qty) && !isNaN(t.price); }) };
+            }
+            if (ws && ws.moq) {
+                var tiers = [];
+                if (ws.demo) {
+                    tiers = ws.tiers;
+                } else {
+                    [[ws.tier1_qty, ws.tier1_price_usd], [ws.tier2_qty, ws.tier2_price_usd], [ws.tier3_qty, ws.tier3_price_usd]]
+                        .forEach(function (t) { if (t[0] && t[1] !== null && t[1] !== undefined) tiers.push({ qty: t[0], price: t[1] }); });
+                }
+                html += '<div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-2 text-xs text-sky-900">';
+                html += '<p class="font-bold uppercase text-[11px]"><i class="fa-solid fa-boxes-stacked mr-1"></i> Wholesale</p>';
+                html += '<p><span class="font-semibold">Minimum order:</span> ' + escapeHtml(ws.moq) + ' units</p>';
+                if (tiers.length) {
+                    html += '<div class="space-y-1">' + tiers.map(function (t) {
+                        return '<p class="flex justify-between gap-2"><span>' + escapeHtml(t.qty) + '+ units</span><span class="font-bold">' + money(t.price) + ' each</span></p>';
+                    }).join('') + '</div>';
+                }
+                html += '<p>These are the seller\u2019s own terms, shown exactly as entered. Bulk deals start as a chat enquiry — no order is created from a tier automatically.</p>';
+                if (!v.sold) {
+                    html += '<button onclick="ABP4_wholesaleEnquiry()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs">Send Wholesale Enquiry</button>';
+                }
+                html += '</div>';
+            }
+
+            if (!html) return;
+            var wrap = document.createElement('div');
+            wrap.id = 'abp4-detail-wrap';
+            wrap.className = 'space-y-3';
+            wrap.innerHTML = html;
+            body.appendChild(wrap);
+            if (auction && !auction.demo && !auction.order_id &&
+                new Date(auction.ends_at).getTime() > Date.now()) {
+                startCountdown(auction.ends_at, id);
+            }
+        }
+
+        /* ============================ actions ============================ */
+        window.ABP4_placeBid = async function () {
+            var id = P4.detailId;
+            var sb = client(); var u = user();
+            if (!sb || !u || !id) { showToast('Sign in to place a bid.'); return; }
+            var amtNode = el('abp4-bid-amount');
+            var amt = parseFloat(amtNode && amtNode.value);
+            if (!amt || amt <= 0) { showToast('Enter your bid amount first.'); return; }
+            var res = await sb.from('bids').insert({ listing_id: id, bidder_id: u.id, amount_usd: amt });
+            if (res.error) { showToast(res.error.message); return; }
+            showToast('Bid placed: ' + money(amt) + ' — you are the highest bidder right now.');
+            await augmentDetail4(id);
+        };
+
+        window.ABP4_acceptWinner = async function (id) {
+            var sb = client();
+            if (!sb) { showToast('Sign in on the live marketplace to accept a winning bid.'); return; }
+            var res = await sb.rpc('accept_auction_winner', { p_listing_id: id });
+            if (res.error) { showToast(res.error.message); return; }
+            var ores = await sb.from('orders').select('order_code, price_usd').eq('id', res.data).single();
+            var code = (!ores.error && ores.data) ? ores.data.order_code : '';
+            var price = (!ores.error && ores.data) ? ores.data.price_usd : null;
+            var v = listingById(id);
+            if (v) v.sold = true;
+            if (P4.auctions[id]) P4.auctions[id].order_id = res.data;
+            showToast('Winning bid accepted — escrow order ' + code + ' created' +
+                (price ? ' at ' + money(price) : '') + '. The buyer pays by bank wire as usual; see it in My Orders.');
+            if (typeof renderAll === 'function') renderAll();
+            window.ABP4_renderSellerAuctions();
+            if (P4.detailId === id && el('detail-modal') && !el('detail-modal').classList.contains('hidden')) {
+                await augmentDetail4(id);
+            }
+        };
+
+        window.ABP4_cancelAuction = async function (id) {
+            var sb = client();
+            if (!sb) { showToast('Sign in on the live marketplace to change an auction.'); return; }
+            var res = await sb.rpc('cancel_auction', { p_listing_id: id });
+            if (res.error) { showToast(res.error.message); return; }
+            delete P4.auctions[id];
+            showToast('Auction removed — the listing now sells at its fixed price.');
+            if (typeof renderAll === 'function') renderAll();
+            window.ABP4_renderSellerAuctions();
+            if (P4.detailId === id && el('detail-modal') && !el('detail-modal').classList.contains('hidden')) {
+                await augmentDetail4(id);
+            }
+        };
+
+        window.ABP4_submitRental = async function () {
+            var id = P4.detailId;
+            var sb = client(); var u = user();
+            if (!sb || !u || !id) { showToast('Sign in to send a rental request.'); return; }
+            var start = (el('abp4-rental-start') || {}).value || '';
+            var end = (el('abp4-rental-end') || {}).value || '';
+            var msg = (el('abp4-rental-msg') || {}).value || '';
+            if (!start || !end) { showToast('Pick a start and an end date first.'); return; }
+            var res = await sb.from('rental_requests').insert({
+                listing_id: id, requester_id: u.id,
+                start_date: start, end_date: end, message: msg
+            });
+            if (res.error) { showToast(res.error.message); return; }
+            showToast('Rental request sent — the shop will approve or reject it. Track it under My Rental Requests.');
+            window.ABP4_renderMyRentals();
+            await augmentDetail4(id);
+        };
+
+        /* Enquiry into the EXISTING chat flow — the exact P1 pattern:
+           find-or-create the (buyer, shop) conversation, post ONE real
+           labelled buyer message, open that thread. */
+        async function sendEnquiry(id, label) {
+            var v = listingById(id);
+            if (!v) return;
+            var shop = shopById(v.shopId);
+            if (!shop) { showToast('Seller not found for this listing.'); return; }
+            var sb = client(); var b = backend();
+            if (sb && (!b || !b.user)) { showToast('Sign in to send an enquiry.'); return; }
+            if (sb && b && b.user) {
+                var conv = await sb.from('conversations').select('*')
+                    .eq('buyer_id', b.user.id).eq('shop_id', shop.id).maybeSingle();
+                var convo = (!conv.error && conv.data) ? conv.data : null;
+                if (!convo) {
+                    var ins = await sb.from('conversations')
+                        .insert({ buyer_id: b.user.id, shop_id: shop.id, listing_id: id })
+                        .select().single();
+                    if (ins.error) { showToast('Enquiry failed: ' + ins.error.message); return; }
+                    convo = ins.data;
+                }
+                var msg = await sb.from('messages').insert({
+                    conversation_id: convo.id, sender_id: b.user.id,
+                    sender_role: 'buyer', body: label
+                });
+                if (msg.error) { showToast('Enquiry failed: ' + msg.error.message); return; }
+                showToast('Enquiry sent to ' + shop.name);
+            }
+            var detail = el('detail-modal');
+            if (detail && !detail.classList.contains('hidden')) toggleModal('detail-modal');
+            window.openChat(shop.name);
+            if (!sb) {
+                chatHistory.push({ sender: 'buyer', text: label });
+                if (typeof renderChat === 'function') renderChat();
+                showToast('Enquiry sent to ' + shop.name);
+            }
+        }
+
+        window.ABP4_wholesaleEnquiry = function () {
+            var id = P4.detailId;
+            var v = listingById(id);
+            if (!v) return;
+            var ws = P4.wholesale[id];
+            var moq = ws ? ws.moq : (v.wsMoq || '');
+            var label = 'Wholesale enquiry — ' + v.title +
+                (moq ? ' (minimum order ' + moq + ' units)' : '') +
+                '. I am interested in your bulk pricing.';
+            sendEnquiry(id, label);
+        };
+
+        /* ==================== seller panels ==================== */
+        function statusPill(status) {
+            var map = {
+                pending: 'bg-amber-100 text-amber-800', approved: 'bg-emerald-100 text-emerald-800',
+                rejected: 'bg-red-100 text-red-700', cancelled: 'bg-slate-200 text-slate-600',
+                open: 'bg-emerald-100 text-emerald-800', closed: 'bg-slate-200 text-slate-600'
+            };
+            return '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase ' +
+                (map[status] || 'bg-slate-100 text-slate-600') + '">' + escapeHtml(status) + '</span>';
+        }
+
+        async function myListings(sb, ids) {
+            var res = await sb.from('listings').select('id, title, price_usd, sold, shop_id')
+                .in('shop_id', ids);
+            return (!res.error && res.data) ? res.data : [];
+        }
+
+        window.ABP4_renderSellerAuctions = async function () {
+            var box = el('abp4-seller-auctions');
+            if (!box) return;
+            var sb = client(); var u = user();
+            if (!sb || !u) { box.innerHTML = '<p class="text-xs text-slate-400">Sign in to see your auctions.</p>'; return; }
+            var ids = myShopIds();
+            if (!ids.length) { box.innerHTML = '<p class="text-xs text-slate-400">You have no shops on this account yet.</p>'; return; }
+            var mine = await myListings(sb, ids);
+            if (!mine.length) { box.innerHTML = '<p class="text-xs text-slate-400">No listings yet.</p>'; return; }
+            var lids = mine.map(function (l) { return l.id; });
+            var ares = await sb.from('auctions').select('*').in('listing_id', lids);
+            var auctions = (!ares.error && ares.data) ? ares.data : [];
+            if (!auctions.length) {
+                box.innerHTML = '<p class="text-xs text-slate-400">No auctions yet. When posting a listing, choose Sale Type: Auction.</p>';
+                return;
+            }
+            var bres = await sb.from('bids').select('*').in('listing_id', lids)
+                .order('amount_usd', { ascending: false });
+            var bids = (!bres.error && bres.data) ? bres.data : [];
+            var orderCodes = {};
+            var orderIds = auctions.map(function (a) { return a.order_id; }).filter(Boolean);
+            if (orderIds.length) {
+                var ores = await sb.from('orders').select('id, order_code').in('id', orderIds);
+                if (!ores.error && ores.data) ores.data.forEach(function (o) { orderCodes[o.id] = o.order_code; });
+            }
+            var titleOf = function (id) {
+                var l = mine.find(function (x) { return x.id === id; });
+                return l ? l.title : 'Listing';
+            };
+            box.innerHTML = auctions.map(function (a) {
+                var ab = bids.filter(function (b) { return b.listing_id === a.listing_id; });
+                var top = ab.length ? ab[0] : null;
+                var ended = new Date(a.ends_at).getTime() <= Date.now();
+                var state = a.order_id ? 'Sold' : (ended ? 'Ended' : 'Running');
+                var h = '<div class="border border-slate-200 rounded-xl p-3 space-y-1.5">' +
+                    '<div class="flex flex-wrap justify-between items-center gap-2">' +
+                    '<p class="font-bold text-slate-800 text-sm">' + escapeHtml(titleOf(a.listing_id)) + '</p>' +
+                    '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase ' +
+                        (state === 'Sold' ? 'bg-slate-200 text-slate-600' : state === 'Ended' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700') + '">' + state + '</span></div>' +
+                    '<p class="text-xs text-slate-500">Starting price ' + money(a.starting_price_usd) +
+                    ' · ' + (top ? 'Highest bid <strong>' + money(top.amount_usd) + '</strong> (' + ab.length + (ab.length === 1 ? ' bid' : ' bids') + ')' : 'No bids yet') +
+                    ' · ' + (ended ? 'Ended ' : 'Ends ') + escapeHtml(fmtDateTime(a.ends_at)) + '</p>';
+                if (a.order_id) {
+                    h += '<p class="text-xs text-emerald-700 font-semibold">Escrow order ' +
+                        escapeHtml(orderCodes[a.order_id] || '') + ' created at the winning price — see My Orders for its escrow status.</p>';
+                } else if (ended && top) {
+                    h += '<button data-abp4-accept="' + escapeHtml(a.listing_id) + '" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs">Accept Winning Bid (' + money(top.amount_usd) + ')</button>';
+                } else if (ended && !top) {
+                    h += '<p class="text-xs text-slate-500">Ended with no bids.</p>' +
+                        '<button data-abp4-cancel-auction="' + escapeHtml(a.listing_id) + '" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs">Convert to Fixed-Price Listing</button>';
+                } else if (!ended && !top) {
+                    h += '<button data-abp4-cancel-auction="' + escapeHtml(a.listing_id) + '" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs">Cancel Auction (no bids yet)</button>';
+                }
+                return h + '</div>';
+            }).join('');
+        };
+
+        window.ABP4_renderSellerRentals = async function () {
+            var box = el('abp4-seller-rentals');
+            if (!box) return;
+            var sb = client(); var u = user();
+            if (!sb || !u) { box.innerHTML = '<p class="text-xs text-slate-400">Sign in to see rental requests.</p>'; return; }
+            var ids = myShopIds();
+            if (!ids.length) { box.innerHTML = '<p class="text-xs text-slate-400">You have no shops on this account yet.</p>'; return; }
+            var mine = await myListings(sb, ids);
+            if (!mine.length) { box.innerHTML = '<p class="text-xs text-slate-400">No listings yet.</p>'; return; }
+            var lids = mine.map(function (l) { return l.id; });
+            var res = await sb.from('rental_requests').select('*').in('listing_id', lids)
+                .order('created_at', { ascending: false });
+            var reqs = (!res.error && res.data) ? res.data : [];
+            if (!reqs.length) { box.innerHTML = '<p class="text-xs text-slate-400">No rental requests for your shops yet.</p>'; return; }
+            var titleOf = function (id) {
+                var l = mine.find(function (x) { return x.id === id; });
+                return l ? l.title : 'Listing';
+            };
+            box.innerHTML = reqs.map(function (r) {
+                var h = '<div class="border border-slate-200 rounded-xl p-3 space-y-1.5">' +
+                    '<div class="flex flex-wrap justify-between items-center gap-2">' +
+                    '<p class="font-bold text-slate-800 text-sm">' + escapeHtml(titleOf(r.listing_id)) + '</p>' +
+                    statusPill(r.status) + '</div>' +
+                    '<p class="text-xs text-slate-500">' + escapeHtml(fmtDate(r.start_date)) + ' → ' + escapeHtml(fmtDate(r.end_date)) +
+                    ' · requested ' + escapeHtml(fmtDate(r.created_at)) + '</p>' +
+                    (r.message ? '<p class="text-xs text-slate-600">&ldquo;' + escapeHtml(r.message) + '&rdquo;</p>' : '');
+                if (r.status === 'pending') {
+                    h += '<div class="flex gap-2">' +
+                        '<button data-abp4-rental-decide="' + escapeHtml(r.id) + '" data-decision="approved" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs">Approve</button>' +
+                        '<button data-abp4-rental-decide="' + escapeHtml(r.id) + '" data-decision="rejected" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs">Reject</button></div>';
+                }
+                return h + '</div>';
+            }).join('');
+        };
+
+        window.ABP4_decideRental = async function (reqId, decision) {
+            var sb = client();
+            if (!sb) return;
+            var res = await sb.from('rental_requests').update({ status: decision }).eq('id', reqId);
+            if (res.error) { showToast(res.error.message); return; }
+            showToast('Rental request ' + decision + '.');
+            window.ABP4_renderSellerRentals();
+        };
+
+        /* ==================== buyer panels ==================== */
+        window.ABP4_renderMyRentals = async function () {
+            var box = el('abp4-my-rentals');
+            if (!box) return;
+            var sb = client(); var u = user();
+            if (!sb || !u) { box.innerHTML = '<p class="text-xs text-slate-400">Sign in to see your rental requests.</p>'; return; }
+            var res = await sb.from('rental_requests').select('*').eq('requester_id', u.id)
+                .order('created_at', { ascending: false });
+            var reqs = (!res.error && res.data) ? res.data : [];
+            if (!reqs.length) { box.innerHTML = '<p class="text-xs text-slate-400">No rental requests yet. Open a rental listing and send one from there.</p>'; return; }
+            var lids = reqs.map(function (r) { return r.listing_id; });
+            var lres = await sb.from('listings').select('id, title').in('id', lids);
+            var titles = {};
+            if (!lres.error && lres.data) lres.data.forEach(function (l) { titles[l.id] = l.title; });
+            box.innerHTML = reqs.map(function (r) {
+                var h = '<div class="border border-slate-200 rounded-xl p-3 space-y-1.5">' +
+                    '<div class="flex flex-wrap justify-between items-center gap-2">' +
+                    '<p class="font-bold text-slate-800 text-sm">' + escapeHtml(titles[r.listing_id] || 'Rental listing') + '</p>' +
+                    statusPill(r.status) + '</div>' +
+                    '<p class="text-xs text-slate-500">' + escapeHtml(fmtDate(r.start_date)) + ' → ' + escapeHtml(fmtDate(r.end_date)) +
+                    ' · requested ' + escapeHtml(fmtDate(r.created_at)) + '</p>' +
+                    (r.message ? '<p class="text-xs text-slate-600">&ldquo;' + escapeHtml(r.message) + '&rdquo;</p>' : '');
+                if (r.status === 'pending') {
+                    h += '<button data-abp4-rental-cancel="' + escapeHtml(r.id) + '" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs">Cancel Request</button>';
+                }
+                if (r.status === 'approved') {
+                    h += '<p class="text-xs text-emerald-700">Approved by the shop — arrange pickup and payment directly with them; AutoBay does not take rental payments.</p>';
+                }
+                return h + '</div>';
+            }).join('');
+        };
+
+        window.ABP4_cancelRental = async function (reqId) {
+            var sb = client();
+            if (!sb) return;
+            var res = await sb.from('rental_requests').update({ status: 'cancelled' }).eq('id', reqId);
+            if (res.error) { showToast(res.error.message); return; }
+            showToast('Rental request cancelled.');
+            window.ABP4_renderMyRentals();
+        };
+
+        /* ==================== import / export board ==================== */
+        window.ABP4_renderBoard = async function () {
+            var box = el('abp4-board-list');
+            if (!box) return;
+            var sb = client(); var u = user();
+            if (!sb) { box.innerHTML = '<p class="text-xs text-slate-400">The board is available on the live marketplace.</p>'; return; }
+            var res = await sb.from('import_export_requests').select('*')
+                .order('created_at', { ascending: false }).limit(50);
+            if (res.error) { box.innerHTML = '<p class="text-xs text-slate-400">The board could not be loaded.</p>'; return; }
+            var posts = res.data || [];
+            if (!posts.length) {
+                box.innerHTML = '<p class="text-xs text-slate-400">No trade requests yet — post the first one below.</p>';
+                return;
+            }
+            var counts = {};
+            if (u) {
+                var cres = await sb.from('import_export_responses').select('request_id');
+                if (!cres.error && cres.data) cres.data.forEach(function (r) { counts[r.request_id] = (counts[r.request_id] || 0) + 1; });
+            }
+            box.innerHTML = posts.map(function (p) {
+                var mine = u && p.poster_id === u.id;
+                var posterShop = (typeof shops !== 'undefined' && Array.isArray(shops))
+                    ? shops.find(function (s) { return s.ownerId === p.poster_id && s.status === 'Approved'; }) : null;
+                var route = [p.from_country, p.to_country].filter(Boolean).join(' → ');
+                var h = '<div class="border border-slate-200 rounded-xl p-3 space-y-1.5">' +
+                    '<div class="flex flex-wrap justify-between items-center gap-2">' +
+                    '<p class="font-bold text-slate-800 text-sm">' +
+                    '<span class="mr-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase ' +
+                        (p.request_type === 'import' ? 'bg-blue-100 text-blue-800' : 'bg-violet-100 text-violet-800') + '">' +
+                        escapeHtml(p.request_type) + '</span>' + escapeHtml(p.title) + '</p>' +
+                    statusPill(p.status) + '</div>' +
+                    (p.description ? '<p class="text-xs text-slate-600">' + escapeHtml(p.description) + '</p>' : '') +
+                    '<p class="text-xs text-slate-500">' +
+                        (route ? '<i class="fa-solid fa-route mr-1"></i>' + escapeHtml(route) + ' · ' : '') +
+                        (p.budget_usd ? 'Budget ' + money(p.budget_usd) + ' · ' : '') +
+                        'Posted ' + escapeHtml(fmtDate(p.created_at)) + ' by ' + (mine ? '<strong>you</strong>' : 'an AutoBay member') + '</p>' +
+                    '<div class="flex flex-wrap gap-2">' +
+                    '<button data-abp4-board-toggle="' + escapeHtml(p.id) + '" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs">Responses' +
+                        (u ? ' (' + (counts[p.id] || 0) + ')' : '') + '</button>' +
+                    (posterShop && !mine ? '<button data-abp4-chat-shop="' + escapeHtml(posterShop.name) + '" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs"><i class="fa-solid fa-comment-dots mr-1"></i> Chat with Poster\u2019s Shop</button>' : '') +
+                    (mine && p.status === 'open' ? '<button data-abp4-close-post="' + escapeHtml(p.id) + '" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs">Close Post</button>' : '') +
+                    '</div>' +
+                    '<div id="abp4-resp-' + escapeHtml(p.id) + '" class="hidden border-t border-slate-100 pt-2 space-y-2"></div>' +
+                    '</div>';
+                return h;
+            }).join('');
+        };
+
+        window.ABP4_toggleBoardResponses = async function (reqId) {
+            var box = el('abp4-resp-' + reqId);
+            if (!box) return;
+            if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+            box.classList.remove('hidden');
+            var sb = client(); var u = user();
+            if (!sb || !u) { box.innerHTML = '<p class="text-xs text-slate-400">Sign in to read and write responses.</p>'; return; }
+            box.innerHTML = '<p class="text-xs text-slate-400">Loading responses…</p>';
+            var res = await sb.from('import_export_responses').select('*')
+                .eq('request_id', reqId).order('created_at', { ascending: true });
+            var rows = (!res.error && res.data) ? res.data : [];
+            var postRes = await sb.from('import_export_requests').select('status').eq('id', reqId).single();
+            var isOpen = !postRes.error && postRes.data && postRes.data.status === 'open';
+            var h = rows.length ? rows.map(function (r) {
+                return '<div class="bg-slate-50 border border-slate-100 rounded-lg p-2.5">' +
+                    '<p class="text-xs text-slate-700">' + escapeHtml(r.body) + '</p>' +
+                    '<p class="text-[11px] text-slate-400 mt-1">' + (r.responder_id === u.id ? '<strong>You</strong>' : 'AutoBay member') +
+                    ' · ' + escapeHtml(fmtDateTime(r.created_at)) + '</p></div>';
+            }).join('') : '<p class="text-xs text-slate-400">No responses yet.</p>';
+            if (isOpen) {
+                h += '<div class="flex gap-2">' +
+                    '<input type="text" id="abp4-resp-text-' + escapeHtml(reqId) + '" placeholder="Write a response — keep contact on AutoBay" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm">' +
+                    '<button data-abp4-resp-submit="' + escapeHtml(reqId) + '" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs whitespace-nowrap">Respond</button></div>';
+            } else {
+                h += '<p class="text-xs text-slate-400">This post is closed — no new responses.</p>';
+            }
+            box.innerHTML = h;
+        };
+
+        window.ABP4_postResponse = async function (reqId) {
+            var sb = client(); var u = user();
+            if (!sb || !u) { showToast('Sign in to respond.'); return; }
+            var node = el('abp4-resp-text-' + reqId);
+            var body = node ? node.value.trim() : '';
+            if (!body) { showToast('Write a response first.'); return; }
+            var res = await sb.from('import_export_responses').insert({
+                request_id: reqId, responder_id: u.id, body: body
+            });
+            if (res.error) { showToast(res.error.message); return; }
+            showToast('Response posted.');
+            await window.ABP4_renderBoard();
+            await window.ABP4_toggleBoardResponses(reqId);
+        };
+
+        window.ABP4_postTrade = async function () {
+            var sb = client(); var u = user();
+            if (!sb || !u) { showToast('Sign in to post a trade request.'); return; }
+            var title = (el('abp4-trade-title') || {}).value || '';
+            if (!title.trim()) { showToast('Give your request a title first.'); return; }
+            var budget = parseFloat((el('abp4-trade-budget') || {}).value);
+            var res = await sb.from('import_export_requests').insert({
+                poster_id: u.id,
+                request_type: (el('abp4-trade-type') || {}).value || 'import',
+                title: title.trim(),
+                description: ((el('abp4-trade-desc') || {}).value || '').trim(),
+                from_country: ((el('abp4-trade-from') || {}).value || '').trim(),
+                to_country: ((el('abp4-trade-to') || {}).value || '').trim(),
+                budget_usd: isNaN(budget) ? null : budget
+            });
+            if (res.error) { showToast('Could not post: ' + res.error.message); return; }
+            ['abp4-trade-title', 'abp4-trade-desc', 'abp4-trade-from', 'abp4-trade-to', 'abp4-trade-budget']
+                .forEach(function (id) { var n = el(id); if (n) n.value = ''; });
+            showToast('Trade request posted to the board.');
+            window.ABP4_renderBoard();
+        };
+
+        window.ABP4_closeTradePost = async function (reqId) {
+            var sb = client();
+            if (!sb) return;
+            var res = await sb.from('import_export_requests').update({ status: 'closed' }).eq('id', reqId);
+            if (res.error) { showToast(res.error.message); return; }
+            showToast('Trade post closed.');
+            window.ABP4_renderBoard();
+        };
+
+        /* ------------- one delegated listener for P4 buttons ------------- */
+        document.addEventListener('click', function (e) {
+            if (!e.target || !e.target.closest) return;
+            var t;
+            t = e.target.closest('[data-abp4-accept]');
+            if (t) { window.ABP4_acceptWinner(t.getAttribute('data-abp4-accept')); return; }
+            t = e.target.closest('[data-abp4-cancel-auction]');
+            if (t) { window.ABP4_cancelAuction(t.getAttribute('data-abp4-cancel-auction')); return; }
+            t = e.target.closest('[data-abp4-rental-decide]');
+            if (t) { window.ABP4_decideRental(t.getAttribute('data-abp4-rental-decide'), t.getAttribute('data-decision')); return; }
+            t = e.target.closest('[data-abp4-rental-cancel]');
+            if (t) { window.ABP4_cancelRental(t.getAttribute('data-abp4-rental-cancel')); return; }
+            t = e.target.closest('[data-abp4-board-toggle]');
+            if (t) { window.ABP4_toggleBoardResponses(t.getAttribute('data-abp4-board-toggle')); return; }
+            t = e.target.closest('[data-abp4-resp-submit]');
+            if (t) { window.ABP4_postResponse(t.getAttribute('data-abp4-resp-submit')); return; }
+            t = e.target.closest('[data-abp4-close-post]');
+            if (t) { window.ABP4_closeTradePost(t.getAttribute('data-abp4-close-post')); return; }
+            t = e.target.closest('[data-abp4-chat-shop]');
+            if (t) {
+                var detail = el('detail-modal');
+                if (detail && !detail.classList.contains('hidden')) toggleModal('detail-modal');
+                window.openChat(t.getAttribute('data-abp4-chat-shop'));
+                return;
+            }
+        });
+
+        /* ----------------------------- boot ----------------------------- */
+        function watchView(viewId, fns) {
+            var view = el(viewId);
+            if (view && window.MutationObserver) {
+                var obs = new MutationObserver(function () {
+                    if (!view.classList.contains('hidden')) fns.forEach(function (f) { f(); });
+                });
+                obs.observe(view, { attributes: true, attributeFilter: ['class'] });
+            }
+            window.addEventListener('load', function () {
+                if (view && !view.classList.contains('hidden')) fns.forEach(function (f) { f(); });
+            });
+        }
+        watchView('view-buyer', [window.ABP4_renderBoard, window.ABP4_renderMyRentals]);
+        watchView('view-seller', [window.ABP4_renderSellerAuctions, window.ABP4_renderSellerRentals]);
+        window.addEventListener('load', function () {
+            window.ABP4_loadCaches();
+            window.ABP4_syncFormFields();
+        });
+        var sb0 = client();
+        if (sb0 && sb0.auth && sb0.auth.onAuthStateChange) {
+            sb0.auth.onAuthStateChange(function () {
+                setTimeout(function () {
+                    window.ABP4_loadCaches();
+                    window.ABP4_renderSellerAuctions();
+                    window.ABP4_renderSellerRentals();
+                    window.ABP4_renderMyRentals();
+                    window.ABP4_renderBoard();
+                }, 400);
+            });
+        }
+    })();
+    </script>
+    <!-- ABP4-INSERT-4 END -->
+
+    <!-- ABP5-INSERT-4 BEGIN =================================================
+         P5 — Mobile & Global polish (client side):
+           • Display-currency switching for the config in ABP5-INSERT-0:
+             persists the choice, toggles the approximate-rate notes and
+             re-renders the price surfaces through the EXISTING entry
+             points (filterVehicles / renderSellerDashboard). No stored
+             value and no checkout amount is ever touched.
+           • Approximate-rate notes appended into the detail and compare
+             modals (wrappers chained after ABP4's, same pattern).
+           • Deep links promised by the JSON-LD SearchAction since the
+             audit: ?q=<term> runs the real search, ?listing=<id> opens
+             that listing's detail view. Deferred to window load.
+         ================================================================= -->
+    <script>
+    (function () {
+        'use strict';
+        var el = function (id) { return document.getElementById(id); };
+
+        function fxNoteText() {
+            var c = window.ABP5_FX[window.ABP5_currency] || window.ABP5_FX.USD;
+            return 'Prices are shown in ' + c.code + ' at an approximate display rate ' +
+                '(1 USD ≈ ' + c.symbol + c.rate + ', static rate, Dec 2026). ' +
+                'Listings are priced in USD and checkout is always charged in USD.';
+        }
+
+        function refreshFxNotes() {
+            var converted = window.ABP5_currency !== 'USD';
+            var notes = document.querySelectorAll('.abp5-fx-note');
+            for (var i = 0; i < notes.length; i++) {
+                notes[i].classList.toggle('hidden', !converted);
+                var t = notes[i].querySelector('.abp5-fx-note-text');
+                if (t) t.textContent = fxNoteText();
+            }
+        }
+        window.ABP5_refreshFxNotes = refreshFxNotes;
+
+        window.ABP5_setCurrency = function (code) {
+            if (!window.ABP5_FX[code]) code = 'USD';
+            window.ABP5_currency = code;
+            try { window.localStorage.setItem('abp5_currency', code); } catch (e) { /* non-fatal */ }
+            var sel = el('abp5-currency');
+            if (sel && sel.value !== code) sel.value = code;
+            refreshFxNotes();
+            // Re-render through the existing entry points so every visible
+            // listing price picks up the new display currency.
+            if (typeof window.filterVehicles === 'function') window.filterVehicles();
+            if (typeof window.renderSellerDashboard === 'function') window.renderSellerDashboard();
+        };
+
+        function appendModalFxNote(bodyId) {
+            if (window.ABP5_currency === 'USD') return;
+            var body = el(bodyId);
+            if (!body || body.querySelector('.abp5-fx-note-modal')) return;
+            var note = document.createElement('p');
+            note.className = 'abp5-fx-note-modal text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2';
+            note.textContent = fxNoteText();
+            body.appendChild(note);
+        }
+
+        // Chain AFTER the ABP4 wrappers (same wrap-with-fallback pattern).
+        var PREV_detail5 = window.openDetailModal;
+        if (typeof PREV_detail5 === 'function') {
+            window.openDetailModal = async function (id) {
+                await PREV_detail5(id);
+                appendModalFxNote('detail-modal-body');
+            };
+        }
+        var PREV_compare5 = window.openCompareModal;
+        if (typeof PREV_compare5 === 'function') {
+            window.openCompareModal = function () {
+                PREV_compare5();
+                appendModalFxNote('compare-modal-body');
+            };
+        }
+
+        /* ---------------- deep links: ?q= and ?listing= ---------------- */
+        function applyDeepLinks() {
+            var params;
+            try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+            var q = params.get('q');
+            var listing = params.get('listing');
+            if (q) {
+                var inp = el('search-input');
+                if (inp) {
+                    inp.value = q;
+                    if (typeof window.filterVehicles === 'function') window.filterVehicles();
+                }
+            }
+            if (listing && /^[\w-]{1,64}$/.test(listing) &&
+                typeof window.openDetailModal === 'function') {
+                window.openDetailModal(listing);
+            }
+        }
+
+        function init() {
+            var sel = el('abp5-currency');
+            if (sel) sel.value = window.ABP5_currency;
+            refreshFxNotes();
+            applyDeepLinks();
+        }
+        if (document.readyState === 'complete') init();
+        else window.addEventListener('load', init);
+    })();
+    </script>
+    <!-- ABP5-INSERT-4 END -->
+
 </body>
 </html>
